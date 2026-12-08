@@ -14,10 +14,10 @@
     "dev": "yaakcli dev"
   },
   "dependencies": {
-    "@readme/httpsnippet": "^11.4.1"
+    "@readme/httpsnippet": "^11.6.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   },
   "minYaakVersion": "2026.2.0-beta.10"

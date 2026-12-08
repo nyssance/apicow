@@ -30,7 +30,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.11"
   },
   "devDependencies": {
     "cpy-cli": "^7.0.0"
