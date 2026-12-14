@@ -10,7 +10,7 @@ name = "tauri_app_proxy_lib"
 crate-type = ["staticlib", "cdylib", "lib"]
 
 [build-dependencies]
-tauri-build = { version = "3.0.0-alpha.4", features = [] }
+tauri-build = { version = "3.0.0-alpha.5", features = [] }
 
 [features]
 default = ["wry"]
@@ -27,4 +27,4 @@ yaak-rpc = { workspace = true }
 yaak-window = { workspace = true }
 
 [dependencies.tauri-runtime-wry]
-version = "3.0.0-alpha.5"
+version = "3.0.0-alpha.7"
