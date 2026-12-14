@@ -35,6 +35,7 @@ ios = { level = "partial", notes = "Does not support folder picker" }
 [build-dependencies]
 tauri-plugin = { workspace = true, features = ["build"] }
 
+
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -44,7 +45,10 @@ thiserror = { workspace = true }
 url = { workspace = true }
 tauri-plugin-fs = { path = "../fs", version = "3.0.0-alpha.3" }
 
+
 [target."cfg(any(target_os = \"macos\", windows, target_os = \"linux\", target_os = \"dragonfly\", target_os = \"freebsd\", target_os = \"openbsd\", target_os = \"netbsd\"))".dependencies]
-rfd = { version = "0.18", default-features = false, features = ["common-controls-v6"] }
+rfd = { version = "0.18", default-features = false, features = [
+  "common-controls-v6",
+] }
 
 raw-window-handle = "0.6"

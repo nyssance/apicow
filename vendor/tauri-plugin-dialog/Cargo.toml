@@ -18,12 +18,12 @@ authors = ["Tauri Programme within The Commons Conservancy"]
 build = "build.rs"
 links = "tauri-plugin-dialog"
 exclude = [
-  "/banner.png",
-  "/guest-js",
-  "/package.json",
-  "/rollup.config.js",
-  "/test",
-  "/tsconfig.json",
+    "/banner.png",
+    "/guest-js",
+    "/package.json",
+    "/rollup.config.js",
+    "/test",
+    "/tsconfig.json",
 ]
 autolib = false
 autobins = false
@@ -36,7 +36,10 @@ license = "Apache-2.0 OR MIT"
 repository = "https://github.com/tauri-apps/plugins-workspace"
 
 [package.metadata.docs.rs]
-targets = ["x86_64-unknown-linux-gnu", "x86_64-linux-android"]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "x86_64-linux-android",
+]
 
 [package.metadata.platforms.support.windows]
 level = "full"
@@ -61,7 +64,10 @@ notes = "Does not support folder picker"
 [features]
 default = ["gtk3"]
 gtk3 = ["rfd/gtk3"]
-xdg-portal = ["rfd/xdg-portal", "rfd/wayland"]
+xdg-portal = [
+    "rfd/xdg-portal",
+    "rfd/wayland",
+]
 
 [lib]
 name = "tauri_plugin_dialog"

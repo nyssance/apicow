@@ -39,9 +39,8 @@ By default, this plugin uses gtk to show dialogs, however since `v2.5.0` you can
 [dependencies]
 tauri-plugin-dialog = { version = "2.5.0", default-features = false, features = ["xdg-portal"] }
 # alternatively with Git:
-tauri-plugin-dialog = { git = "https://github.com/tauri-apps/plugins-workspace", branch = "v2", default-features = false, features = [
-  "xdg-portal",
-] }
+tauri-plugin-dialog = { git = "https://github.com/tauri-apps/plugins-workspace", branch = "v2", default-features = false, features = ["xdg-portal"] }
+
 ```
 
 Do note if you use the `xdg-portal` feature, you need to ensure that [`zenity`](https://gitlab.gnome.org/GNOME/zenity) and an [XDG Desktop Portal backend](https://flatpak.github.io/xdg-desktop-portal#using-portals) is installed with your program.

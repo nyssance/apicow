@@ -13,11 +13,13 @@ export default defineConfig({
       "crates/yaak-templates/pkg/**",
       "crates/yaak-wasm/pkg/**",
       "plugins/importer-bruno/tests/fixtures/upstream/**",
+      "vendor/**",
     ],
   },
   lint: {
     ignorePatterns: [
       "npm/**",
+      "vendor/**",
       "crates/yaak-templates/pkg/**",
       "crates/yaak-wasm/pkg/**",
       "**/bindings/gen_*.ts",
