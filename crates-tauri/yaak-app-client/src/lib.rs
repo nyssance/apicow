@@ -75,14 +75,6 @@ mod uri_scheme;
 mod window_menu;
 mod ws_ext;
 
-#[cfg(not(any(feature = "cef", feature = "wry")))]
-compile_error!("Enable one Tauri runtime feature: `cef` or `wry`.");
-
-#[cfg(feature = "cef")]
-type RuntimeBackend = tauri_runtime_cef::Cef;
-#[cfg(all(not(feature = "cef"), feature = "wry"))]
-type RuntimeBackend = tauri_runtime_wry::Wry;
-
 fn setup_window_menu<R: Runtime>(win: &WebviewWindow<R>) -> Result<()> {
     #[allow(unused_variables)]
     let menu = window_menu::app_menu(win.app_handle())?;
@@ -1211,7 +1203,6 @@ async fn cmd_check_for_updates<R: Runtime>(
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-#[cfg_attr(feature = "cef", tauri_runtime_cef::cef_entry_point)]
 pub fn run() {
     // GUI apps launched via Finder/launchd inherit a 256 open-file soft limit on macOS
     // (1024 on most Linux desktops). SQLite WAL connections hold ~3 fds each, so raise
@@ -1221,7 +1212,7 @@ pub fn run() {
         eprintln!("Failed to raise open-file limit: {e}");
     }
 
-    let mut builder = tauri::Builder::default().runtime(RuntimeBackend::default()).plugin(
+    let mut builder = tauri::Builder::default().runtime(tauri_runtime_wry::Wry::default()).plugin(
         Builder::default()
             .targets([
                 Target::new(TargetKind::Stdout),

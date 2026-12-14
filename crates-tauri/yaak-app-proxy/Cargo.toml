@@ -12,10 +12,6 @@ crate-type = ["staticlib", "cdylib", "lib"]
 [build-dependencies]
 tauri-build = { version = "3.0.0-alpha.5", features = [] }
 
-[features]
-default = ["wry"]
-wry = []
-
 [dependencies]
 log = { workspace = true }
 serde_json = { workspace = true }

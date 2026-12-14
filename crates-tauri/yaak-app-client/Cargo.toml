@@ -12,10 +12,8 @@ crate-type = ["staticlib", "cdylib", "lib"]
 
 [features]
 cargo-clippy = []
-hasgard-testing = ["wry", "dep:tauri-plugin-hasgard"]
+hasgard-testing = ["dep:tauri-plugin-hasgard"]
 default = []
-cef = ["dep:tauri-runtime-cef"]
-wry = ["dep:tauri-runtime-wry"]
 updater = []
 license = ["yaak-license"]
 
@@ -106,8 +104,3 @@ yaak-ws = { workspace = true }
 
 [dependencies.tauri-runtime-wry]
 version = "3.0.0-alpha.7"
-optional = true
-
-[dependencies.tauri-runtime-cef]
-version = "3.0.0-alpha.8"
-optional = true

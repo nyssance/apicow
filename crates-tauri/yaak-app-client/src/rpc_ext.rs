@@ -371,8 +371,7 @@ async fn cmd_sync_watch<R: Runtime>(
 }
 
 /// Build the router with every command in the schema registered to its
-/// adapter here. Generic over the runtime so the same registry serves Wry and
-/// CEF builds. Adding a command means adding it to the schema *and* writing an
+/// adapter here. Adding a command means adding it to the schema *and* writing an
 /// adapter below; a missing adapter fails to compile rather than 404 at runtime.
 macro_rules! register_commands {
     ( $( $name:ident ( $req:ty ) -> $res:ty ),* $(,)? ) => {

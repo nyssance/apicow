@@ -7,8 +7,7 @@
     "beforeBundleCommand": "node ../../scripts/sign-vendored-binaries.mjs",
     "beforeDevCommand": "bun run --cwd ../.. client:tauri-before-dev",
     "devUrl": "http://localhost:1420",
-    "frontendDist": "../../dist/apps/yaak-client",
-    "features": ["wry"]
+    "frontendDist": "../../dist/apps/yaak-client"
   },
   "app": {
     "withGlobalTauri": false,

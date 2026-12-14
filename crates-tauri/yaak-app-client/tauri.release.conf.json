@@ -1,6 +1,6 @@
 {
   "build": {
-    "features": ["updater", "wry"]
+    "features": ["updater"]
   },
   "plugins": {
     "updater": {

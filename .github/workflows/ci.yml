@@ -35,7 +35,7 @@ jobs:
       - name: Run JS Tests
         run: bun run test
       - name: Run Rust Tests
-        run: cargo test --all --features yaak-app-client/wry
+        run: cargo test --all
       - name: OpenAPI import round-trip
         run: |
           cargo build -p yaak-cli
@@ -71,4 +71,4 @@ jobs:
         env:
           YAAK_TARGET_ARCH: x64
       - name: Run Rust Tests
-        run: cargo test --all --exclude yaak-cli --features yaak-app-client/wry
+        run: cargo test --all --exclude yaak-cli
