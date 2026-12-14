@@ -121,7 +121,7 @@
   },
   "dependencies": {
     "@codemirror/lang-go": "^6.0.1",
-    "@codemirror/lang-java": "^6.0.2",
+    "@codemirror/lang-java": "^6.0.3",
     "@codemirror/lang-php": "^6.0.2",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/legacy-modes": "^6.5.5"
@@ -132,7 +132,7 @@
     "@nyssance/tsconfig": "^0.1.2",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/postcss": "^4.3.5",
-    "@tauri-apps/cli": "^3.0.0-alpha.6",
+    "@tauri-apps/cli": "^3.0.0-alpha.7",
     "@types/babel__core": "^7.20.5",
     "@vitejs/plugin-react": "^6.3.1",
     "@yaakapp/cli": "^2026.9.1",
@@ -140,12 +140,12 @@
     "dotenv-cli": "^11.1.0",
     "nodejs-file-downloader": "^4.13.0",
     "npm-run-all": "^4.1.5",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "tar": "^7.5.24",
     "typescript": "^7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@^1.6.0",
-    "vite-plus": "^1.9.0",
+    "vite-plus": "^1.10.0",
     "vitest": "^5.1.2",
     "yauzl": "^3.4.0"
   },
