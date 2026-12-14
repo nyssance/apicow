@@ -70,7 +70,9 @@ tauri = { version = "3.0.0-alpha.7", default-features = false, features = [
   "dynamic-acl",
 ] }
 tauri-plugin = "3.0.0-alpha.5"
-tauri-plugin-dialog = { version = "3.0.0-alpha.4", default-features = false }
+tauri-plugin-dialog = { version = "3.0.0-alpha.4", default-features = false, features = [
+  "xdg-portal",
+] }
 tauri-plugin-shell = "3.0.0-alpha.3"
 thiserror = "2"
 tokio = "1"
@@ -120,5 +122,3 @@ strip = false
 [patch.crates-io]
 sea-query-rusqlite = { path = "vendor/sea-query-rusqlite" }
 r2d2_sqlite = { path = "vendor/r2d2_sqlite" }
-# Official 3.0.0-alpha.4 with rfd 0.18; the published one links gtk-3 twice next to Tauri 3.0.0-alpha.7.
-tauri-plugin-dialog = { path = "vendor/tauri-plugin-dialog" }
