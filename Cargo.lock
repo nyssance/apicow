@@ -8533,9 +8533,9 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-hasgard"
-version = "0.8.0"
+version = "0.8.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f83c6c39da2fd1623df7277aeab61b0b96a95ded758d0cedfea6fa277b6bdefe"
+checksum = "e213325814959dfffd11487dcaf04e2edd58aa14238ac20b78f1f1fa209575c7"
 dependencies = [
  "arboard",
  "base64 0.23.1",
