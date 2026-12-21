@@ -2,7 +2,8 @@ import { defineConfig } from "vite-plus"
 
 export default defineConfig({
   staged: {
-    "*": ["vp lint --fix", "bun fmt"]
+    "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": "vp lint --fix",
+    "*": "bun fmt"
   },
   lint: {
     ignorePatterns: [
