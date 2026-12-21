@@ -68,13 +68,15 @@ export function SettingsTheme({ view, callbacks }: SettingsThemeProps) {
     }))
 
   return (
-    <SettingsPage title={t("Theme")} description={`Make ${app.name} your own by selecting a theme.`}>
+    <SettingsPage title={t("Theme")} description={t("Make {{p0}} your own by selecting a theme.", { p0: app.name })}>
       <SettingsList className="space-y-8">
         <SettingsSection title={t("Theme")}>
           <SettingRowSelect
             name="appearance"
             title={t("Appearance")}
-            description={`Choose whether ${app.name} follows your system appearance or uses a fixed mode.`}
+            description={t("Choose whether {{p0}} follows your system appearance or uses a fixed mode.", {
+              p0: app.name
+            })}
             value={values.appearance}
             onChange={(appearance) => callbacks.onChange({ appearance })}
             options={[
@@ -87,7 +89,7 @@ export function SettingsTheme({ view, callbacks }: SettingsThemeProps) {
             <SettingRowSelect
               name="lightTheme"
               title={t("Light theme")}
-              description={`Theme used when ${app.name} is in light mode.`}
+              description={t("Theme used when {{p0}} is in light mode.", { p0: app.name })}
               value={themes.light.id}
               options={lightThemes}
               onChange={(themeLight) => callbacks.onChange({ themeLight })}
@@ -97,7 +99,7 @@ export function SettingsTheme({ view, callbacks }: SettingsThemeProps) {
             <SettingRowSelect
               name="darkTheme"
               title={t("Dark theme")}
-              description={`Theme used when ${app.name} is in dark mode.`}
+              description={t("Theme used when {{p0}} is in dark mode.", { p0: app.name })}
               value={themes.dark.id}
               options={darkThemes}
               onChange={(themeDark) => callbacks.onChange({ themeDark })}

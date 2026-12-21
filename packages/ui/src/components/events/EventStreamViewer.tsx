@@ -221,10 +221,10 @@ function ColumnHeadings({ columns }: { columns: EventStreamColumns }) {
         {columns.size && <span className="text-right">{t("Size")}</span>}
         {columns.time && (
           <>
-            <span className="text-right" title="Since the message before">
-              Delta
+            <span className="text-right" title={t("Since the message before")}>
+              {t("Delta")}
             </span>
-            <span className="text-right">Time</span>
+            <span className="text-right">{t("Time")}</span>
           </>
         )}
       </div>
@@ -242,7 +242,7 @@ function RowPreview({ event, preview }: { event: StreamEvent; preview: string | 
     return <span className="text-xs">{preview.slice(0, 1000)}</span>
   }
   if (event.binary && (event.size ?? 0) > 0) {
-    return <em className="text-text-subtlest italic">Binary</em>
+    return <em className="text-text-subtlest italic">{t("Binary")}</em>
   }
   return <em className="text-text-subtlest italic">{t("No content")}</em>
 }
@@ -252,7 +252,7 @@ function DirectionIcon({ event }: { event: StreamEvent }) {
     return event.warning ? <Icon color="warning" icon="alert_triangle" /> : <Icon color="secondary" icon="info" />
   }
   return event.direction === "sent" ? (
-    <Icon color="primary" title="Client Message" icon="arrow_big_up_dash" />
+    <Icon color="primary" title={t("Client Message")} icon="arrow_big_up_dash" />
   ) : (
     <Icon color="info" title={t("Server Message")} icon="arrow_big_down_dash" />
   )
@@ -292,7 +292,7 @@ function defaultViews(bytes: Uint8Array | null): StreamPayloadView[] {
       type: "text",
       load: async () => payloadText(bytes ?? new Uint8Array())
     },
-    { value: "hexdump", label: "Hexdump", type: "hexdump" }
+    { value: "hexdump", label: t("Hexdump"), type: "hexdump" }
   ]
 }
 
@@ -372,7 +372,7 @@ function StreamEventDetail({
           {
             type: "select",
             key: "payload-view",
-            label: "View as",
+            label: t("View as"),
             value: view?.value ?? "",
             options: views.map((v) => ({ label: v.label, value: v.value })),
             onChange: setView

@@ -9,14 +9,14 @@ import type { ResponseViewMode } from "./ResponseBodyViewer"
 export type PrettyView = "formatted" | "table" | "parts" | "preview" | "form"
 
 const PRETTY_OPTIONS: Record<PrettyView, { label: string; tooltip: string }> = {
-  formatted: { label: "Pretty", tooltip: t("Formatted") },
-  table: { label: "Table", tooltip: "As a table" },
-  parts: { label: "Parts", tooltip: "Split into parts" },
-  preview: { label: t("Preview"), tooltip: "Rendered" },
-  form: { label: "Form", tooltip: "As fields" }
+  formatted: { label: t("Pretty"), tooltip: t("Formatted") },
+  table: { label: t("Table"), tooltip: t("As a table") },
+  parts: { label: t("Parts"), tooltip: t("Split into parts") },
+  preview: { label: t("Preview"), tooltip: t("Rendered") },
+  form: { label: t("Form"), tooltip: t("As fields") }
 }
 
-const RAW_OPTION = { label: t("Raw"), tooltip: "As received" }
+const RAW_OPTION = { label: t("Raw"), tooltip: t("As received") }
 
 /** The switch's labels for a body whose formatted view is `pretty`, its first state first */
 export function viewModeLabels(pretty: PrettyView): [string, string] {

@@ -48,12 +48,12 @@ export function SettingsGeneral({ view, callbacks, banner, extraSections }: Sett
         {extraSections}
 
         <SettingsSection title={t("App Info")}>
-          <SettingRow title={t("Version")} description={`Current ${app.name} version.`}>
+          <SettingRow title={t("Version")} description={t("Current {{p0}} version.", { p0: app.name })}>
             <SettingValue value={app.version} />
           </SettingRow>
           <SettingRow
             title={t("Data Directory")}
-            description={`Where ${app.name} stores application data.`}
+            description={t("Where {{p0}} stores application data.", { p0: app.name })}
             controlClassName="min-w-0 max-w-[min(42rem,55vw)] gap-2"
           >
             <SettingValue
@@ -69,7 +69,7 @@ export function SettingsGeneral({ view, callbacks, banner, extraSections }: Sett
           </SettingRow>
           <SettingRow
             title={t("Logs Directory")}
-            description={`Where ${app.name} writes application logs.`}
+            description={t("Where {{p0}} writes application logs.", { p0: app.name })}
             controlClassName="min-w-0 max-w-[min(42rem,55vw)] gap-2"
           >
             <SettingValue
@@ -108,7 +108,7 @@ export function SettingsUpdatesSection({
     <SettingsSection title={t("Updates")}>
       <SettingRow
         title={t("Update Channel")}
-        description={`Choose whether ${app.name} should use stable releases or beta releases.`}
+        description={t("Choose whether {{p0}} should use stable releases or beta releases.", { p0: app.name })}
       >
         <div className="grid grid-cols-[12rem_auto] gap-1">
           <SettingSelectControl
@@ -160,7 +160,7 @@ export function SettingsUpdatesSection({
 
       <SettingRowBoolean
         title={t("Send anonymous usage statistics")}
-        description={`${app.name} is local-first and does not collect analytics or usage data.`}
+        description={t("{{p0}} is local-first and does not collect analytics or usage data.", { p0: app.name })}
         disabled
         checked={false}
         onChange={() => {}}

@@ -154,11 +154,11 @@ export const RecentHttpResponsesDropdown = function ResponsePane({
           color="notice"
           // The same height as the icon button it stands in for, so the status line doesn't shift
           className="mx-0.5 my-1 font-sans"
-          title="This request has changed since this response was sent"
+          title={t("This request has changed since this response was sent")}
           leftSlot={<Icon icon="pin" size="sm" />}
           forDropdown
         >
-          Older request
+          {t("Older request")}
         </Button>
       ) : (
         <IconButton

@@ -1,3 +1,4 @@
+import { t } from "@yaakapp-internal/lib/i18n"
 import { Icon } from "@yaakapp-internal/ui"
 
 import { useReturnPoint } from "../lib/requestReturnPoints"
@@ -26,11 +27,11 @@ export function BackToCurrentRequestButton({ requestId, className }: { requestId
       variant="border"
       color="notice"
       className={className ?? "font-sans"}
-      title="Return to the request as it was before loading an older one"
+      title={t("Return to the request as it was before loading an older one")}
       leftSlot={<Icon icon="arrow_left" size="sm" />}
       onClick={() => backToReturnPoint(requestId)}
     >
-      Back to current request
+      {t("Back to current request")}
     </Button>
   )
 }

@@ -163,7 +163,7 @@ export function HttpResponsePaneView({
           ]
         : []),
       ...(onCopyAsCurl != null
-        ? [{ label: "Copy as cURL", onSelect: onCopyAsCurl, leftSlot: <Icon icon="copy" /> }]
+        ? [{ label: t("Copy as cURL"), onSelect: onCopyAsCurl, leftSlot: <Icon icon="copy" /> }]
         : [])
     ]
 

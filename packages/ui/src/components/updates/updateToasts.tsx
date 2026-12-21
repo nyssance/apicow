@@ -149,13 +149,13 @@ export function updateStateMessage(appName: string, state: UpdateToastState): st
     case "checking":
       return "Already checking for updates."
     case "offered":
-      return `${appName} ${state.version} is available.`
+      return t("{{p0}} {{p1}} is available.", { p0: appName, p1: state.version })
     case "downloading":
-      return `${appName} ${state.version} is downloading.`
+      return t("{{p0}} {{p1}} is downloading.", { p0: appName, p1: state.version })
     case "installing":
-      return `${appName} ${state.version} is installing.`
+      return t("{{p0}} {{p1}} is installing.", { p0: appName, p1: state.version })
     case "installed":
-      return `${appName} ${state.version} is installed. Relaunch to start using it.`
+      return t("{{p0}} {{p1}} is installed. Relaunch to start using it.", { p0: appName, p1: state.version })
   }
 }
 

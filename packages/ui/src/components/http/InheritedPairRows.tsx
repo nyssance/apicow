@@ -84,7 +84,7 @@ export function InheritedPairRows<Row extends InheritedRow>({
                         )
                       },
                       { label: t("Override"), onSelect: () => onOverride(row, true) },
-                      { label: "Disable", onSelect: () => onOverride(row, false) }
+                      { label: t("Disable"), onSelect: () => onOverride(row, false) }
                     ]}
                   >
                     <IconButton

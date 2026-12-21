@@ -1,3 +1,4 @@
+import { t } from "@yaakapp-internal/lib/i18n"
 import type { RequestVersionComparison } from "@yaakapp-internal/models"
 import { stringify } from "yaml"
 
@@ -8,7 +9,7 @@ import { DiffViewer } from "./core/Editor/DiffViewer"
 export function showRequestVersionDiff(comparison: RequestVersionComparison) {
   showDialog({
     id: "request-version-diff",
-    title: "Request Changes Since This Response",
+    title: t("Request Changes Since This Response"),
     size: "full",
     noPadding: true,
     render: () => (

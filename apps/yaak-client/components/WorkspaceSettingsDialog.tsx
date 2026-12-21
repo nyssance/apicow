@@ -135,8 +135,8 @@ export function WorkspaceSettingsDialog({ workspaceId, hide, tab }: Props) {
               </>
             ) : workspaceMetaError != null ? (
               <Banner color="danger">
-                Sync and encryption settings are unavailable because <InlineCode>WorkspaceMeta</InlineCode> could not be
-                loaded: {workspaceMetaError}
+                {t("Sync and encryption settings are unavailable because")} <InlineCode>WorkspaceMeta</InlineCode> could
+                not be loaded: {workspaceMetaError}
               </Banner>
             ) : null}
           </SettingsSection>

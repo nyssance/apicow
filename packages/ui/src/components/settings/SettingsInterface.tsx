@@ -50,7 +50,7 @@ export function SettingsInterface({ view, callbacks, leadingSections, trailingSe
         <SettingsSection title={t("Fonts")}>
           <SettingRow
             title={t("Interface font")}
-            description={`Font used for ${app.name} interface controls.`}
+            description={t("Font used for {{p0}} interface controls.", { p0: app.name })}
             controlClassName="gap-1"
           >
             {fonts && (
