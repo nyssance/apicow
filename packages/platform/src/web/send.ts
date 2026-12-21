@@ -55,6 +55,8 @@ interface PreparedHttpSend {
   settings: HttpSendSettings
   settingEvents: HttpResponseEventData[]
   cookieJar: CookieJar | null
+  /** The version of the stored request this send was prepared from, if one was written. */
+  versionId: string | null
 }
 
 /** The desktop writes progress at most this often while a body streams in. */
@@ -102,7 +104,9 @@ async function runSend(
     environmentId,
     cookieJarId
   })
-  await response.patch({ url: prepared.request.url })
+  // The version comes from the same read of the request that was prepared, so the
+  // response can offer back exactly what it sent
+  await response.patch({ url: prepared.request.url, versionId: prepared.versionId })
 
   // The first line of the timeline says what did the sending and where. A
   // request through a proxy shows a different origin to the server than the

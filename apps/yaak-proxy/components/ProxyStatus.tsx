@@ -1,119 +1,371 @@
 import { useQueryClient } from "@tanstack/react-query"
-import type { CaStatus } from "@yaakapp-internal/proxy-lib"
-import { Button, Dropdown, type DropdownItem, type DropdownRef, Icon } from "@yaakapp-internal/ui"
+import type { SystemProxyStatus } from "@yaakapp-internal/proxy-lib"
+import {
+  Button,
+  Checkbox,
+  Dropdown,
+  type DropdownItem,
+  type DropdownRef,
+  Icon,
+  LoadingIcon
+} from "@yaakapp-internal/ui"
 import classNames from "classnames"
+import { useAtom, useAtomValue } from "jotai"
 import type { HTMLAttributes, ReactNode, Ref } from "react"
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
+import { canTrustHere, useDecrypt, useTrustCertificate } from "../hooks/useDecrypt"
+import { useDecryptList } from "../hooks/useDecryptList"
+import { useRpcEvent } from "../hooks/useRpcEvent"
 import { useRpcMutation } from "../hooks/useRpcMutation"
 import { useRpcQuery } from "../hooks/useRpcQuery"
-import { useRpcQueryWithEvent } from "../hooks/useRpcQueryWithEvent"
+import { helperRegisteredAtAtom } from "../lib/atoms"
+import { decryptsAnything, decryptsEverything, everythingEdit, listSummary } from "../lib/decrypt"
+import { encryptingPercent } from "../lib/encrypting"
+import { environmentExports } from "../lib/env"
+import { proxyStatusOf } from "../lib/proxyStatus"
+import { proxyStateAtom, systemProxyEverOnAtom } from "../lib/store"
+import { helperPollInterval, recordingLabel, systemProxySwitch } from "../lib/systemProxy"
+import { onWindowFocus } from "../lib/tauri"
+import { useShowToast } from "../lib/toast"
 
-/** The header's state pill and its menu, with the certificate stepping out when untrusted */
+/**
+ * The header's state pill and its menu: the listening address, which copies itself, the state,
+ * Pause or Resume Recording, Override system proxy, and Decrypt everything. The engine runs for
+ * as long as the app does, so the pill shows whether flows are being stored. A certificate that
+ * is not trusted while something is listed to decrypt steps out of the menu beside the pill
+ * until it is. Everything set once and left alone lives in Settings.
+ */
 export function ProxyStatus() {
-  const queryClient = useQueryClient()
   const dropdownRef = useRef<DropdownRef>(null)
-  const { data: proxyState } = useRpcQueryWithEvent("get_proxy_state", {}, "proxy_state_changed")
-  const caStatus = useRpcQuery("ca_status", {})
-  const trust = useRpcMutation("ca_trust", {
-    onSuccess: (status) => queryClient.setQueryData<CaStatus>(["ca_status", {}], status)
-  })
+  const [copied, setCopied] = useCopied()
+  const proxyState = useAtomValue(proxyStateAtom)
+  const setup = useProxySetup()
   const execute = useRpcMutation("execute_action")
-  const running = proxyState?.state === "running"
-  const port = proxyState?.port
-  const untrusted = caStatus.data != null && !caStatus.data.trusted
+  const retry = useRpcMutation("take_over")
+  const { caStatus, systemProxy, setSystemProxy } = setup
+  const systemSwitch = useSystemProxySwitch(setup)
 
+  const running = proxyState?.state === "running"
+  const recording = proxyState?.recording !== false
+  const other = proxyState?.otherOwner ?? null
+  const port = proxyState?.port ?? other?.proxyPort ?? null
+  const decryptList = useDecryptList()
+  // Something is listed to decrypt but the certificate isn't trusted, so it can't be.
+  // Only where the app can trust it itself: elsewhere the status always reads untrusted.
+  const broken = canTrustHere() && caStatus.data != null && !caStatus.data.trusted && decryptsAnything(decryptList)
+  // The same status the header's tint takes its colour from
+  const status = proxyStatusOf(proxyState)
+  const encrypting = status === "encrypting" ? encryptingPercent(proxyState) : null
+
+  const stateRow =
+    status === "encrypting" ? (
+      <MenuRow
+        icon={<LoadingIcon size="sm" className="text-text-subtle" />}
+        title={`Encrypting recorded traffic, ${encrypting}`}
+        description="Recording will start once encryption finishes."
+      />
+    ) : status === "cli" && other != null ? (
+      <MenuRow
+        icon={<StateDot state="cli" />}
+        title="Running from the CLI"
+        description={`The proxy was started by the CLI at ${timeOf(other.startedAt)}.`}
+      />
+    ) : status === "recording" || status === "paused" ? (
+      <MenuRow
+        icon={<StateDot state={status} />}
+        title={recording ? `Recording on port ${port}` : `Paused on port ${port}`}
+        description={recording ? null : "Traffic passes through without being recorded."}
+      />
+    ) : (
+      <MenuRow
+        icon={<Icon icon="alert_triangle" size="sm" color="warning" />}
+        title="Not running"
+        description={
+          <span className="text-danger">
+            {retry.error?.message ?? proxyState?.startError ?? "The proxy failed to start."}
+          </span>
+        }
+        action={
+          <Button
+            size="2xs"
+            variant="border"
+            isLoading={retry.isPending}
+            onClick={(e) => {
+              e.stopPropagation()
+              retry.mutate({})
+            }}
+          >
+            Retry
+          </Button>
+        }
+      />
+    )
+
+  // Until the helper is approved, every change asks for the password; said where it is felt.
+  const helperNotice =
+    systemProxy.data != null &&
+    systemProxy.data.backend !== "helper" &&
+    systemProxy.data.helper !== "enabled" &&
+    systemProxy.data.helper !== "unavailable"
+
+  const address = port == null ? null : `127.0.0.1:${port}`
   const items: DropdownItem[] = [
     {
+      label: <span className="text-editor font-mono">{address}</span>,
+      hidden: address == null,
+      keepOpenOnSelect: true,
+      rightSlot: copied ? (
+        <span className="text-text-subtle text-xs">Copied</span>
+      ) : (
+        <Icon icon="copy" size="sm" className="text-text-subtlest" />
+      ),
+      onSelect: () => {
+        if (address == null) return
+        navigator.clipboard.writeText(address).then(setCopied, console.error)
+      }
+    },
+    { type: "separator", hidden: address == null },
+    { type: "content", label: stateRow },
+    {
+      label: recordingLabel(recording),
+      icon: recording ? "circle_pause" : "circle_play",
+      hidden: !running,
+      hotKeyAction: "recording_toggle",
+      hotKeyLabelOnly: true,
+      onSelect: () => execute.mutate({ scope: "global", action: "recording_toggle" })
+    },
+    { type: "separator" },
+    {
       type: "content",
+      hidden: systemProxy.data?.supported !== true,
       label: (
         <MenuRow
-          icon={<StateDot running={running} />}
-          title={running && port != null ? `Running on port ${port}` : "Stopped"}
+          icon={<Icon icon="wifi" size="sm" color="secondary" />}
+          title="Override system proxy"
           description={
-            running ? "Listening on 127.0.0.1." : "Start the proxy to capture traffic from apps pointed at it."
-          }
-        />
-      )
-    },
-    { type: "separator" },
-    {
-      type: "content",
-      label: caStatus.data?.trusted ? (
-        <MenuRow
-          icon={<Icon icon="shield_check" color="success" size="sm" />}
-          title="Certificate trusted"
-          description="Yaak Proxy CA, in your login keychain."
-        />
-      ) : (
-        <MenuRow
-          icon={<Icon icon="shield_off" color="warning" size="sm" />}
-          title="Certificate not trusted"
-          description={
-            trust.error != null ? (
-              <span className="text-danger">{trust.error.message}</span>
-            ) : trust.isPending ? (
-              "Waiting for your password in the macOS prompt."
-            ) : (
-              "So HTTPS reads as plain text. macOS asks for your login password once."
-            )
+            <>
+              <span className={classNames(systemSwitch.failed && "text-danger")}>{systemSwitch.description}</span>
+              {helperNotice && <span className="text-notice block">macOS will ask for a password each time.</span>}
+            </>
           }
           action={
-            <Button
-              size="2xs"
-              variant="border"
-              color="primary"
-              isLoading={trust.isPending}
-              onClick={(e) => {
-                e.stopPropagation()
-                trust.mutate({})
-              }}
-            >
-              {trust.error != null ? "Try again" : "Trust certificate"}
-            </Button>
+            <KeepMenuOpen>
+              <Checkbox
+                title="Override system proxy"
+                hideLabel
+                checked={systemSwitch.checked}
+                // Only the process that owns the engine routes to it.
+                disabled={!running || other != null || setSystemProxy.isPending}
+                onChange={(enabled) => setSystemProxy.mutate({ enabled })}
+              />
+            </KeepMenuOpen>
           }
         />
       )
     },
-    { type: "separator" },
-    {
-      label: running ? "Stop Proxy" : "Start Proxy",
-      icon: running ? "circle_stop" : "circle_play",
-      hotKeyAction: running ? "proxy_stop" : "proxy_start",
-      hotKeyLabelOnly: true,
-      onSelect: () => {
-        execute.mutate({ scope: "global", action: running ? "proxy_stop" : "proxy_start" })
-      }
-    }
+    { type: "content", label: <DecryptEverythingRow broken={broken} /> }
   ]
 
   return (
     <>
-      {untrusted && (
-        <Pill color="warning" onClick={() => dropdownRef.current?.open()}>
-          <Icon icon="shield_off" size="xs" />
-          Certificate not trusted
-        </Pill>
-      )}
       <Dropdown ref={dropdownRef} items={items}>
-        <Pill>
-          {running ? (
+        <Pill color={status === "stopped" ? "warning" : undefined}>
+          {status === "encrypting" ? (
             <>
-              <StateDot running />
-              <span className="text-text">Running</span>
-              {port != null && <span className="text-text-subtle font-mono">:{port}</span>}
+              <LoadingIcon size="xs" />
+              <span className="text-text">Encrypting</span>
+              <span className="text-text-subtle font-mono">{encrypting}</span>
+            </>
+          ) : status === "cli" && other != null ? (
+            <>
+              <StateDot state="cli" />
+              <span className="text-text">CLI</span>
+            </>
+          ) : status === "recording" || status === "paused" ? (
+            <>
+              <StateDot state={status} />
+              <span className="text-text">{recording ? "Recording" : "Paused"}</span>
             </>
           ) : (
             <>
-              <StateDot running={false} />
-              Stopped
+              <Icon icon="alert_triangle" size="xs" />
+              Not running
             </>
           )}
           <Icon icon="chevron_down" size="xs" className="text-text-subtlest" />
         </Pill>
       </Dropdown>
+      {broken && (
+        <Pill color="warning" onClick={() => dropdownRef.current?.open()}>
+          <Icon icon="shield_off" size="xs" />
+          Certificate not trusted
+        </Pill>
+      )}
     </>
   )
+}
+
+/**
+ * Decrypt everything, `*` on the list, as a switch: what else is listed when off, and Trust
+ * while something is listed and the certificate isn't trusted.
+ */
+function DecryptEverythingRow({ broken }: { broken: boolean }) {
+  const list = useDecryptList()
+  const { apply, trusting } = useDecrypt()
+  const trust = useTrustCertificate()
+  const on = decryptsEverything(list)
+  if (broken) {
+    return (
+      <MenuRow
+        icon={<Icon icon="shield_off" size="sm" color="warning" />}
+        title="Decrypt everything"
+        description={<span className="text-warning">Certificate not trusted</span>}
+        action={
+          <Button
+            size="2xs"
+            color="primary"
+            isLoading={trusting}
+            onClick={(e) => {
+              e.stopPropagation()
+              trust.mutate({})
+            }}
+          >
+            {trusting ? "Waiting for macOS" : "Trust"}
+          </Button>
+        }
+      />
+    )
+  }
+  return (
+    <MenuRow
+      icon={<Icon icon="lock_open" size="sm" color="secondary" />}
+      title="Decrypt everything"
+      description={
+        trusting
+          ? "Waiting for macOS"
+          : on
+            ? "Excluded hosts and apps stay encrypted."
+            : (listSummary(list) ?? "No hosts or apps")
+      }
+      action={
+        <KeepMenuOpen>
+          <Checkbox
+            title="Decrypt everything"
+            hideLabel
+            checked={on}
+            disabled={trusting}
+            onChange={(checked) =>
+              void apply(
+                checked
+                  ? {
+                      edit: everythingEdit(true),
+                      message: "Decrypting everything",
+                      sub: "Excluded hosts and apps stay encrypted."
+                    }
+                  : { edit: everythingEdit(false), message: "Stopped decrypting everything" }
+              )
+            }
+          />
+        </KeepMenuOpen>
+      }
+    />
+  )
+}
+
+/**
+ * The certificate and the system proxy, read once and shared by the header and the first-run
+ * card, with the actions that change them.
+ */
+export function useProxySetup() {
+  const queryClient = useQueryClient()
+  const caStatus = useRpcQuery("ca_status", {})
+  const registeredAt = useAtomValue(helperRegisteredAtAtom)
+  const systemProxy = useRpcQuery(
+    "system_proxy_status",
+    {},
+    {
+      // The helper is approved in System Settings, out of the app's sight.
+      refetchInterval: (query) => helperPollInterval(query.state.data?.helper, registeredAt, Date.now())
+    }
+  )
+  // The user comes back from System Settings, maybe having just allowed the helper.
+  const { refetch: refetchSystemProxy } = systemProxy
+  useEffect(() => onWindowFocus(() => void refetchSystemProxy()), [refetchSystemProxy])
+  const setSystemProxy = useRpcMutation("system_proxy_set", {
+    mutationKey: ["system_proxy_set"],
+    onSuccess: (status) => {
+      queryClient.setQueryData<SystemProxyStatus>(["system_proxy_status", {}], status)
+    }
+  })
+  // The engine turns the system proxy on as it starts, and says so once the prompt is
+  // answered, and turns it off as it stops.
+  useRpcEvent("proxy_state_changed", () => void systemProxy.refetch())
+  // Setup counts as done once the system proxy has been on, whatever it is now.
+  const [everOn, setEverOn] = useAtom(systemProxyEverOnAtom)
+  const on = systemProxy.data?.enabled === true
+  useEffect(() => {
+    if (on && !everOn) setEverOn(true)
+  }, [on, everOn, setEverOn])
+  return { caStatus, systemProxy, setSystemProxy }
+}
+
+/** The system proxy switch's state, from where it points and the change in flight */
+export function useSystemProxySwitch(setup: ReturnType<typeof useProxySetup>) {
+  const proxyState = useAtomValue(proxyStateAtom)
+  const { systemProxy, setSystemProxy } = setup
+  return systemProxySwitch({
+    routing: systemProxy.data?.enabled === true,
+    port: proxyState?.port ?? proxyState?.configuredPort ?? null,
+    pending: setSystemProxy.isPending ? (setSystemProxy.variables?.enabled ?? null) : null,
+    error: setSystemProxy.error?.message ?? null,
+    helper: systemProxy.data?.backend === "helper"
+  })
+}
+
+/** The privileged helper: whether it is installed and approved, and which way changes go */
+export function useCopyEnvironment() {
+  const proxyState = useAtomValue(proxyStateAtom)
+  const caStatus = useRpcQuery("ca_status", {})
+  const showToast = useShowToast()
+  return async () => {
+    const port = proxyState?.port ?? proxyState?.otherOwner?.proxyPort ?? proxyState?.configuredPort
+    const caPath = caStatus.data?.certPath
+    if (port == null || caPath == null) return
+    try {
+      await navigator.clipboard.writeText(environmentExports(port, caPath))
+      showToast({
+        message: "Copied the environment. Paste it into a terminal."
+      })
+    } catch (err) {
+      showToast({ message: `Failed to copy: ${String(err)}`, color: "danger" })
+    }
+  }
+}
+
+/** Whether something was just copied, for a moment, and the call that says it was */
+function useCopied(): [boolean, () => void] {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timeout = setTimeout(() => setCopied(false), 1500)
+    return () => clearTimeout(timeout)
+  }, [copied])
+  return [copied, () => setCopied(true)]
+}
+
+/** Keeps a click on a control inside a menu row from closing the menu, as a row's click does */
+function KeepMenuOpen({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only stops the click reaching the row
+    <span className={className} onClick={(e) => e.stopPropagation()}>
+      {children}
+    </span>
+  )
+}
+
+function timeOf(iso: string): string {
+  return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
 }
 
 interface PillProps extends HTMLAttributes<HTMLButtonElement> {
@@ -140,13 +392,15 @@ function Pill({ children, color, ref, ...props }: PillProps) {
   )
 }
 
-function StateDot({ running }: { running: boolean }) {
+export function StateDot({ state }: { state: "recording" | "paused" | "cli" }) {
   return (
     <span
       aria-hidden
       className={classNames(
         "inline-block h-[7px] w-[7px] shrink-0 rounded-full",
-        running ? "bg-success ring-success/20 ring-3" : "border-text-subtlest border-[1.5px]"
+        state === "recording" && "bg-success ring-success/20 ring-3",
+        state === "cli" && "bg-info ring-info/20 ring-3",
+        state === "paused" && "border-text-subtlest border-[1.5px]"
       )}
     />
   )
@@ -160,15 +414,16 @@ function MenuRow({
 }: {
   icon: ReactNode
   title: string
+  /** Under the title; null for a title that says it all */
   description: ReactNode
   action?: ReactNode
 }) {
   return (
-    <div className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-3 px-1.5 py-1">
+    <div className="grid w-[24rem] max-w-full grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-3 px-1.5 py-1">
       <span className="flex h-5 items-center justify-center">{icon}</span>
       <div>
         <div className="text-text text-sm">{title}</div>
-        <div className="text-text-subtle mt-0.5 text-xs">{description}</div>
+        {description != null && <div className="text-text-subtle mt-0.5 text-xs">{description}</div>}
       </div>
       <span className="self-center">{action}</span>
     </div>

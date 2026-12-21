@@ -168,7 +168,9 @@ export const plugin: PluginDefinition = {
         const requestId = String(args.values.requestId ?? "n/a")
         const httpRequest = await ctx.httpRequest.getById({ id: requestId })
         if (httpRequest == null) return null
-        const header = httpRequest.headers.find((h) => h.name.toLowerCase() === headerName.toLowerCase())
+        const header = httpRequest.headers.find(
+          (h) => h.enabled !== false && h.name.toLowerCase() === headerName.toLowerCase()
+        )
         return String(
           await ctx.templates.render({
             data: header?.value ?? "",

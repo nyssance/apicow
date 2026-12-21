@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
+import { decodeBodyText } from "@yaakapp-internal/lib/decodeBodyText"
 import type { HttpResponse } from "@yaakapp-internal/models"
 
+import { getContentTypeFromHeaders } from "../lib/model_util"
 import { rpc } from "../lib/rpc"
 
 export function useHttpRequestBody(response: HttpResponse | null) {
@@ -28,6 +30,6 @@ export async function getRequestBodyText(response: HttpResponse | null) {
   }
 
   const body = new Uint8Array(data)
-  const bodyText = new TextDecoder("utf-8", { fatal: false }).decode(body)
+  const bodyText = decodeBodyText(body, getContentTypeFromHeaders(response.requestHeaders))
   return { body, bodyText }
 }

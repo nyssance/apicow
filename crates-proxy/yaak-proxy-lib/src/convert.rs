@@ -7,6 +7,7 @@ use crate::models::{Flow, find_header};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+use ts_rs::TS;
 use yaak_models::models::{HttpRequest, HttpRequestHeader, HttpUrlParameter};
 
 // The client's body types (`apps/yaak-client/lib/model_util.ts`).
@@ -28,16 +29,18 @@ const HOP_BY_HOP: &[&str] = &[
 /// Yaak works these out itself when it sends the request.
 const AUTOMATIC: &[&str] = &["host", "content-length", "accept-encoding"];
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "gen_rpc.ts")]
 pub struct DroppedHeader {
     pub name: String,
     pub value: String,
     pub reason: DropReason,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "gen_rpc.ts")]
 pub enum DropReason {
     /// Only meant for the hop between the app and the proxy.
     HopByHop,
@@ -62,18 +65,15 @@ pub fn flow_to_request(flow: &Flow, body: &DecodedBody) -> Conversion {
     let (headers, dropped_headers) = split_headers(flow, body);
     let has_authorization = headers.iter().any(|h| h.name.eq_ignore_ascii_case("authorization"));
     if has_authorization {
-        warnings.push("The Authorization header is saved as captured, in plain text.".into());
+        warnings.push("The Authorization header is saved in plain text.".into());
     }
     let (body_type, body_fields) = request_body(flow, body, &mut warnings);
     if body.truncated {
-        warnings.push(format!(
-            "The body was cut at the capture limit, so only its first {} bytes are saved.",
-            body.data.len()
-        ));
+        warnings.push(format!("Only the first {} bytes of the body are saved.", body.data.len()));
     }
 
+    // No name, as in Yaak, which then shows the URL.
     let request = HttpRequest {
-        name: default_name(&url),
         method: flow.method.clone(),
         url,
         url_parameters,
@@ -166,15 +166,12 @@ fn request_body(
     let content_type = find_header(&flow.request_headers, "content-type").unwrap_or_default();
     let mime = content_type.split(';').next().unwrap_or_default().trim().to_ascii_lowercase();
     let Ok(text) = std::str::from_utf8(&body.data) else {
-        warnings.push(
-            "The body is binary and is saved as text, so bytes that are not UTF-8 are replaced."
-                .into(),
-        );
+        warnings.push("The body is binary and may be altered when saved.".into());
         return text_body(BODY_TYPE_OTHER, &String::from_utf8_lossy(&body.data));
     };
 
     if mime == "application/json" || mime.ends_with("+json") {
-        if let Some(graphql) = graphql_body(flow, text) {
+        if let Some(graphql) = graphql_body(flow, content_type, text) {
             return (Some(BODY_TYPE_GRAPHQL.into()), graphql);
         }
         return text_body(BODY_TYPE_JSON, text);
@@ -192,9 +189,7 @@ fn request_body(
         );
     }
     if mime == "multipart/form-data" {
-        warnings.push(
-            "The multipart body is saved as text with its Content-Type, not as form fields.".into(),
-        );
+        warnings.push("The multipart body is saved as text, not form fields.".into());
     }
     text_body(BODY_TYPE_OTHER, text)
 }
@@ -203,39 +198,26 @@ fn text_body(body_type: &str, text: &str) -> (Option<String>, BTreeMap<String, V
     (Some(body_type.into()), BTreeMap::from([("text".into(), json!(text))]))
 }
 
-/// A JSON body posted to a GraphQL endpoint, as the client's GraphQL body.
-fn graphql_body(flow: &Flow, text: &str) -> Option<BTreeMap<String, Value>> {
-    let path = flow.url.split('?').next().unwrap_or_default();
-    if !path.to_ascii_lowercase().ends_with("/graphql") {
-        return None;
+/// A JSON body that is a GraphQL request, as the client's GraphQL body. Detected as the proxy
+/// detects it at capture (`yaak_http::graphql`), which leaves out bodies with fields a GraphQL
+/// body cannot hold, such as persisted-query `extensions`.
+fn graphql_body(flow: &Flow, content_type: &str, text: &str) -> Option<BTreeMap<String, Value>> {
+    let body = yaak_http::graphql::parse_json_body(Some(content_type), text, &flow.url)?;
+    let mut fields = BTreeMap::from([("query".to_string(), json!(body.query))]);
+    match body.variables {
+        Some(Value::String(variables)) => {
+            fields.insert("variables".into(), json!(variables));
+        }
+        Some(variables) => {
+            let pretty = serde_json::to_string_pretty(&variables).ok()?;
+            fields.insert("variables".into(), json!(pretty));
+        }
+        None => {}
     }
-    let Value::Object(body) = serde_json::from_str::<Value>(text).ok()? else {
-        return None;
-    };
-    // Anything else, such as persisted-query `extensions`, would be lost in a GraphQL body.
-    if body.keys().any(|k| !matches!(k.as_str(), "query" | "variables" | "operationName")) {
-        return None;
-    }
-    let query = body.get("query")?.as_str()?;
-    let mut fields = BTreeMap::from([("query".to_string(), json!(query))]);
-    if let Some(variables) = body.get("variables").filter(|v| !v.is_null()) {
-        let pretty = serde_json::to_string_pretty(variables).ok()?;
-        fields.insert("variables".into(), json!(pretty));
-    }
-    if let Some(name) = body.get("operationName").and_then(Value::as_str) {
+    if let Some(name) = body.operation_name {
         fields.insert("operationName".into(), json!(name));
     }
     Some(fields)
-}
-
-/// The path, or the host for a request to the root.
-fn default_name(url: &str) -> String {
-    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
-    match rest.split_once('/') {
-        Some((_, path)) if !path.is_empty() => format!("/{path}"),
-        Some((host, _)) => host.to_string(),
-        None => rest.to_string(),
-    }
 }
 
 #[cfg(test)]
@@ -261,6 +243,7 @@ mod tests {
             stored_size: data.len(),
             truncated: false,
             decode_error: None,
+            note: None,
         }
     }
 
@@ -287,7 +270,7 @@ mod tests {
         let r = &c.request;
         assert_eq!(r.method, "GET");
         assert_eq!(r.url, "https://api.github.com/search/issues");
-        assert_eq!(r.name, "/search/issues");
+        assert_eq!(r.name, "");
         let params: Vec<(&str, &str)> =
             r.url_parameters.iter().map(|p| (p.name.as_str(), p.value.as_str())).collect();
         assert_eq!(params, vec![("q", "is:open label:bug"), ("per_page", "5")]);
@@ -309,10 +292,7 @@ mod tests {
                 ("Proxy-Authorization", DropReason::HopByHop),
             ]
         );
-        assert_eq!(
-            c.warnings,
-            vec!["The Authorization header is saved as captured, in plain text."]
-        );
+        assert_eq!(c.warnings, vec!["The Authorization header is saved in plain text."]);
     }
 
     #[test]
@@ -361,10 +341,14 @@ mod tests {
         let c = flow_to_request(&f, &body(persisted));
         assert_eq!(c.request.body_type.as_deref(), Some("application/json"));
 
-        // The same body anywhere else is plain JSON.
+        // A `query` that is no GraphQL document is plain JSON.
         let f = flow("POST", "https://x.test/api", &[("Content-Type", "application/json")]);
         let c = flow_to_request(&f, &body(r#"{"query":"q"}"#));
         assert_eq!(c.request.body_type.as_deref(), Some("application/json"));
+
+        // A GraphQL document is GraphQL on any path, as capture reads it.
+        let c = flow_to_request(&f, &body(r#"{"query":"mutation Save { save { id } }"}"#));
+        assert_eq!(c.request.body_type.as_deref(), Some("graphql"));
     }
 
     #[test]
@@ -391,7 +375,7 @@ mod tests {
                 { "enabled": true, "name": "note", "value": "hello world!" },
             ])
         );
-        assert_eq!(c.request.name, "/login");
+        assert_eq!(c.request.name, "", "unnamed, so Yaak shows its URL");
     }
 
     #[test]
@@ -412,7 +396,7 @@ mod tests {
         let c = flow_to_request(&f, &body("hello"));
         assert_eq!(c.request.body_type.as_deref(), Some("other"));
         assert_eq!(c.request.body["text"], "hello");
-        assert_eq!(c.request.name, "x.test");
+        assert_eq!(c.request.name, "");
     }
 
     #[test]
@@ -423,6 +407,7 @@ mod tests {
             stored_size: 3,
             truncated: false,
             decode_error: None,
+            note: None,
         };
         let c = flow_to_request(&f, &data);
         assert_eq!(c.request.body_type.as_deref(), Some("other"));
@@ -434,8 +419,13 @@ mod tests {
     fn decoded_empty_body() {
         let f = flow("POST", "https://x.test/", &[("Content-Encoding", "gzip")]);
         // A gzip stream of nothing: stored bytes, but an empty body once decoded.
-        let data =
-            DecodedBody { data: Vec::new(), stored_size: 20, truncated: false, decode_error: None };
+        let data = DecodedBody {
+            data: Vec::new(),
+            stored_size: 20,
+            truncated: false,
+            decode_error: None,
+            note: None,
+        };
         let c = flow_to_request(&f, &data);
         assert!(c.request.headers.is_empty());
         assert_eq!(c.dropped_headers[0].reason, DropReason::BodyDecoded);
@@ -457,13 +447,11 @@ mod tests {
             stored_size: 4,
             truncated: true,
             decode_error: None,
+            note: None,
         };
         let c = flow_to_request(&f, &data);
         assert_eq!(names(&c.request), vec!["Content-Type"]);
         assert_eq!(c.dropped_headers[0].reason, DropReason::BodyDecoded);
-        assert_eq!(
-            c.warnings,
-            vec!["The body was cut at the capture limit, so only its first 4 bytes are saved."]
-        );
+        assert_eq!(c.warnings, vec!["Only the first 4 bytes of the body are saved."]);
     }
 }

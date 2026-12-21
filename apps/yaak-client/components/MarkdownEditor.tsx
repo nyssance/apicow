@@ -1,10 +1,10 @@
 import { t } from "@yaakapp-internal/lib/i18n"
+import { SegmentedControl } from "@yaakapp-internal/ui"
 import classNames from "classnames"
 import { useRef, useState } from "react"
 
 import type { EditorProps } from "./core/Editor/Editor"
 import { Editor } from "./core/Editor/LazyEditor"
-import { SegmentedControl } from "./core/SegmentedControl"
 import { Markdown } from "./Markdown"
 
 type ViewMode = "edit" | "preview"

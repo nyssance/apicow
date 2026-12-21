@@ -1,9 +1,9 @@
 use crate::params::*;
-use crate::{HostResult, McpHost, WorkspaceInfo};
+use crate::{FolderRun, HostResult, McpHost, WorkspaceInfo};
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{Implementation, ServerCapabilities, ServerConfig};
-use rmcp::{ServerHandler, tool, tool_handler, tool_router};
+use rmcp::{Json, ServerHandler, tool, tool_handler, tool_router};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -66,6 +66,27 @@ impl<H: McpHost> YaakMcpServer<H> {
         ))
     }
 
+    /// The HTTP request `id` names, or an error that says why there is none. These tools
+    /// handle HTTP requests only, so a gRPC or WebSocket ID is named as such.
+    fn require_http_request(&self, id: &str) -> HostResult<HttpRequest> {
+        if let Some(request) = self.host.get_http_request(id)? {
+            return Ok(request);
+        }
+        let other_type = if id.starts_with("gr_") {
+            Some("a gRPC request")
+        } else if id.starts_with("wr_") {
+            Some("a WebSocket request")
+        } else {
+            None
+        };
+        Err(match other_type {
+            Some(kind) => format!(
+                "{id} is {kind}, and these tools only work with HTTP requests. Use the Yaak app or the `yaak request` CLI commands for it."
+            ),
+            None => format!("HTTP request with ID {id} not found"),
+        })
+    }
+
     fn find_folder(&self, workspace_id: &str, id: &str) -> HostResult<Option<Folder>> {
         Ok(self.host.list_folders(workspace_id)?.into_iter().find(|f| f.id == id))
     }
@@ -89,6 +110,17 @@ impl<H: McpHost> YaakMcpServer<H> {
     )]
     async fn get_workspace_id(&self) -> ToolResult {
         Ok(self.resolve_workspace(None)?.id)
+    }
+
+    #[tool(
+        name = "list_environments",
+        title = "List Environments",
+        description = "List the base and selectable sub-environments in a workspace with variable names only. Pass an id as environmentId to send_http_request or send_folder.",
+        annotations(read_only_hint = true)
+    )]
+    async fn list_environments(&self, Parameters(p): Parameters<WorkspaceParams>) -> ToolResult {
+        let workspace = self.resolve_workspace(p.workspace_id.as_deref())?;
+        to_json(&self.host.list_environments(&workspace.id)?)
     }
 
     #[tool(
@@ -124,7 +156,7 @@ impl<H: McpHost> YaakMcpServer<H> {
         Parameters(p): Parameters<GetHttpRequestParams>,
     ) -> ToolResult {
         self.resolve_workspace(p.workspace_id.as_deref())?;
-        to_json(&self.host.get_http_request(&p.id)?)
+        to_json(&self.require_http_request(&p.id)?)
     }
 
     #[tool(
@@ -137,10 +169,7 @@ impl<H: McpHost> YaakMcpServer<H> {
         Parameters(p): Parameters<SendHttpRequestParams>,
     ) -> ToolResult {
         let workspace = self.resolve_workspace(p.workspace_id.as_deref())?;
-        let request = self
-            .host
-            .get_http_request(&p.id)?
-            .ok_or_else(|| format!("HTTP request with ID {} not found", p.id))?;
+        let request = self.require_http_request(&p.id)?;
         let response =
             self.host.send_http_request(&workspace.id, request, p.environment_id).await?;
 
@@ -150,6 +179,25 @@ impl<H: McpHost> YaakMcpServer<H> {
             fields.remove("bodyPath");
         }
         to_json(&response)
+    }
+
+    #[tool(
+        name = "send_folder",
+        title = "Send Folder",
+        description = "Send all HTTP requests in a folder, including subfolders, sequentially. These requests can modify remote data. Continues after failures and returns statuses and counts without bodies or headers.",
+        annotations(
+            read_only_hint = false,
+            destructive_hint = true,
+            idempotent_hint = false,
+            open_world_hint = true
+        )
+    )]
+    async fn send_folder(
+        &self,
+        Parameters(p): Parameters<SendFolderParams>,
+    ) -> Result<Json<FolderRun>, String> {
+        let workspace = self.resolve_workspace(p.workspace_id.as_deref())?;
+        self.host.send_folder(&workspace.id, &p.folder_id, p.environment_id).await.map(Json)
     }
 
     #[tool(
@@ -182,10 +230,7 @@ impl<H: McpHost> YaakMcpServer<H> {
         Parameters(p): Parameters<UpdateHttpRequestParams>,
     ) -> ToolResult {
         self.resolve_workspace(p.workspace_id.as_deref())?;
-        let existing = self
-            .host
-            .get_http_request(&p.id)?
-            .ok_or_else(|| format!("HTTP request with ID {} not found", p.id))?;
+        let existing = self.require_http_request(&p.id)?;
         let request: HttpRequest = merge(&existing, given_fields(&p))?;
         to_json(&self.host.upsert_http_request(&request)?)
     }
@@ -199,6 +244,8 @@ impl<H: McpHost> YaakMcpServer<H> {
         &self,
         Parameters(p): Parameters<DeleteHttpRequestParams>,
     ) -> ToolResult {
+        // Checked first so a gRPC or WebSocket ID gets an answer, not a missing-row error
+        self.require_http_request(&p.id)?;
         let request = self.host.delete_http_request(&p.id)?;
         Ok(format!("Deleted: {} ({})", request.name, request.id))
     }

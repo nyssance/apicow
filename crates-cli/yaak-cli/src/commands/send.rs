@@ -2,6 +2,8 @@ use crate::cli::SendArgs;
 use crate::commands::request;
 use crate::context::CliContext;
 use futures::future::join_all;
+use yaak_models::client_db::ClientDb;
+use yaak_models::models::HttpRequest;
 use yaak_models::queries::any_request::AnyRequest;
 
 enum ExecutionMode {
@@ -57,7 +59,8 @@ async fn send_target(
         let resolved_cookie_jar_id =
             request::resolve_cookie_jar_id(ctx, &folder.workspace_id, cookie_jar_id)?;
 
-        let request_ids = collect_folder_request_ids(ctx, &args.id)?;
+        let (http, other_ids) = collect_folder_requests(&ctx.db(), &args.id)?;
+        let request_ids: Vec<_> = http.into_iter().map(|r| r.id).chain(other_ids).collect();
         if request_ids.is_empty() {
             println!("No requests found in folder {}", args.id);
             return Ok(());
@@ -98,37 +101,27 @@ async fn send_target(
     Err(format!("Could not resolve ID '{}' as request, folder, or workspace", args.id))
 }
 
-fn collect_folder_request_ids(ctx: &CliContext, folder_id: &str) -> Result<Vec<String>, String> {
-    let mut ids = Vec::new();
-
-    let mut http_ids = ctx
-        .db()
+pub(super) fn collect_folder_requests(
+    db: &ClientDb<'_>,
+    folder_id: &str,
+) -> Result<(Vec<HttpRequest>, Vec<String>), String> {
+    let http = db
         .list_http_requests_for_folder_recursive(folder_id)
-        .map_err(|e| format!("Failed to list HTTP requests in folder: {e}"))?
-        .into_iter()
-        .map(|r| r.id)
-        .collect::<Vec<_>>();
-    ids.append(&mut http_ids);
+        .map_err(|e| format!("Failed to list HTTP requests in folder: {e}"))?;
 
-    let mut grpc_ids = ctx
-        .db()
+    let grpc = db
         .list_grpc_requests_for_folder_recursive(folder_id)
         .map_err(|e| format!("Failed to list gRPC requests in folder: {e}"))?
         .into_iter()
-        .map(|r| r.id)
-        .collect::<Vec<_>>();
-    ids.append(&mut grpc_ids);
+        .map(|r| r.id);
 
-    let mut websocket_ids = ctx
-        .db()
+    let websocket = db
         .list_websocket_requests_for_folder_recursive(folder_id)
         .map_err(|e| format!("Failed to list WebSocket requests in folder: {e}"))?
         .into_iter()
-        .map(|r| r.id)
-        .collect::<Vec<_>>();
-    ids.append(&mut websocket_ids);
+        .map(|r| r.id);
 
-    Ok(ids)
+    Ok((http, grpc.chain(websocket).collect()))
 }
 
 fn collect_workspace_request_ids(
@@ -167,6 +160,22 @@ fn collect_workspace_request_ids(
     Ok(ids)
 }
 
+pub(super) async fn send_sequentially<T>(
+    sends: impl Iterator<Item = impl Future<Output = (String, Result<T, String>)>>,
+    fail_fast: bool,
+) -> Vec<(String, Result<T, String>)> {
+    let mut results = Vec::new();
+    for send in sends {
+        let (id, result) = send.await;
+        let stop = fail_fast && result.is_err();
+        results.push((id, result));
+        if stop {
+            break;
+        }
+    }
+    results
+}
+
 async fn send_many(
     ctx: &CliContext,
     request_ids: Vec<String>,
@@ -179,57 +188,51 @@ async fn send_many(
     let mut success_count = 0usize;
     let mut failures: Vec<(String, String)> = Vec::new();
 
-    match mode {
-        ExecutionMode::Sequential => {
-            for request_id in request_ids {
-                match request::send_request_by_id(
-                    ctx,
-                    &request_id,
-                    environment,
-                    cookie_jar_id,
-                    verbose,
-                )
-                .await
-                {
-                    Ok(()) => success_count += 1,
-                    Err(error) => {
-                        failures.push((request_id, error));
-                        if fail_fast {
-                            break;
-                        }
-                    }
-                }
-            }
+    // The CLI sends HTTP only, so the rest of a folder is reported, not counted as failing.
+    let mut skipped: Vec<String> = Vec::new();
+    let mut request_ids = request_ids;
+    request_ids.retain(|id| match request::get_any_request(ctx, id) {
+        Ok(AnyRequest::GrpcRequest(r)) => {
+            skipped.push(format!("{id} - gRPC {}", r.name));
+            false
         }
-        ExecutionMode::Parallel => {
-            let tasks = request_ids
-                .iter()
-                .map(|request_id| async move {
-                    (
-                        request_id.clone(),
-                        request::send_request_by_id(
-                            ctx,
-                            request_id,
-                            environment,
-                            cookie_jar_id,
-                            verbose,
-                        )
-                        .await,
-                    )
-                })
-                .collect::<Vec<_>>();
+        Ok(AnyRequest::WebsocketRequest(r)) => {
+            skipped.push(format!("{id} - WebSocket {}", r.name));
+            false
+        }
+        // A request that has gone missing since it was listed fails when sent, as before
+        Ok(AnyRequest::HttpRequest(_)) | Err(_) => true,
+    });
 
-            for (request_id, result) in join_all(tasks).await {
-                match result {
-                    Ok(()) => success_count += 1,
-                    Err(error) => failures.push((request_id, error)),
-                }
-            }
+    let sends = request_ids.into_iter().map(|id| async move {
+        let result =
+            request::send_request_by_id(ctx, &id, environment, cookie_jar_id, verbose).await;
+        (id, result)
+    });
+    let results = match mode {
+        ExecutionMode::Sequential => send_sequentially(sends, fail_fast).await,
+        ExecutionMode::Parallel => join_all(sends).await,
+    };
+    for (id, result) in results {
+        match result {
+            Ok(()) => success_count += 1,
+            Err(error) => failures.push((id, error)),
         }
     }
 
     let failure_count = failures.len();
-    println!("Send summary: {success_count} succeeded, {failure_count} failed");
+    if skipped.is_empty() {
+        println!("Send summary: {success_count} succeeded, {failure_count} failed");
+    } else {
+        println!(
+            "Send summary: {success_count} succeeded, {failure_count} failed, {} skipped",
+            skipped.len()
+        );
+        println!("Skipped, since the CLI can only send HTTP requests so far:");
+        for line in &skipped {
+            println!("  {line}");
+        }
+    }
 
     if failure_count == 0 {
         return Ok(());

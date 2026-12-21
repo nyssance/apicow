@@ -62,3 +62,5 @@ flatpak/node-sources.json
 
 # Bun is the repository package manager.
 /package-lock.json
+# Headless screenshots taken while working
+.shots/

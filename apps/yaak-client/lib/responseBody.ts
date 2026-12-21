@@ -1,9 +1,11 @@
+import { decodeBodyText } from "@yaakapp-internal/lib/decodeBodyText"
 import type { HttpResponse } from "@yaakapp-internal/models"
 import { platform } from "@yaakapp-internal/platform"
 import type { FilterResponse } from "@yaakapp-internal/plugins"
 import type { ServerSentEvent, SseSummary } from "@yaakapp-internal/sse"
 import { candidateJsonPayloadsFromSseText, computeSseSummary } from "@yaakapp-internal/sse"
 
+import { getContentTypeFromHeaders } from "./model_util"
 import { rpc } from "./rpc"
 
 /**
@@ -68,5 +70,6 @@ export async function getResponseBodyBytes(response: HttpResponse): Promise<Uint
 
 async function getResponseBodyDecoded(response: HttpResponse): Promise<string | null> {
   const bytes = await getResponseBodyBytes(response)
-  return bytes == null ? null : new TextDecoder("utf-8").decode(bytes)
+  if (bytes == null) return null
+  return decodeBodyText(bytes, getContentTypeFromHeaders(response.headers))
 }

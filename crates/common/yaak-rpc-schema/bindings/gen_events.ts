@@ -334,7 +334,7 @@ export type HttpAuthenticationAction = { label: string, icon?: Icon, };
 
 export type HttpRequestAction = { label: string, icon?: Icon, };
 
-export type Icon = "alert_triangle" | "check" | "check_circle" | "chevron_down" | "copy" | "info" | "pin" | "search" | "trash" | "_unknown";
+export type Icon = "alert_triangle" | "check" | "check_circle" | "chevron_down" | "copy" | "info" | "pin" | "search" | "send_horizontal" | "trash" | "_unknown";
 
 export type JsonPrimitive = string | number | boolean | null;
 

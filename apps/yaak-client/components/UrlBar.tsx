@@ -1,115 +1,14 @@
-import { t } from "@yaakapp-internal/lib/i18n"
-import type { HttpRequest } from "@yaakapp-internal/models"
-import type { IconProps } from "@yaakapp-internal/ui"
-import { HStack } from "@yaakapp-internal/ui"
-import classNames from "classnames"
-import type { FormEvent, ReactNode } from "react"
-import { memo, useCallback, useRef, useState } from "react"
+import { UrlBar as BaseUrlBar, type UrlBarProps } from "@yaakapp-internal/ui"
+import { memo } from "react"
 
-import { useHotKey } from "../hooks/useHotKey"
-import { IconButton } from "./core/IconButton"
-import type { InputHandle, InputProps } from "./core/Input"
-import { Input } from "./core/Input"
-
-type Props = Pick<HttpRequest, "url"> & {
-  className?: string
-  placeholder: string
+type Props = Omit<UrlBarProps, "sendHotkeyAction" | "focusHotkeyAction" | "readOnly"> & {
   onSend: () => void
   onUrlChange: (url: string) => void
-  onPaste?: (v: string) => void
-  onPasteOverwrite?: InputProps["onPasteOverwrite"]
   onCancel: () => void
-  submitIcon?: IconProps["icon"] | null
   isLoading: boolean
-  forceUpdateKey: string
-  rightSlot?: ReactNode
-  leftSlot?: ReactNode
-  autocomplete?: InputProps["autocomplete"]
-  stateKey: InputProps["stateKey"]
 }
 
-export const UrlBar = memo(function UrlBar({
-  forceUpdateKey,
-  onUrlChange,
-  url,
-  placeholder,
-  className,
-  onSend,
-  onCancel,
-  onPaste,
-  onPasteOverwrite,
-  submitIcon = "send_horizontal",
-  autocomplete,
-  leftSlot,
-  rightSlot,
-  isLoading,
-  stateKey
-}: Props) {
-  const inputRef = useRef<InputHandle>(null)
-  const [isFocused, setIsFocused] = useState<boolean>(false)
-
-  const handleInitInputRef = useCallback((h: InputHandle | null) => {
-    inputRef.current = h
-  }, [])
-
-  useHotKey("url_bar.focus", () => {
-    inputRef.current?.selectAll()
-  })
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (isLoading) onCancel()
-    else onSend()
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className={classNames("x-theme-urlBar", className)}>
-      <Input
-        setRef={handleInitInputRef}
-        autocompleteFunctions
-        autocompleteVariables
-        stateKey={stateKey}
-        size="sm"
-        wrapLines={isFocused}
-        hideLabel
-        language="url"
-        className="px-1.5 py-0.5"
-        label={t("Enter URL")}
-        name="url"
-        autocomplete={autocomplete}
-        forceUpdateKey={forceUpdateKey}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-        onPaste={onPaste}
-        onPasteOverwrite={onPasteOverwrite}
-        onChange={onUrlChange}
-        defaultValue={url}
-        placeholder={placeholder}
-        leftSlot={leftSlot}
-        rightSlot={
-          <HStack space={0.5}>
-            {rightSlot && <div className="h-full py-0.5">{rightSlot}</div>}
-            {submitIcon !== null && (
-              <div className="h-full py-0.5">
-                <IconButton
-                  size="xs"
-                  iconSize="md"
-                  title={t("Send Request")}
-                  type="submit"
-                  className="mr-0.5 h-full! w-8"
-                  iconColor="secondary"
-                  icon={isLoading ? "x" : submitIcon}
-                  hotkeyAction="request.send"
-                  onMouseDown={(e) => {
-                    // Prevent the button from taking focus
-                    e.preventDefault()
-                  }}
-                />
-              </div>
-            )}
-          </HStack>
-        }
-      />
-    </form>
-  )
+/** The shared URL bar, sending and focusing on the client's hotkeys */
+export const UrlBar = memo(function UrlBar(props: Props) {
+  return <BaseUrlBar {...props} sendHotkeyAction="request.send" focusHotkeyAction="url_bar.focus" />
 })

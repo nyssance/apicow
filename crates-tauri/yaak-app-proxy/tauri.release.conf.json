@@ -1,5 +1,17 @@
 {
   "build": {
-    "features": []
+    "features": ["updater"]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM5MjUwQkI0MEU0RUM5NDMKUldSRHlVNE90QXNseVJsUkVhVGJXcXZQT3lRbUxncXZKM2hCeENFV0dweEU0TlhWdm0xS0Z0dkYK"
+    }
+  },
+  "bundle": {
+    "publisher": "Yaak",
+    "copyright": "Yaak",
+    "homepage": "https://yaak.app",
+    "category": "DeveloperTool",
+    "createUpdaterArtifacts": true
   }
 }

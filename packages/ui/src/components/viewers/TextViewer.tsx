@@ -1,11 +1,13 @@
 import type { Extension } from "@codemirror/state"
 import { useQuery } from "@tanstack/react-query"
 import { t } from "@yaakapp-internal/lib/i18n"
+import classNames from "classnames"
 import type { ReactNode } from "react"
 import { Children, useCallback, useMemo, useState } from "react"
 
 import { type TextFilterApi, useTextFilter } from "../../hooks/useTextFilter"
 import { docFingerprint } from "../../lib/docFingerprint"
+import { ACTIONS_BAR_CONTAINER, ActionsBar } from "../ActionsBar"
 import type { CodeEditorProps } from "../editor/CodeEditor"
 import { jsonBreadcrumbExtension } from "../editor/json/breadcrumbExtension"
 import type { JsonPathSegment } from "../editor/json/jsonPath"
@@ -13,6 +15,7 @@ import { jsonPathToSegments, segmentsToJsonPath } from "../editor/json/jsonPath"
 import { LazyCodeEditor } from "../editor/LazyCodeEditor"
 import { IconButton } from "../IconButton"
 import { Input } from "../Input"
+import { decodeJsonEscapes } from "./decodeJsonEscapes"
 import { ResponseBreadcrumbBar } from "./ResponseBreadcrumbBar"
 
 export interface TextViewerProps {
@@ -22,6 +25,13 @@ export interface TextViewerProps {
   pretty?: boolean
   className?: string
   footerActions?: ReactNode
+  /** Last of the actions and kept while filtering, like a view-mode switch */
+  pinnedActions?: ReactNode
+  /**
+   * Draws the actions in an `ActionsBar` over the viewer rather than in the editor's own row.
+   * Only the proxy's body tabs set it for now; once every site has moved it goes away
+   */
+  ownActionsBar?: boolean
   extensions?: Extension[]
   /** Pretty-prints the text when `pretty` is set */
   formatText?: (text: string, language: CodeEditorProps["language"]) => Promise<string>
@@ -44,6 +54,8 @@ export function TextViewer({
   pretty,
   className,
   footerActions,
+  pinnedActions,
+  ownActionsBar = false,
   extensions,
   formatText,
   filterText,
@@ -84,7 +96,9 @@ export function TextViewer({
     placeholderData: (prev) => prev, // Keep previous data on refetch
     queryKey: ["text_viewer_filter", filterStateKey, stateKey, textFingerprint, filter.appliedFilter],
     queryFn: () => (filterText ?? rejectFilter)(filter.appliedFilter ?? ""),
-    enabled: hasFilter && filter.appliedFilter != null
+    enabled: hasFilter && filter.appliedFilter != null,
+    // An expression that fails, fails every time, so the error shows at once.
+    retry: false
   })
 
   const canFilter = hasFilter && (language === "json" || language === "xml" || language === "html")
@@ -111,8 +125,9 @@ export function TextViewer({
 
   const actions = useMemo<ReactNode[]>(() => {
     const nodes: ReactNode[] = isSearching ? [] : Children.toArray(footerActions)
+    const pinned = Children.toArray(pinnedActions)
 
-    if (!canFilter) return nodes
+    if (!canFilter) return [...nodes, ...pinned]
 
     if (isSearching) {
       nodes.push(
@@ -163,10 +178,11 @@ export function TextViewer({
       )
     }
 
-    return nodes
+    return [...nodes, ...pinned]
   }, [
     canFilter,
     footerActions,
+    pinnedActions,
     filter,
     filterResult.isPending,
     filterResult.isFetching,
@@ -186,7 +202,8 @@ export function TextViewer({
         return text
       }
       return formatText(text, language)
-    }
+    },
+    retry: false
   }).data
   if (formattedBody == null) {
     return null
@@ -205,21 +222,21 @@ export function TextViewer({
 
   // Decode unicode sequences in the text to readable characters
   if (language === "json" && pretty) {
-    body = decodeUnicodeLiterals(body)
-    body = body.replace(/\\\//g, "/") // Hide unnecessary escaping of '/' by some older frameworks
+    body = decodeJsonEscapes(body)
   }
 
   return (
-    <div className="relative h-full w-full">
+    <div className={classNames("h-full w-full", ownActionsBar ? ACTIONS_BAR_CONTAINER : "relative")}>
       {renderEditor({
         readOnly: true,
         className,
         defaultValue: body,
         language,
-        actions,
+        actions: ownActionsBar ? undefined : actions,
         extensions: extraExtensions,
         stateKey
       })}
+      {ownActionsBar && actions.length > 0 && <ActionsBar>{actions}</ActionsBar>}
       {showBreadcrumbs && (
         <div className="pointer-events-none absolute top-0 right-3 max-w-[70%]">
           <ResponseBreadcrumbBar
@@ -241,12 +258,4 @@ function renderCodeEditor(props: CodeEditorProps) {
 
 function rejectFilter(): Promise<string | null> {
   return Promise.reject(new Error("No filter"))
-}
-
-/** Convert \uXXXX to actual Unicode characters */
-function decodeUnicodeLiterals(text: string): string {
-  return text.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => {
-    const charCode = Number.parseInt(hex, 16)
-    return String.fromCharCode(charCode)
-  })
 }

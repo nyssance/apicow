@@ -38,12 +38,16 @@ describe("exporter-curl", () => {
         body: {
           form: [
             { name: "a", value: "aaa" },
-            { name: "b", value: "bbb", enabled: true },
+            { name: "note=1", value: "A&B+C 50% café!", enabled: true },
             { name: "c", value: "ccc", enabled: false }
           ]
         }
       })
-    ).toEqual([`curl -X POST 'https://yaak.app'`, `--data 'a=aaa'`, `--data 'b=bbb'`].join(" \\\n  "))
+    ).toEqual(
+      [`curl -X POST 'https://yaak.app'`, `--data 'a=aaa'`, `--data 'note%3D1=A%26B%2BC%2050%25%20caf%C3%A9%21'`].join(
+        " \\\n  "
+      )
+    )
   })
 
   test("Exports POST with GraphQL data", async () => {
@@ -440,6 +444,21 @@ describe("exporter-curl", () => {
         }
       })
     ).toEqual([`curl 'https://yaak.app?foo=bar&baz=qux&token='`].join(" \\\n  "))
+  })
+
+  test("API key auth disabled", async () => {
+    expect(
+      await convertToCurl({
+        url: "https://yaak.app",
+        authenticationType: "apikey",
+        authentication: {
+          disabled: true,
+          location: "header",
+          key: "X-Header",
+          value: "my-token"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`].join(" \\\n  "))
   })
 
   test("Stale body data", async () => {

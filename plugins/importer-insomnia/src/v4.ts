@@ -1,7 +1,14 @@
 /* oxlint-disable no-explicit-any */
 import type { PartialImportResources } from "@yaakapp/api"
 
-import { convertId, createSourceKeys, importHttpBodyAndHeaders, isJSObject, type SourceKeys } from "./common"
+import {
+  convertId,
+  createSourceKeys,
+  importAuthentication,
+  importHttpBodyAndHeaders,
+  isJSObject,
+  type SourceKeys
+} from "./common"
 import { convertTemplateSyntax } from "./templates"
 
 export function convertInsomniaV4(parsed: any) {
@@ -19,6 +26,8 @@ export function convertInsomniaV4(parsed: any) {
 
   // Import workspaces
   const workspacesToImport = parsed.resources.filter((r: any) => isJSObject(r) && r._type === "workspace")
+  const allEnvironments = parsed.resources.filter((r: any) => isJSObject(r) && r._type === "environment")
+
   for (const w of workspacesToImport) {
     resources.workspaces.push({
       id: keys.own(w._id),
@@ -28,7 +37,20 @@ export function convertInsomniaV4(parsed: any) {
       name: w.name,
       description: w.description || undefined
     })
-    const environmentsToImport = parsed.resources.filter((r: any) => isJSObject(r) && r._type === "environment")
+    // The resources are one flat list for every workspace in the export, so
+    // keep this workspace's base environment and the ones nested below it,
+    // wherever they appear in the list.
+    const owners = new Set<string>([w._id])
+    for (let grew = true; grew;) {
+      grew = false
+      for (const e of allEnvironments) {
+        if (owners.has(e.parentId) && !owners.has(e._id)) {
+          owners.add(e._id)
+          grew = true
+        }
+      }
+    }
+    const environmentsToImport = allEnvironments.filter((e: any) => owners.has(e._id))
     resources.environments.push(...environmentsToImport.map((r: any) => importEnvironment(r, w._id, keys)))
 
     const nextFolder = (parentId: string) => {
@@ -64,21 +86,6 @@ export function convertInsomniaV4(parsed: any) {
 }
 
 function importHttpRequest(r: any, workspaceId: string, keys: SourceKeys): PartialImportResources["httpRequests"][0] {
-  let authenticationType: string | null = null
-  let authentication = {}
-  if (r.authentication?.type === "bearer") {
-    authenticationType = "bearer"
-    authentication = {
-      token: r.authentication.token
-    }
-  } else if (r.authentication?.type === "basic") {
-    authenticationType = "basic"
-    authentication = {
-      username: r.authentication.username,
-      password: r.authentication.password
-    }
-  }
-
   return {
     id: keys.own(r.meta?.id ?? r._id),
     createdAt: r.created ? new Date(r.created).toISOString().replace("Z", "") : undefined,
@@ -96,8 +103,7 @@ function importHttpRequest(r: any, workspaceId: string, keys: SourceKeys): Parti
       value: p.value ?? ""
     })),
     ...importHttpBodyAndHeaders(r),
-    authentication,
-    authenticationType,
+    ...importAuthentication(r),
     method: r.method
   }
 }

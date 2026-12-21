@@ -1,37 +1,17 @@
-import { t } from "@yaakapp-internal/lib/i18n"
 import type { HttpRequest } from "@yaakapp-internal/models"
-import { patchModel } from "@yaakapp-internal/models"
-import { Icon } from "@yaakapp-internal/ui"
-import classNames from "classnames"
-import { memo, useCallback, useMemo } from "react"
-
-import { showPrompt } from "../lib/prompt"
-import { Button } from "./core/Button"
-import type { DropdownItem } from "./core/Dropdown"
-import { HttpMethodTag, HttpMethodTagRaw } from "./core/HttpMethodTag"
-import type { RadioDropdownItem } from "./core/RadioDropdown"
-import { RadioDropdown } from "./core/RadioDropdown"
+import { patchModel, settingsAtom } from "@yaakapp-internal/models"
+import { RequestMethodDropdown as BaseRequestMethodDropdown } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+import { memo, useCallback } from "react"
 
 type Props = {
   request: HttpRequest
   className?: string
 }
 
-const radioItems: RadioDropdownItem<string>[] = [
-  "GET",
-  "PUT",
-  "POST",
-  "PATCH",
-  "DELETE",
-  "OPTIONS",
-  "QUERY",
-  "HEAD"
-].map((m) => ({
-  value: m,
-  label: <HttpMethodTagRaw method={m} />
-}))
-
+/** The shared method menu, writing to the request and coloured by the user's setting */
 export const RequestMethodDropdown = memo(function RequestMethodDropdown({ request, className }: Props) {
+  const settings = useAtomValue(settingsAtom)
   const handleChange = useCallback(
     async (method: string) => {
       await patchModel(request, { method })
@@ -39,34 +19,12 @@ export const RequestMethodDropdown = memo(function RequestMethodDropdown({ reque
     [request]
   )
 
-  const itemsAfter = useMemo<DropdownItem[]>(
-    () => [
-      {
-        key: "custom",
-        label: t("CUSTOM"),
-        leftSlot: <Icon icon="sparkles" />,
-        onSelect: async () => {
-          const newMethod = await showPrompt({
-            id: "custom-method",
-            label: t("Http Method"),
-            title: t("Custom Method"),
-            confirmText: t("Save"),
-            description: t("Enter a custom method name"),
-            placeholder: t("CUSTOM")
-          })
-          if (newMethod == null) return
-          await handleChange(newMethod)
-        }
-      }
-    ],
-    [handleChange]
-  )
-
   return (
-    <RadioDropdown value={request.method} items={radioItems} itemsAfter={itemsAfter} onChange={handleChange}>
-      <Button size="xs" className={classNames(className, "text-text-subtle hover:text")}>
-        <HttpMethodTag request={request} noAlias />
-      </Button>
-    </RadioDropdown>
+    <BaseRequestMethodDropdown
+      method={request.method}
+      colored={settings.coloredMethods}
+      onChange={handleChange}
+      className={className}
+    />
   )
 })

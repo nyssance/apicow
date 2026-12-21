@@ -5,17 +5,20 @@ import { t } from "@yaakapp-internal/lib/i18n"
 import { platform } from "@yaakapp-internal/platform"
 import type { FormInput, InternalEvent, JsonPrimitive, ShowToastRequest } from "@yaakapp-internal/plugins"
 import { updateAllPlugins } from "@yaakapp-internal/plugins"
-import type {
-  PluginUpdateNotification,
-  UpdateInfo,
-  UpdateResponse,
-  YaakNotification
-} from "@yaakapp-internal/tauri-client"
-import { HStack, Icon, InlineCode, VStack } from "@yaakapp-internal/ui"
+import type { PluginUpdateNotification, YaakNotification } from "@yaakapp-internal/tauri-client"
+import type { UpdateInfo, UpdateResponse, UpdateState } from "@yaakapp-internal/tauri-updater"
+import {
+  ButtonInfiniteLoading,
+  HStack,
+  Icon,
+  showUpdateAvailableToast as showUpdateAvailableToastIn,
+  showUpdateInstalledToast as showUpdateInstalledToastIn,
+  showUpdateStateToast as showUpdateStateToastIn,
+  VStack
+} from "@yaakapp-internal/ui"
 
 import { openSettings } from "../commands/openSettings"
 import { Button } from "../components/core/Button"
-import { ButtonInfiniteLoading } from "../components/core/ButtonInfiniteLoading"
 import { updateAvailableAtom } from "./atoms"
 import { stringToColor } from "./color"
 import { jotaiStore } from "./jotai"
@@ -133,6 +136,11 @@ export function initGlobalListeners() {
     void showUpdateAvailableToast(payload)
   })
 
+  // A check asked for while an update is already in hand says where it stands
+  platform.listen<UpdateState>("update_state", (state) => {
+    showUpdateStateToastIn(jotaiStore, { appName: "ApiCow", state })
+  })
+
   platform.listen<YaakNotification>("notification", (payload) => {
     console.log("Got notification event", payload)
     showNotificationToast(payload)
@@ -146,141 +154,35 @@ export function initGlobalListeners() {
 }
 
 function showUpdateInstalledToast(version: string) {
-  const UPDATE_TOAST_ID = "update-info"
-
-  showToast({
-    id: UPDATE_TOAST_ID,
-    color: "primary",
-    timeout: null,
-    message: (
-      <VStack>
-        <h2 className="font-semibold">
-          {t("Yaak") + " "}
-          {version} {" " + t("was installed")}
-        </h2>
-        <p className="text-text-subtle text-sm">{t("Start using the new version now?")}</p>
-      </VStack>
-    ),
-    action: ({ hide }) => (
-      <ButtonInfiniteLoading
-        size="xs"
-        className="mr-auto min-w-20"
-        color="primary"
-        loadingChildren="Restarting..."
-        onClick={() => {
-          hide()
-          setTimeout(() => rpc("cmd_restart", {}), 200)
-        }}
-      >
-        {t("Relaunch Yaak")}
-      </ButtonInfiniteLoading>
-    )
+  showUpdateInstalledToastIn(jotaiStore, {
+    appName: "ApiCow",
+    version,
+    onRelaunch: () => rpc("cmd_restart", {})
   })
 }
 
 async function showUpdateAvailableToast(updateInfo: UpdateInfo) {
-  const UPDATE_TOAST_ID = "update-info"
   const { version, replyEventId, downloaded, install } = updateInfo
 
   jotaiStore.set(updateAvailableAtom, { version, downloaded, install })
 
-  const whatsNewButton = (
-    <Button
-      size="xs"
-      color="info"
-      variant="border"
-      rightSlot={<Icon icon="external_link" />}
-      onClick={async () => {
-        await platform.openUrl(releaseNotesUrl(version))
-      }}
-    >
-      {t("What's New")}
-    </Button>
-  )
-
-  if (install !== "integrated") {
-    // Nothing to reply to here; the backend only told us so we can say how to update
-    const flatpak = install === "flatpak"
-    showToast({
-      id: UPDATE_TOAST_ID,
-      color: "info",
-      timeout: null,
-      message: (
-        <VStack>
-          <h2 className="font-semibold">
-            {t("Yaak") + " "}
-            {version} {" " + t("is available")}
-          </h2>
-          <p className="text-text-subtle text-sm">
-            {flatpak ? (
-              <>
-                {t("Update with")}
-                <InlineCode>flatpak update</InlineCode> {t("or your software center.")}
-              </>
-            ) : (
-              "Download the new version to upgrade."
-            )}
-          </p>
-        </VStack>
-      ),
-      action: () => (
-        <HStack space={1.5}>
-          {!flatpak && (
-            <Button
-              size="xs"
-              color="info"
-              rightSlot={<Icon icon="external_link" />}
-              onClick={async () => {
-                await platform.openUrl(releaseNotesUrl(version))
-              }}
-            >
-              {t("Download")}
-            </Button>
-          )}
-          {whatsNewButton}
-        </HStack>
-      )
-    })
-    return
+  // Nothing to reply to otherwise; the backend only told us so we can say how to update
+  if (install === "integrated") {
+    // Acknowledge the event, so we don't time out and try the fallback update logic
+    await platform.emit(replyEventId, { type: "ack" } satisfies UpdateResponse)
   }
 
-  // Acknowledge the event, so we don't time out and try the fallback update logic
-  await platform.emit(replyEventId, { type: "ack" } satisfies UpdateResponse)
-
-  showToast({
-    id: UPDATE_TOAST_ID,
-    color: "info",
-    timeout: null,
-    message: (
-      <VStack>
-        <h2 className="font-semibold">
-          {t("Yaak") + " "}
-          {version} {" " + t("is available")}
-        </h2>
-        <p className="text-text-subtle text-sm">
-          {downloaded ? t("Do you want to install") : t("Download and install")} {t("the update?")}
-        </p>
-      </VStack>
-    ),
-    action: () => (
-      <HStack space={1.5}>
-        <ButtonInfiniteLoading
-          size="xs"
-          color="info"
-          className="min-w-40"
-          loadingChildren={downloaded ? "Installing..." : "Downloading..."}
-          onClick={async () => {
-            await platform.emit(replyEventId, {
-              type: "action",
-              action: "install"
-            } satisfies UpdateResponse)
-          }}
-        >
-          {downloaded ? t("Install Now") : t("Download and Install")}
-        </ButtonInfiniteLoading>
-        {whatsNewButton}
-      </HStack>
-    )
+  showUpdateAvailableToastIn(jotaiStore, {
+    appName: "ApiCow",
+    update: updateInfo,
+    whatsNewUrl: releaseNotesUrl(version),
+    downloadUrl: releaseNotesUrl(version),
+    onOpenUrl: (url) => platform.openUrl(url),
+    onInstall: () =>
+      platform.emit(replyEventId, {
+        type: "action",
+        action: "install"
+      } satisfies UpdateResponse)
   })
 }
 

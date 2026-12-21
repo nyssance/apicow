@@ -11,6 +11,7 @@ import { initGit } from "./init/git"
 import { initSync } from "./init/sync"
 import { initGlobalListeners } from "./lib/initGlobalListeners"
 import { jotaiStore } from "./lib/jotai"
+import { initRequestVersionSnapshots } from "./lib/requestVersions"
 import { router } from "./lib/router"
 
 window.addEventListener("storage", (event) => {
@@ -47,6 +48,7 @@ initGit()
 initSync()
 initModelStore(jotaiStore)
 initGlobalListeners()
+initRequestVersionSnapshots()
 await changeModelStoreWorkspace(null) // Load global models
 
 console.log("Creating React root")

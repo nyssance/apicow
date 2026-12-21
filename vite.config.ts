@@ -9,6 +9,7 @@ export default defineConfig({
     ignorePatterns: [
       "npm/**",
       "vendor/**",
+      "crates/yaak-query/pkg/**",
       "crates/yaak-templates/pkg/**",
       "crates/yaak-wasm/pkg/**",
       "**/bindings/gen_*.ts"

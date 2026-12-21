@@ -1,25 +1,60 @@
-import { t } from "@yaakapp-internal/lib/i18n"
-import { VStack } from "@yaakapp-internal/ui"
-import { useCallback, useRef } from "react"
+import { generateId } from "@yaakapp-internal/lib/generateId"
+import type { Folder, HttpRequest, WebsocketRequest, Workspace } from "@yaakapp-internal/models"
+import { patchModelById } from "@yaakapp-internal/models"
+import {
+  type EditablePair,
+  InheritedPairRows,
+  type PairEditorHandle,
+  type PairEditorProps,
+  UrlParametersEditor as BaseUrlParametersEditor
+} from "@yaakapp-internal/ui"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { useRequestEditor, useRequestEditorEvent } from "../hooks/useRequestEditor"
-import type { EditablePair, PairEditorHandle, PairEditorProps } from "./core/PairEditor"
-import { PairOrBulkEditor } from "./core/PairOrBulkEditor"
+import { canOverrideQueryParameter, type InheritedParameter } from "../lib/inheritedQueryParameters"
 
 type Props = {
+  model: Workspace | Folder | HttpRequest | WebsocketRequest
+  inherited?: InheritedParameter[]
   forceUpdateKey: string
   pairs: EditablePair[]
   stateKey: PairEditorProps["stateKey"]
   onChange: PairEditorProps["onChange"]
 }
 
-export function UrlParametersEditor({ pairs, forceUpdateKey, onChange, stateKey }: Props) {
+/** The shared parameters editor, wired to the request editor's focus events */
+export function UrlParametersEditor({ model, inherited = [], pairs, forceUpdateKey, onChange, stateKey }: Props) {
   const pairEditorRef = useRef<PairEditorHandle>(null)
   const handleInitPairEditorRef = useCallback((ref: PairEditorHandle) => {
     pairEditorRef.current = ref
   }, [])
 
   const [{ urlParametersKey }] = useRequestEditor()
+  // The model update can arrive after the write completes. Reset the form or
+  // bulk editor only when its new local row is actually present.
+  const pendingOverride = useRef<string | null>(null)
+  const [overrideKey, setOverrideKey] = useState("")
+  useEffect(() => {
+    const id = pendingOverride.current
+    if (id && pairs.some((p) => p.id === id)) {
+      pendingOverride.current = null
+      setOverrideKey(id)
+    }
+  }, [pairs])
+
+  async function override(row: InheritedParameter, enabled: boolean) {
+    const id = generateId()
+    pendingOverride.current = id
+    await patchModelById(model.model, model.id, (current) => {
+      const local = current.urlParameters ?? []
+      if (!canOverrideQueryParameter(row, local, "url" in current ? current.url : "")) return current
+      const name = row.pair.name
+      return {
+        ...current,
+        urlParameters: [...local, { name, value: "", enabled, id }]
+      }
+    })
+  }
 
   useRequestEditorEvent(
     "request_params.focus_value",
@@ -35,22 +70,19 @@ export function UrlParametersEditor({ pairs, forceUpdateKey, onChange, stateKey 
   )
 
   return (
-    <VStack className="h-full">
-      <PairOrBulkEditor
+    <div className={inherited.length ? "@container grid h-full grid-rows-[auto_minmax(0,1fr)] gap-y-1.5" : "h-full"}>
+      <InheritedPairRows
+        rows={inherited}
+        sourceLabel={({ source }) => `${source.model === "workspace" ? "Workspace" : "Folder"} · ${source.name}`}
+        onOverride={override}
+      />
+      <BaseUrlParametersEditor
         setRef={handleInitPairEditorRef}
-        allowMultilineValues
-        forceUpdateKey={forceUpdateKey + urlParametersKey}
-        nameAutocompleteFunctions
-        nameAutocompleteVariables
-        namePlaceholder="param_name"
+        forceUpdateKey={forceUpdateKey + urlParametersKey + overrideKey}
         onChange={onChange}
         pairs={pairs}
-        preferenceName="url_parameters"
         stateKey={stateKey}
-        valueAutocompleteFunctions
-        valueAutocompleteVariables
-        valuePlaceholder={t("Value")}
       />
-    </VStack>
+    </div>
   )
 }

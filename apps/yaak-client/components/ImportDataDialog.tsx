@@ -7,7 +7,7 @@ import {
   type ImportSource,
   type Workspace
 } from "@yaakapp-internal/models"
-import { Banner, FormattedError, HStack, Icon, IconTooltip, VStack } from "@yaakapp-internal/ui"
+import { Banner, FormattedError, HStack, Icon, IconTooltip, SegmentedControl, VStack } from "@yaakapp-internal/ui"
 import classNames from "classnames"
 import { type ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from "react"
 
@@ -16,7 +16,6 @@ import type { CheckboxTreeNode } from "./core/CheckboxTree"
 import { CheckboxTree } from "./core/CheckboxTree"
 import { Chip } from "./core/Chip"
 import { DialogFooter } from "./core/Dialog"
-import { SegmentedControl } from "./core/SegmentedControl"
 import { Select } from "./core/Select"
 import {
   type ImportSourceDetection,

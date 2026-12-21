@@ -20,6 +20,8 @@ interface Props {
   onReset?: () => void
   side: "left" | "right" | "top"
   justify: "center" | "end" | "start"
+  /** Fills the space it is given, all of it taking the pointer, with its bar centred in it */
+  fill?: boolean
 }
 
 export function ResizeHandle({
@@ -30,7 +32,8 @@ export function ResizeHandle({
   onResizeEnd,
   onResizeMove,
   onReset,
-  side
+  side,
+  fill = false
 }: Props) {
   const vertical = side === "top"
   const [isResizing, setIsResizing] = useState<boolean>(false)
@@ -90,8 +93,10 @@ export function ResizeHandle({
       onPointerDown={handlePointerDown}
       className={classNames(
         className,
-        "group hover:bg-surface-active z-10 flex rounded-full transition-colors select-none",
-        vertical ? "h-1.5 w-full cursor-row-resize" : "h-full w-1.5 cursor-col-resize",
+        "group z-10 flex select-none",
+        vertical ? "cursor-row-resize" : "cursor-col-resize",
+        fill ? "h-full w-full items-center" : "hover:bg-surface-active rounded-full transition-colors",
+        !fill && (vertical ? "h-1.5 w-full" : "h-full w-1.5"),
         justify === "center" && "justify-center",
         justify === "end" && "justify-end",
         justify === "start" && "justify-start",
@@ -100,6 +105,15 @@ export function ResizeHandle({
         side === "top" && "top-0"
       )}
     >
+      {fill && (
+        <div
+          className={classNames(
+            "group-hover:bg-surface-active rounded-full transition-colors",
+            vertical ? "h-1.5 w-full" : "h-full w-1.5",
+            isResizing && "bg-surface-active"
+          )}
+        />
+      )}
       {isResizing && (
         <div
           className={classNames(

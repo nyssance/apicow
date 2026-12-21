@@ -12,15 +12,29 @@ crate-type = ["staticlib", "cdylib", "lib"]
 [build-dependencies]
 tauri-build = { version = "3.0.0-alpha.5", features = [] }
 
+[features]
+# Checks for and installs updates, as release builds do (`tauri.release.conf.json`).
+updater = ["dep:tauri-plugin-updater"]
+
 [dependencies]
 log = { workspace = true }
 serde_json = { workspace = true }
 tauri = { workspace = true, features = ["devtools"] }
+tauri-plugin-dialog = { workspace = true }
+tauri-plugin-opener = "3.0.0-alpha.3"
 tauri-plugin-os = "3.0.0-alpha.3"
+tauri-plugin-updater = { version = "3.0.0-alpha.3", optional = true }
+tokio = { workspace = true, features = ["sync"] }
 yaak-mac-window = { workspace = true }
 yaak-proxy-lib = { workspace = true }
 yaak-rpc = { workspace = true }
+yaak-updater = { workspace = true }
 yaak-window = { workspace = true }
 
 [dependencies.tauri-runtime-wry]
 version = "3.0.0-alpha.7"
+
+[dev-dependencies]
+# A mock app for the update checks' tests
+tauri = { workspace = true, features = ["test"] }
+tokio = { workspace = true, features = ["macros", "rt"] }

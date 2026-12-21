@@ -54,11 +54,13 @@
     "crates-tauri/yaak-fonts",
     "crates-tauri/yaak-license",
     "crates-tauri/yaak-mac-window",
+    "crates-tauri/yaak-updater",
     "crates/common/yaak-rpc-schema",
     "crates/yaak-crypto",
     "crates/yaak-git",
     "crates/yaak-models",
     "crates/yaak-plugins",
+    "crates/yaak-query",
     "crates/yaak-sse",
     "crates/yaak-sync",
     "crates/yaak-templates",
@@ -117,7 +119,11 @@
     "test:native-oauth-external": "node scripts/test-native-oauth-external.mjs",
     "test:native-oauth-security": "node scripts/test-native-oauth-security.mjs",
     "test:native-recovery": "node scripts/test-native-recovery.mjs",
-    "check:branding": "python3 scripts/check-branding.py"
+    "check:branding": "python3 scripts/check-branding.py",
+    "proxy:bundle": "node scripts/bundle-proxy.mjs",
+    "proxy:tauri-before-bundle": "run-s bootstrap proxy:vendor-helper proxy:sign-vendored",
+    "proxy:sign-vendored": "node scripts/sign-proxy-vendored.cjs",
+    "proxy:vendor-helper": "node scripts/vendor-proxy-helper.cjs"
   },
   "dependencies": {
     "@codemirror/lang-go": "^6.0.1",

@@ -1,5 +1,5 @@
 import deepEqual from "@gilbarbara/deep-equal"
-import type { UpdateInfo } from "@yaakapp-internal/tauri-client"
+import type { UpdateInfo } from "@yaakapp-internal/tauri-updater"
 import type { SplitLayoutLayout } from "@yaakapp-internal/ui"
 import type { Atom } from "jotai"
 import { atom } from "jotai"

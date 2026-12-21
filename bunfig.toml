@@ -7,6 +7,7 @@ sortImports = true
 ignorePatterns = [
     "**/bindings/**",
     "**/routeTree.gen.ts",
+    "crates/yaak-query/pkg/**",
     "crates/yaak-templates/pkg/**",
     "crates/yaak-wasm/pkg/**",
     "plugins/importer-bruno/tests/fixtures/upstream/**",
@@ -32,6 +33,3 @@ ignorePatterns = [
     "vendor/**",
     "**/src-tauri/gen/**"
 ]
-
-[run]
-bun = true

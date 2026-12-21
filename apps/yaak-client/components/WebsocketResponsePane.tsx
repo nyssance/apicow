@@ -1,7 +1,15 @@
 import { t } from "@yaakapp-internal/lib/i18n"
 import type { WebsocketEvent, WebsocketRequest } from "@yaakapp-internal/models"
-import { HStack, Icon, languageFromContentType, LoadingIcon, useStateWithDeps, VStack } from "@yaakapp-internal/ui"
-import { hexy } from "hexy"
+import {
+  hexdump,
+  HexdumpViewer,
+  HStack,
+  Icon,
+  languageFromContentType,
+  LoadingIcon,
+  useStateWithDeps,
+  VStack
+} from "@yaakapp-internal/ui"
 import { useAtomValue } from "jotai"
 import { useMemo, useState } from "react"
 
@@ -14,6 +22,7 @@ import {
 } from "../hooks/usePinnedWebsocketConnection"
 import { Button } from "./core/Button"
 import { Editor } from "./core/Editor/LazyEditor"
+import { renderEditor } from "./core/Editor/renderEditor"
 import { type EventDetailAction, EventDetailHeader, EventViewer } from "./core/EventViewer"
 import { EventViewerRow } from "./core/EventViewerRow"
 import { HotkeyList } from "./core/HotkeyList"
@@ -163,7 +172,7 @@ function WebsocketEventDetail({
 }) {
   const message = useMemo(() => {
     if (hexDump) {
-      return event.message ? hexy(event.message) : ""
+      return event.message ? hexdump(event.message) : ""
     }
     return event.message ? new TextDecoder("utf-8").decode(Uint8Array.from(event.message)) : ""
   }, [event.message, hexDump])
@@ -225,6 +234,8 @@ function WebsocketEventDetail({
         </VStack>
       ) : event.message.length === 0 ? (
         <EmptyStateText>{t("No Content")}</EmptyStateText>
+      ) : hexDump ? (
+        <HexdumpViewer data={event.message} renderEditor={renderEditor} />
       ) : (
         <Editor
           language={language}

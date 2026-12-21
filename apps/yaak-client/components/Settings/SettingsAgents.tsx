@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { t } from "@yaakapp-internal/lib/i18n"
 import { platform } from "@yaakapp-internal/platform"
 import type { AgentSetupStatus, AppMetaData } from "@yaakapp-internal/rpc-schema"
-import { Banner, Heading, Icon, InlineCode, VStack } from "@yaakapp-internal/ui"
+import { Banner, Icon, InlineCode, SegmentedControl, SettingsPage } from "@yaakapp-internal/ui"
 import { useEffect } from "react"
 
 import { useKeyValue } from "../../hooks/useKeyValue"
@@ -10,7 +10,6 @@ import { usePluginInfos } from "../../hooks/usePluginInfo"
 import { AGENT_CLIENTS, type AgentClient, cliSetup, skillInstallCommand } from "../../lib/agentSetup"
 import { appInfo } from "../../lib/appInfo"
 import { rpc } from "../../lib/rpc"
-import { SegmentedControl } from "../core/SegmentedControl"
 import { SettingCommand, SettingsList, SettingSnippet, SettingsSection } from "../core/SettingRow"
 import { DeprecatedPluginBanner } from "./SettingsPlugins"
 
@@ -48,11 +47,7 @@ export function SettingsAgents() {
   const cli = cliSetup(client)
 
   return (
-    <VStack space={1.5} className="mb-4">
-      <div className="mb-3">
-        <Heading>{t("Agents")}</Heading>
-        <p className="text-text-subtle">{t("Connect AI coding agents like Claude Code and Cursor to Yaak.")}</p>
-      </div>
+    <SettingsPage title={t("Agents")} description={t("Connect AI coding agents like Claude Code and Cursor to Yaak.")}>
       <SettingsList>
         <SettingsSection title={null}>
           <div className="border-border-subtle border-b pb-4">
@@ -120,6 +115,6 @@ export function SettingsAgents() {
           />
         </SettingsSection>
       </SettingsList>
-    </VStack>
+    </SettingsPage>
   )
 }

@@ -1,7 +1,9 @@
 import { t } from "@yaakapp-internal/lib/i18n"
-import { patchModel, workspaceMetasAtom, workspacesAtom } from "@yaakapp-internal/models"
+import type { WorkspaceMeta } from "@yaakapp-internal/models"
+import { mergeModelsInStore, patchModel, workspaceMetasAtom, workspacesAtom } from "@yaakapp-internal/models"
 import { Banner, CountBadge, HStack, InlineCode } from "@yaakapp-internal/ui"
 import { useAtomValue } from "jotai"
+import { useEffect, useState } from "react"
 
 import { useAuthTab } from "../hooks/useAuthTab"
 import { useHeadersTab } from "../hooks/useHeadersTab"
@@ -9,6 +11,7 @@ import { useInheritedHeaders } from "../hooks/useInheritedHeaders"
 import { deleteModelWithConfirm } from "../lib/deleteModelWithConfirm"
 import { showDialog } from "../lib/dialog"
 import { router } from "../lib/router"
+import { rpc } from "../lib/rpc"
 import { CopyIconButton } from "./CopyIconButton"
 import { Button } from "./core/Button"
 import { PlainInput } from "./core/PlainInput"
@@ -20,6 +23,7 @@ import { HttpAuthenticationEditor } from "./HttpAuthenticationEditor"
 import { MarkdownEditor } from "./MarkdownEditor"
 import { ModelSettingsEditor } from "./ModelSettingsEditor"
 import { SyncToFilesystemSetting } from "./SyncToFilesystemSetting"
+import { UrlParametersEditor } from "./UrlParameterEditor"
 import { WorkspaceEncryptionSetting } from "./WorkspaceEncryptionSetting"
 
 interface Props {
@@ -31,6 +35,7 @@ interface Props {
 const TAB_AUTH = "auth"
 const TAB_DNS = "dns"
 const TAB_HEADERS = "headers"
+const TAB_PARAMS = "params"
 const TAB_GENERAL = "general"
 const TAB_SETTINGS = "settings"
 
@@ -38,6 +43,7 @@ export type WorkspaceSettingsTab =
   | typeof TAB_AUTH
   | typeof TAB_DNS
   | typeof TAB_HEADERS
+  | typeof TAB_PARAMS
   | typeof TAB_GENERAL
   | typeof TAB_SETTINGS
 
@@ -49,6 +55,7 @@ export function WorkspaceSettingsDialog({ workspaceId, hide, tab }: Props) {
   const authTab = useAuthTab(TAB_AUTH, workspace ?? null)
   const headersTab = useHeadersTab(TAB_HEADERS, workspace ?? null)
   const inheritedHeaders = useInheritedHeaders(workspace ?? null)
+  const workspaceMetaError = useEnsureWorkspaceMeta(workspaceId, workspace != null && workspaceMeta == null)
 
   if (workspace == null) {
     return (
@@ -57,13 +64,6 @@ export function WorkspaceSettingsDialog({ workspaceId, hide, tab }: Props) {
       </Banner>
     )
   }
-
-  if (workspaceMeta == null)
-    return (
-      <Banner color="danger">
-        <InlineCode>WorkspaceMeta</InlineCode> {t("not found for workspace")}
-      </Banner>
-    )
 
   return (
     <Tabs
@@ -77,6 +77,11 @@ export function WorkspaceSettingsDialog({ workspaceId, hide, tab }: Props) {
         {
           value: TAB_SETTINGS,
           label: t("Settings")
+        },
+        {
+          value: TAB_PARAMS,
+          label: t("Params"),
+          rightSlot: <CountBadge count={(workspace.urlParameters ?? []).filter((p) => p.name).length} />
         },
         ...headersTab,
         ...authTab,
@@ -94,6 +99,15 @@ export function WorkspaceSettingsDialog({ workspaceId, hide, tab }: Props) {
       <TabContent value={TAB_AUTH} className="h-full overflow-y-auto px-4">
         <HttpAuthenticationEditor model={workspace} />
       </TabContent>
+      <TabContent value={TAB_PARAMS} className="h-full overflow-y-auto px-4">
+        <UrlParametersEditor
+          model={workspace}
+          pairs={workspace.urlParameters ?? []}
+          forceUpdateKey={workspace.id}
+          stateKey={`params.${workspace.id}`}
+          onChange={(urlParameters) => patchModel(workspace, { urlParameters })}
+        />
+      </TabContent>
       <TabContent value={TAB_HEADERS} className="h-full overflow-y-auto px-4">
         <HeadersEditor
           inheritedHeaders={inheritedHeaders}
@@ -107,15 +121,24 @@ export function WorkspaceSettingsDialog({ workspaceId, hide, tab }: Props) {
       <TabContent value={TAB_SETTINGS} className="h-full overflow-y-auto px-4">
         <SettingsList className="space-y-8 pb-3">
           <SettingsSection title={null}>
-            <SyncToFilesystemSetting
-              layout="settings"
-              value={{ filePath: workspaceMeta.settingSyncDir }}
-              onCreateNewWorkspace={hide}
-              onChange={({ filePath }) => patchModel(workspaceMeta, { settingSyncDir: filePath })}
-            />
-            <div className="mt-4">
-              <WorkspaceEncryptionSetting layout="settings" size="xs" />
-            </div>
+            {workspaceMeta != null ? (
+              <>
+                <SyncToFilesystemSetting
+                  layout="settings"
+                  value={{ filePath: workspaceMeta.settingSyncDir }}
+                  onCreateNewWorkspace={hide}
+                  onChange={({ filePath }) => patchModel(workspaceMeta, { settingSyncDir: filePath })}
+                />
+                <div className="mt-4">
+                  <WorkspaceEncryptionSetting layout="settings" size="xs" />
+                </div>
+              </>
+            ) : workspaceMetaError != null ? (
+              <Banner color="danger">
+                Sync and encryption settings are unavailable because <InlineCode>WorkspaceMeta</InlineCode> could not be
+                loaded: {workspaceMetaError}
+              </Banner>
+            ) : null}
           </SettingsSection>
           <ModelSettingsEditor model={workspace} showSectionTitles />
         </SettingsList>
@@ -177,6 +200,34 @@ export function WorkspaceSettingsDialog({ workspaceId, hide, tab }: Props) {
       </TabContent>
     </Tabs>
   )
+}
+
+/**
+ * The meta row normally reaches the store when the workspace loads, which also creates it if it
+ * is missing. If that load failed (for example on a corrupt row elsewhere in the workspace), the
+ * store never gets it, so ask for it directly. Returns the error if that fails too.
+ */
+function useEnsureWorkspaceMeta(workspaceId: string, missing: boolean): string | null {
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!missing) return
+    let cancelled = false
+    setError(null)
+    rpc<WorkspaceMeta>("cmd_get_workspace_meta", { workspaceId }).then(
+      (meta) => {
+        if (!cancelled) mergeModelsInStore("workspace_meta", [meta])
+      },
+      (err) => {
+        if (!cancelled) setError(String(err))
+      }
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [workspaceId, missing])
+
+  return error
 }
 
 WorkspaceSettingsDialog.show = (workspaceId: string, tab?: WorkspaceSettingsTab) => {

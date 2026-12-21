@@ -12,11 +12,11 @@ export type CallGrpcRequestActionArgs = { grpcRequest: GrpcRequest, protoFiles: 
 
 export type CallGrpcRequestActionRequest = { index: number, pluginRefId: string, args: CallGrpcRequestActionArgs, };
 
-export type CallHttpAuthenticationActionArgs = { contextId: string, values: { [key in string]?: JsonPrimitive }, };
+export type CallHttpAuthenticationActionArgs = { contextId: string, values: { [key in string]: JsonPrimitive }, };
 
 export type CallHttpAuthenticationActionRequest = { index: number, pluginRefId: string, args: CallHttpAuthenticationActionArgs, };
 
-export type CallHttpAuthenticationRequest = { contextId: string, values: { [key in string]?: JsonPrimitive }, method: string, url: string, headers: Array<HttpHeader>, body: string | null, };
+export type CallHttpAuthenticationRequest = { contextId: string, values: { [key in string]: JsonPrimitive }, method: string, url: string, headers: Array<HttpHeader>, body: string | null, };
 
 export type CallHttpAuthenticationResponse = { 
 /**
@@ -34,7 +34,7 @@ export type CallHttpRequestActionArgs = { httpRequest: HttpRequest, };
 
 export type CallHttpRequestActionRequest = { index: number, pluginRefId: string, args: CallHttpRequestActionArgs, };
 
-export type CallTemplateFunctionArgs = { purpose: RenderPurpose, values: { [key in string]?: JsonPrimitive }, };
+export type CallTemplateFunctionArgs = { purpose: RenderPurpose, values: { [key in string]: JsonPrimitive }, };
 
 export type CallTemplateFunctionRequest = { name: string, args: CallTemplateFunctionArgs, };
 
@@ -411,7 +411,7 @@ export type GetFolderActionsResponse = { actions: Array<FolderAction>, pluginRef
 
 export type GetGrpcRequestActionsResponse = { actions: Array<GrpcRequestAction>, pluginRefId: string, };
 
-export type GetHttpAuthenticationConfigRequest = { contextId: string, values: { [key in string]?: JsonPrimitive }, };
+export type GetHttpAuthenticationConfigRequest = { contextId: string, values: { [key in string]: JsonPrimitive }, };
 
 export type GetHttpAuthenticationConfigResponse = { args: Array<FormInput>, pluginRefId: string, actions?: Array<HttpAuthenticationAction>, };
 
@@ -453,13 +453,13 @@ export type GetKeyValueRequest = { key: string, };
 
 export type GetKeyValueResponse = { value?: string, };
 
-export type GetTemplateFunctionConfigRequest = { contextId: string, name: string, values: { [key in string]?: JsonPrimitive }, };
+export type GetTemplateFunctionConfigRequest = { contextId: string, name: string, values: { [key in string]: JsonPrimitive }, };
 
 export type GetTemplateFunctionConfigResponse = { function: TemplateFunction, pluginRefId: string, };
 
 export type GetTemplateFunctionSummaryResponse = { functions: Array<TemplateFunction>, pluginRefId: string, };
 
-export type GetThemesRequest = Record<string, never>;
+export type GetThemesRequest = Record<symbol, never>;
 
 export type GetThemesResponse = { themes: Array<Theme>, };
 
@@ -482,7 +482,7 @@ export type Icon = "alert_triangle" | "check" | "check_circle" | "chevron_down" 
  */
 export type ImportFileSource = { "type": "file", name: string, base64: string, } | { "type": "directory", path: string, };
 
-export type ImportRequest = {
+export type ImportRequest = { 
 /**
  * Kept for text-only importers and older runtimes.
  */
@@ -501,7 +501,7 @@ importer: string, resources: ImportResources,
  * Must come from the document, never from anything the user can rename in Yaak. Only set
  * for formats that carry their own identifiers; the host derives the rest.
  */
-sourceKeys?: { [key in string]?: string }, };
+sourceKeys?: { [key in string]: string }, };
 
 export type InternalEvent = { id: string, pluginRefId: string, pluginName: string, replyId: string | null, context: PluginContext, payload: InternalEventPayload, };
 
@@ -521,7 +521,7 @@ export type ListHttpRequestsRequest = { folderId?: string, };
 
 export type ListHttpRequestsResponse = { httpRequests: Array<HttpRequest>, };
 
-export type ListOpenWorkspacesRequest = Record<string, never>;
+export type ListOpenWorkspacesRequest = Record<symbol, never>;
 
 export type ListOpenWorkspacesResponse = { workspaces: Array<WorkspaceInfo>, };
 
@@ -537,7 +537,7 @@ export type PluginContext = { id: string, label: string | null, workspaceId: str
 
 export type PromptFormRequest = { id: string, title: string, description?: string, inputs: Array<FormInput>, confirmText?: string, cancelText?: string, size?: DialogSize, };
 
-export type PromptFormResponse = { values: { [key in string]?: JsonPrimitive } | null, done?: boolean, };
+export type PromptFormResponse = { values: { [key in string]: JsonPrimitive } | null, done?: boolean, };
 
 export type PromptTextRequest = { id: string, title: string, label: string, description?: string, defaultValue?: string, placeholder?: string, 
 /**
@@ -588,7 +588,7 @@ export type RenderHttpRequestResponse = { httpRequest: HttpRequest, };
 
 export type RenderPurpose = "send" | "preview";
 
-export type SendHttpRequestRequest = { httpRequest: Partial<HttpRequest>,
+export type SendHttpRequestRequest = { httpRequest: Partial<HttpRequest>, 
 /**
  * Override the environment for this send without changing the active selection.
  * When omitted, use the host's active environment.

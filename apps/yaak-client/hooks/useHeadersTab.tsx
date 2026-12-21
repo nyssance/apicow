@@ -12,7 +12,10 @@ export function useHeadersTab<T extends string>(tabValue: T, model: HeaderModel 
   return useMemo<TabItem[]>(() => {
     if (model == null) return []
 
-    const allHeaders = [...inheritedHeaders, ...(model.model === "grpc_request" ? model.metadata : model.headers)]
+    const allHeaders = [
+      ...(inheritedHeaders?.rows.map((row) => row.pair) ?? []),
+      ...(model.model === "grpc_request" ? model.metadata : model.headers)
+    ]
     const numHeaders = allHeaders.filter((h) => h.name).length
 
     const tab: TabItem = {

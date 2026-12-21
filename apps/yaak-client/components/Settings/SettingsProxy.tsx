@@ -1,7 +1,7 @@
 import { t } from "@yaakapp-internal/lib/i18n"
 import { patchModel, settingsAtom } from "@yaakapp-internal/models"
 import type { ProxySetting } from "@yaakapp-internal/models"
-import { Heading, InlineCode, VStack } from "@yaakapp-internal/ui"
+import { InlineCode, SettingsPage } from "@yaakapp-internal/ui"
 import { useAtomValue } from "jotai"
 
 import { SettingRowBoolean, SettingRowSelect, SettingRowText, SettingsList, SettingsSection } from "../core/SettingRow"
@@ -21,15 +21,12 @@ export function SettingsProxy() {
   }
 
   return (
-    <VStack space={1.5} className="mb-4">
-      <div className="mb-3">
-        <Heading>{t("Proxy")}</Heading>
-        <p className="text-text-subtle">
-          {t(
-            "Configure a proxy server for HTTP requests. Useful for corporate firewalls, debugging traffic, or routing through specific infrastructure."
-          )}
-        </p>
-      </div>
+    <SettingsPage
+      title={t("Proxy")}
+      description={t(
+        "Configure a proxy server for HTTP requests. Useful for corporate firewalls, debugging traffic, or routing through specific infrastructure."
+      )}
+    >
       <SettingsList className="space-y-8">
         <SettingsSection title={t("Proxy")}>
           <SettingRowSelect
@@ -149,7 +146,7 @@ export function SettingsProxy() {
           </>
         )}
       </SettingsList>
-    </VStack>
+    </SettingsPage>
   )
 }
 
