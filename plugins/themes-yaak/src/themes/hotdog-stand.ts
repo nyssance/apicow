@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const hotdogStand: Theme = {
   id: "hotdog-stand",
@@ -17,14 +17,14 @@ export const hotdogStand: Theme = {
     success: "hsl(60,100%,50%)",
     notice: "hsl(60,100%,50%)",
     warning: "hsl(60,100%,50%)",
-    danger: "hsl(60,100%,50%)",
+    danger: "hsl(60,100%,50%)"
   },
   components: {
     appHeader: {
       surface: "hsl(0,0%,0%)",
       text: "hsl(0,0%,100%)",
       textSubtle: "hsl(60,100%,50%)",
-      textSubtlest: "hsl(0,100%,50%)",
+      textSubtlest: "hsl(0,100%,50%)"
     },
     menu: {
       surface: "hsl(0,0%,0%)",
@@ -32,7 +32,7 @@ export const hotdogStand: Theme = {
       surfaceHighlight: "hsl(0,100%,50%)",
       text: "hsl(0,0%,100%)",
       textSubtle: "hsl(60,100%,50%)",
-      textSubtlest: "hsl(60,100%,50%)",
+      textSubtlest: "hsl(60,100%,50%)"
     },
     button: {
       surface: "hsl(0,0%,0%)",
@@ -43,7 +43,7 @@ export const hotdogStand: Theme = {
       success: "hsl(60,100%,50%)",
       notice: "hsl(60,100%,50%)",
       warning: "hsl(0,0%,0%)",
-      danger: "hsl(0,100%,50%)",
+      danger: "hsl(0,100%,50%)"
     },
     editor: {
       primary: "hsl(0,0%,100%)",
@@ -52,7 +52,7 @@ export const hotdogStand: Theme = {
       success: "hsl(0,0%,100%)",
       notice: "hsl(60,100%,50%)",
       warning: "hsl(0,0%,100%)",
-      danger: "hsl(0,0%,100%)",
-    },
-  },
-};
+      danger: "hsl(0,0%,100%)"
+    }
+  }
+}

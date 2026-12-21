@@ -1,66 +1,60 @@
-import { getLocale, localeStorageKey } from "@yaakapp-internal/lib/i18n";
-import { flushAllModelWrites } from "@yaakapp-internal/models";
-import { t } from "@yaakapp-internal/lib/i18n";
-import { patchModel, settingsAtom } from "@yaakapp-internal/models";
-import { Heading, VStack } from "@yaakapp-internal/ui";
-import { useAtomValue } from "jotai";
-import { useCheckForUpdates } from "../../hooks/useCheckForUpdates";
-import { appInfo } from "../../lib/appInfo";
-import { revealInFinderText } from "../../lib/reveal";
-import { CargoFeature } from "../CargoFeature";
-import { DismissibleBanner } from "../core/DismissibleBanner";
-import { IconButton } from "../core/IconButton";
-import { platform } from "@yaakapp-internal/platform";
+import { getLocale, localeStorageKey, t } from "@yaakapp-internal/lib/i18n"
+import { flushAllModelWrites, patchModel, settingsAtom } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
+import { Heading, VStack } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+
+import { useCheckForUpdates } from "../../hooks/useCheckForUpdates"
+import { appInfo } from "../../lib/appInfo"
+import { revealInFinderText } from "../../lib/reveal"
+import { CargoFeature } from "../CargoFeature"
+import { DismissibleBanner } from "../core/DismissibleBanner"
+import { IconButton } from "../core/IconButton"
 import {
   ModelSettingRowBoolean,
   ModelSettingSelectControl,
-  SettingValue,
   SettingRow,
   SettingRowBoolean,
   SettingRowSelect,
   SettingsList,
   SettingsSection,
-} from "../core/SettingRow";
+  SettingValue
+} from "../core/SettingRow"
 
-const WORKSPACE_SETTINGS_MOVED_AT = "2026-06-30";
+const WORKSPACE_SETTINGS_MOVED_AT = "2026-06-30"
 
 export function SettingsGeneral() {
-  const settings = useAtomValue(settingsAtom);
-  const checkForUpdates = useCheckForUpdates();
+  const settings = useAtomValue(settingsAtom)
+  const checkForUpdates = useCheckForUpdates()
 
   if (settings == null) {
-    return null;
+    return null
   }
 
-  const showWorkspaceSettingsMovedBanner =
-    settings.createdAt.slice(0, 10) < WORKSPACE_SETTINGS_MOVED_AT;
+  const showWorkspaceSettingsMovedBanner = settings.createdAt.slice(0, 10) < WORKSPACE_SETTINGS_MOVED_AT
 
   return (
     <VStack space={1.5} className="mb-4">
       <div>
         <Heading>{t("General")}</Heading>
-        <p className="text-text-subtle">
-          {t("Configure general settings for update behavior and more.")}
-        </p>
+        <p className="text-text-subtle">{t("Configure general settings for update behavior and more.")}</p>
       </div>
       <SettingsList className="space-y-8">
         <SettingsSection title={t("Language")}>
           <SettingRowSelect
             title={t("Language")}
-            description={t(
-              "Choose the interface language. Changes apply after reloading this window.",
-            )}
+            description={t("Choose the interface language. Changes apply after reloading this window.")}
             name="interfaceLanguage"
             value={getLocale()}
             options={[
               { label: "简体中文", value: "zh-CN" },
-              { label: "English", value: "en" },
+              { label: "English", value: "en" }
             ]}
             onChange={async (value) => {
-              if (value !== "zh-CN" && value !== "en") return;
-              await flushAllModelWrites();
-              localStorage.setItem(localeStorageKey, value);
-              window.location.reload();
+              if (value !== "zh-CN" && value !== "en") return
+              await flushAllModelWrites()
+              localStorage.setItem(localeStorageKey, value)
+              window.location.reload()
             }}
           />
         </SettingsSection>
@@ -78,7 +72,7 @@ export function SettingsGeneral() {
                   selectClassName="w-full!"
                   options={[
                     { label: t("Stable"), value: "stable" },
-                    { label: t("Beta"), value: "beta" },
+                    { label: t("Beta"), value: "beta" }
                   ]}
                 />
                 <IconButton
@@ -100,7 +94,7 @@ export function SettingsGeneral() {
               onChange={(v) => patchModel(settings, { autoupdate: v === "auto" })}
               options={[
                 { label: t("Automatic"), value: "auto" },
-                { label: t("Manual"), value: "manual" },
+                { label: t("Manual"), value: "manual" }
               ]}
             />
 
@@ -108,9 +102,7 @@ export function SettingsGeneral() {
               model={settings}
               modelKey="autoDownloadUpdates"
               title={t("Automatically download updates")}
-              description={t(
-                "Download Yaak updates in the background so they are ready to install.",
-              )}
+              description={t("Download Yaak updates in the background so they are ready to install.")}
               disabled={!settings.autoupdate}
             />
 
@@ -139,7 +131,7 @@ export function SettingsGeneral() {
           <DismissibleBanner
             id="workspace-settings-moved-2026-06-30"
             color="info"
-            className="w-full p-4 max-w-xl mr-auto"
+            className="mr-auto w-full max-w-xl p-4"
           >
             <p>
               {t("Workspace specific settings have moved to")} <b>{t("Workspace Settings")}</b>
@@ -163,8 +155,8 @@ export function SettingsGeneral() {
                 {
                   title: revealInFinderText,
                   icon: "folder_open",
-                  onClick: () => platform.revealItemInDir(appInfo.appDataDir),
-                },
+                  onClick: () => platform.revealItemInDir(appInfo.appDataDir)
+                }
               ]}
             />
           </SettingRow>
@@ -179,13 +171,13 @@ export function SettingsGeneral() {
                 {
                   title: revealInFinderText,
                   icon: "folder_open",
-                  onClick: () => platform.revealItemInDir(appInfo.appLogDir),
-                },
+                  onClick: () => platform.revealItemInDir(appInfo.appLogDir)
+                }
               ]}
             />
           </SettingRow>
         </SettingsSection>
       </SettingsList>
     </VStack>
-  );
+  )
 }

@@ -1,87 +1,70 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { GrpcEvent, GrpcRequest } from "@yaakapp-internal/models";
-import {
-  HStack,
-  Icon,
-  type IconProps,
-  LoadingIcon,
-  VStack,
-  useStateWithDeps,
-  KeyValueRows,
-} from "@yaakapp-internal/ui";
-import { useAtomValue, useSetAtom } from "jotai";
-import type { CSSProperties } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { GrpcEvent, GrpcRequest } from "@yaakapp-internal/models"
+import { HStack, Icon, type IconProps, KeyValueRows, LoadingIcon, useStateWithDeps, VStack } from "@yaakapp-internal/ui"
+import { useAtomValue, useSetAtom } from "jotai"
+import type { CSSProperties } from "react"
+import { useEffect, useMemo, useState } from "react"
+
 import {
   activeGrpcConnectionAtom,
   activeGrpcConnections,
   pinnedGrpcConnectionIdAtom,
-  useGrpcEvents,
-} from "../hooks/usePinnedGrpcConnection";
-import { Button } from "./core/Button";
-import { Editor } from "./core/Editor/LazyEditor";
-import { EventDetailHeader, EventViewer } from "./core/EventViewer";
-import { EventViewerRow } from "./core/EventViewerRow";
-import { HotkeyList } from "./core/HotkeyList";
-import { KeyValueRow } from "./core/KeyValueRow";
-import { EmptyStateText } from "./EmptyStateText";
-import { ErrorBoundary } from "./ErrorBoundary";
-import { RecentGrpcConnectionsDropdown } from "./RecentGrpcConnectionsDropdown";
+  useGrpcEvents
+} from "../hooks/usePinnedGrpcConnection"
+import { Button } from "./core/Button"
+import { Editor } from "./core/Editor/LazyEditor"
+import { EventDetailHeader, EventViewer } from "./core/EventViewer"
+import { EventViewerRow } from "./core/EventViewerRow"
+import { HotkeyList } from "./core/HotkeyList"
+import { KeyValueRow } from "./core/KeyValueRow"
+import { EmptyStateText } from "./EmptyStateText"
+import { ErrorBoundary } from "./ErrorBoundary"
+import { RecentGrpcConnectionsDropdown } from "./RecentGrpcConnectionsDropdown"
 
 interface Props {
-  style?: CSSProperties;
-  className?: string;
-  activeRequest: GrpcRequest;
-  methodType:
-    | "unary"
-    | "client_streaming"
-    | "server_streaming"
-    | "streaming"
-    | "no-schema"
-    | "no-method";
+  style?: CSSProperties
+  className?: string
+  activeRequest: GrpcRequest
+  methodType: "unary" | "client_streaming" | "server_streaming" | "streaming" | "no-schema" | "no-method"
 }
 
 export function GrpcResponsePane({ style, methodType, activeRequest }: Props) {
-  const [activeEventIndex, setActiveEventIndex] = useState<number | null>(null);
-  const [showLarge, setShowLarge] = useStateWithDeps<boolean>(false, [activeRequest.id]);
-  const [showingLarge, setShowingLarge] = useState<boolean>(false);
-  const connections = useAtomValue(activeGrpcConnections);
-  const activeConnection = useAtomValue(activeGrpcConnectionAtom);
-  const events = useGrpcEvents(activeConnection?.id ?? null);
-  const setPinnedGrpcConnectionId = useSetAtom(pinnedGrpcConnectionIdAtom);
+  const [activeEventIndex, setActiveEventIndex] = useState<number | null>(null)
+  const [showLarge, setShowLarge] = useStateWithDeps<boolean>(false, [activeRequest.id])
+  const [showingLarge, setShowingLarge] = useState<boolean>(false)
+  const connections = useAtomValue(activeGrpcConnections)
+  const activeConnection = useAtomValue(activeGrpcConnectionAtom)
+  const events = useGrpcEvents(activeConnection?.id ?? null)
+  const setPinnedGrpcConnectionId = useSetAtom(pinnedGrpcConnectionIdAtom)
 
   const activeEvent = useMemo(
     () => (activeEventIndex != null ? events[activeEventIndex] : null),
-    [activeEventIndex, events],
-  );
+    [activeEventIndex, events]
+  )
 
   // Set the active message to the first message received if unary
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (events.length === 0 || activeEvent != null || methodType !== "unary") {
-      return;
+      return
     }
-    const firstServerMessageIndex = events.findIndex((m) => m.eventType === "server_message");
+    const firstServerMessageIndex = events.findIndex((m) => m.eventType === "server_message")
     if (firstServerMessageIndex !== -1) {
-      setActiveEventIndex(firstServerMessageIndex);
+      setActiveEventIndex(firstServerMessageIndex)
     }
-  }, [events.length]);
+  }, [events.length])
 
   if (activeConnection == null) {
-    return (
-      <HotkeyList hotkeys={["request.send", "model.create", "sidebar.focus", "url_bar.focus"]} />
-    );
+    return <HotkeyList hotkeys={["request.send", "model.create", "sidebar.focus", "url_bar.focus"]} />
   }
 
   const header = (
-    <HStack className="pl-3 mb-1 font-mono text-sm text-text-subtle overflow-x-auto hide-scrollbars">
+    <HStack className="text-text-subtle hide-scrollbars mb-1 overflow-x-auto pl-3 font-mono text-sm">
       <HStack space={2}>
         <span className="whitespace-nowrap">
           {events.length} {" " + t("Messages")}
         </span>
-        {activeConnection.state !== "closed" && (
-          <LoadingIcon size="sm" className="text-text-subtlest" />
-        )}
+        {activeConnection.state !== "closed" && <LoadingIcon size="sm" className="text-text-subtlest" />}
       </HStack>
       <div className="ml-auto">
         <RecentGrpcConnectionsDropdown
@@ -91,7 +74,7 @@ export function GrpcResponsePane({ style, methodType, activeRequest }: Props) {
         />
       </div>
     </HStack>
-  );
+  )
 
   return (
     <div style={style} className="h-full">
@@ -119,20 +102,12 @@ export function GrpcResponsePane({ style, methodType, activeRequest }: Props) {
         />
       </ErrorBoundary>
     </div>
-  );
+  )
 }
 
-function GrpcEventRow({
-  event,
-  isActive,
-  onClick,
-}: {
-  event: GrpcEvent;
-  isActive: boolean;
-  onClick: () => void;
-}) {
-  const { eventType, status, content, error } = event;
-  const display = getEventDisplay(eventType, status);
+function GrpcEventRow({ event, isActive, onClick }: { event: GrpcEvent; isActive: boolean; onClick: () => void }) {
+  const { eventType, status, content, error } = event
+  const display = getEventDisplay(eventType, status)
 
   return (
     <EventViewerRow
@@ -147,7 +122,7 @@ function GrpcEventRow({
       }
       timestamp={event.createdAt}
     />
-  );
+  )
 }
 
 function GrpcEventDetail({
@@ -156,37 +131,32 @@ function GrpcEventDetail({
   showingLarge,
   setShowLarge,
   setShowingLarge,
-  onClose,
+  onClose
 }: {
-  event: GrpcEvent;
-  showLarge: boolean;
-  showingLarge: boolean;
-  setShowLarge: (v: boolean) => void;
-  setShowingLarge: (v: boolean) => void;
-  onClose: () => void;
+  event: GrpcEvent
+  showLarge: boolean
+  showingLarge: boolean
+  setShowLarge: (v: boolean) => void
+  setShowingLarge: (v: boolean) => void
+  onClose: () => void
 }) {
   if (event.eventType === "client_message" || event.eventType === "server_message") {
-    const title = `Message ${event.eventType === "client_message" ? "Sent" : "Received"}`;
+    const title = `Message ${event.eventType === "client_message" ? "Sent" : "Received"}`
 
     return (
-      <div className="h-full grid grid-rows-[auto_minmax(0,1fr)]">
-        <EventDetailHeader
-          title={title}
-          timestamp={event.createdAt}
-          copyText={event.content}
-          onClose={onClose}
-        />
+      <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
+        <EventDetailHeader title={title} timestamp={event.createdAt} copyText={event.content} onClose={onClose} />
         {!showLarge && event.content.length > 1000 * 1000 ? (
-          <VStack space={2} className="italic text-text-subtlest">
+          <VStack space={2} className="text-text-subtlest italic">
             {t("Message previews larger than 1MB are hidden")}
             <div>
               <Button
                 onClick={() => {
-                  setShowingLarge(true);
+                  setShowingLarge(true)
                   setTimeout(() => {
-                    setShowLarge(true);
-                    setShowingLarge(false);
-                  }, 500);
+                    setShowLarge(true)
+                    setShowingLarge(false)
+                  }, 500)
                 }}
                 isLoading={showingLarge}
                 color="secondary"
@@ -207,19 +177,15 @@ function GrpcEventDetail({
           />
         )}
       </div>
-    );
+    )
   }
 
   // Error or connection_end - show metadata/trailers
   return (
-    <div className="h-full grid grid-rows-[auto_minmax(0,1fr)]">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
       <EventDetailHeader title={event.content} timestamp={event.createdAt} onClose={onClose} />
-      {event.error && (
-        <div className="select-text cursor-text text-sm font-mono py-1 text-warning">
-          {event.error}
-        </div>
-      )}
-      <div className="py-2 h-full">
+      {event.error && <div className="text-warning cursor-text py-1 font-mono text-sm select-text">{event.error}</div>}
+      <div className="h-full py-2">
         {Object.keys(event.metadata).length === 0 ? (
           <EmptyStateText>
             {t("No")}
@@ -236,24 +202,24 @@ function GrpcEventDetail({
         )}
       </div>
     </div>
-  );
+  )
 }
 
 function getEventDisplay(
   eventType: GrpcEvent["eventType"],
-  status: GrpcEvent["status"],
+  status: GrpcEvent["status"]
 ): { icon: IconProps["icon"]; color: IconProps["color"]; title: string } {
   if (eventType === "server_message") {
-    return { icon: "arrow_big_down_dash", color: "info", title: t("Server message") };
+    return { icon: "arrow_big_down_dash", color: "info", title: t("Server message") }
   }
   if (eventType === "client_message") {
-    return { icon: "arrow_big_up_dash", color: "primary", title: t("Client message") };
+    return { icon: "arrow_big_up_dash", color: "primary", title: t("Client message") }
   }
   if (eventType === "error" || (status != null && status > 0)) {
-    return { icon: "alert_triangle", color: "danger", title: t("Error") };
+    return { icon: "alert_triangle", color: "danger", title: t("Error") }
   }
   if (eventType === "connection_end") {
-    return { icon: "check", color: "success", title: t("Connection response") };
+    return { icon: "check", color: "success", title: t("Connection response") }
   }
-  return { icon: "info", color: undefined, title: t("Event") };
+  return { icon: "info", color: undefined, title: t("Event") }
 }

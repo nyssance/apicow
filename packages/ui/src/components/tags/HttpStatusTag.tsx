@@ -1,16 +1,16 @@
-import type { HttpResponse, HttpResponseState } from "@yaakapp-internal/models";
-import classNames from "classnames";
+import type { HttpResponse, HttpResponseState } from "@yaakapp-internal/models"
+import classNames from "classnames"
 
 interface Props {
-  response: HttpResponse;
-  className?: string;
-  showReason?: boolean;
-  short?: boolean;
+  response: HttpResponse
+  className?: string
+  showReason?: boolean
+  short?: boolean
 }
 
 export function HttpStatusTag({ response, ...props }: Props) {
-  const { status, state, statusReason } = response;
-  return <HttpStatusTagRaw status={status} state={state} statusReason={statusReason} {...props} />;
+  const { status, state, statusReason } = response
+  return <HttpStatusTagRaw status={status} state={state} statusReason={statusReason} {...props} />
 }
 
 export function HttpStatusTagRaw({
@@ -19,37 +19,37 @@ export function HttpStatusTagRaw({
   className,
   showReason,
   statusReason,
-  short,
+  short
 }: Omit<Props, "response"> & {
-  status: number | string;
-  state?: HttpResponseState;
-  statusReason?: string | null;
+  status: number | string
+  state?: HttpResponseState
+  statusReason?: string | null
 }) {
-  let colorClass: string;
-  let label = `${status}`;
-  const statusN = typeof status === "number" ? status : parseInt(status, 10);
+  let colorClass: string
+  let label = `${status}`
+  const statusN = typeof status === "number" ? status : parseInt(status, 10)
 
   if (state === "initialized") {
-    label = short ? "CONN" : "CONNECTING";
-    colorClass = "text-text-subtle";
+    label = short ? "CONN" : "CONNECTING"
+    colorClass = "text-text-subtle"
   } else if (statusN < 100) {
-    label = short ? "ERR" : "ERROR";
-    colorClass = "text-danger";
+    label = short ? "ERR" : "ERROR"
+    colorClass = "text-danger"
   } else if (statusN < 200) {
-    colorClass = "text-info";
+    colorClass = "text-info"
   } else if (statusN < 300) {
-    colorClass = "text-success";
+    colorClass = "text-success"
   } else if (statusN < 400) {
-    colorClass = "text-primary";
+    colorClass = "text-primary"
   } else if (statusN < 500) {
-    colorClass = "text-warning";
+    colorClass = "text-warning"
   } else {
-    colorClass = "text-danger";
+    colorClass = "text-danger"
   }
 
   return (
-    <span className={classNames(className, "font-mono min-w-0", colorClass)}>
+    <span className={classNames(className, "min-w-0 font-mono", colorClass)}>
       {label} {showReason && statusReason}
     </span>
-  );
+  )
 }

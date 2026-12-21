@@ -1,88 +1,84 @@
-import { patchModel } from "@yaakapp-internal/models";
-import classNames from "classnames";
-import { useAtomValue } from "jotai";
-import type { CSSProperties } from "react";
-import { useEffect, useMemo } from "react";
-import { useActiveRequest } from "../hooks/useActiveRequest";
-import { useGrpc } from "../hooks/useGrpc";
-import { useGrpcProtoFiles } from "../hooks/useGrpcProtoFiles";
-import { activeGrpcConnectionAtom, useGrpcEvents } from "../hooks/usePinnedGrpcConnection";
-import { Banner, SplitLayout } from "@yaakapp-internal/ui";
-import { activeWorkspaceAtom } from "../hooks/useActiveWorkspace";
-import { workspaceLayoutAtom } from "../lib/atoms";
-import { HotkeyList } from "./core/HotkeyList";
-import { GrpcRequestPane } from "./GrpcRequestPane";
-import { GrpcResponsePane } from "./GrpcResponsePane";
+import { patchModel } from "@yaakapp-internal/models"
+import { Banner, SplitLayout } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtomValue } from "jotai"
+import type { CSSProperties } from "react"
+import { useEffect, useMemo } from "react"
+
+import { useActiveRequest } from "../hooks/useActiveRequest"
+import { activeWorkspaceAtom } from "../hooks/useActiveWorkspace"
+import { useGrpc } from "../hooks/useGrpc"
+import { useGrpcProtoFiles } from "../hooks/useGrpcProtoFiles"
+import { activeGrpcConnectionAtom, useGrpcEvents } from "../hooks/usePinnedGrpcConnection"
+import { workspaceLayoutAtom } from "../lib/atoms"
+import { HotkeyList } from "./core/HotkeyList"
+import { GrpcRequestPane } from "./GrpcRequestPane"
+import { GrpcResponsePane } from "./GrpcResponsePane"
 
 interface Props {
-  style: CSSProperties;
+  style: CSSProperties
 }
 
-const emptyArray: string[] = [];
+const emptyArray: string[] = []
 
 export function GrpcConnectionLayout({ style }: Props) {
-  const workspaceLayout = useAtomValue(workspaceLayoutAtom);
-  const activeWorkspace = useAtomValue(activeWorkspaceAtom);
-  const wsId = activeWorkspace?.id ?? "n/a";
-  const activeRequest = useActiveRequest("grpc_request");
-  const activeConnection = useAtomValue(activeGrpcConnectionAtom);
-  const grpcEvents = useGrpcEvents(activeConnection?.id ?? null);
-  const protoFilesKv = useGrpcProtoFiles(activeRequest?.id ?? null);
-  const protoFiles = protoFilesKv.value ?? emptyArray;
-  const grpc = useGrpc(activeRequest, activeConnection, protoFiles);
+  const workspaceLayout = useAtomValue(workspaceLayoutAtom)
+  const activeWorkspace = useAtomValue(activeWorkspaceAtom)
+  const wsId = activeWorkspace?.id ?? "n/a"
+  const activeRequest = useActiveRequest("grpc_request")
+  const activeConnection = useAtomValue(activeGrpcConnectionAtom)
+  const grpcEvents = useGrpcEvents(activeConnection?.id ?? null)
+  const protoFilesKv = useGrpcProtoFiles(activeRequest?.id ?? null)
+  const protoFiles = protoFilesKv.value ?? emptyArray
+  const grpc = useGrpc(activeRequest, activeConnection, protoFiles)
 
-  const services = grpc.reflect.data ?? null;
+  const services = grpc.reflect.data ?? null
   useEffect(() => {
-    if (services == null || activeRequest == null) return;
-    const s = services.find((s) => s.name === activeRequest.service);
+    if (services == null || activeRequest == null) return
+    const s = services.find((s) => s.name === activeRequest.service)
     if (s == null) {
       patchModel(activeRequest, {
         service: services[0]?.name ?? null,
-        method: services[0]?.methods[0]?.name ?? null,
-      }).catch(console.error);
-      return;
+        method: services[0]?.methods[0]?.name ?? null
+      }).catch(console.error)
+      return
     }
 
-    const m = s.methods.find((m) => m.name === activeRequest.method);
+    const m = s.methods.find((m) => m.name === activeRequest.method)
     if (m == null) {
       patchModel(activeRequest, {
-        method: s.methods[0]?.name ?? null,
-      }).catch(console.error);
-      return;
+        method: s.methods[0]?.name ?? null
+      }).catch(console.error)
+      return
     }
-  }, [activeRequest, services]);
+  }, [activeRequest, services])
 
   const activeMethod = useMemo(() => {
-    if (services == null || activeRequest == null) return null;
+    if (services == null || activeRequest == null) return null
 
-    const s = services.find((s) => s.name === activeRequest.service);
-    if (s == null) return null;
-    return s.methods.find((m) => m.name === activeRequest.method);
-  }, [activeRequest, services]);
+    const s = services.find((s) => s.name === activeRequest.service)
+    if (s == null) return null
+    return s.methods.find((m) => m.name === activeRequest.method)
+  }, [activeRequest, services])
 
-  const methodType:
-    | "unary"
-    | "server_streaming"
-    | "client_streaming"
-    | "streaming"
-    | "no-schema"
-    | "no-method" = useMemo(() => {
-    if (services == null) return "no-schema";
-    if (activeMethod == null) return "no-method";
-    if (activeMethod.clientStreaming && activeMethod.serverStreaming) return "streaming";
-    if (activeMethod.clientStreaming) return "client_streaming";
-    if (activeMethod.serverStreaming) return "server_streaming";
-    return "unary";
-  }, [activeMethod, services]);
+  const methodType: "unary" | "server_streaming" | "client_streaming" | "streaming" | "no-schema" | "no-method" =
+    useMemo(() => {
+      if (services == null) return "no-schema"
+      if (activeMethod == null) return "no-method"
+      if (activeMethod.clientStreaming && activeMethod.serverStreaming) return "streaming"
+      if (activeMethod.clientStreaming) return "client_streaming"
+      if (activeMethod.serverStreaming) return "server_streaming"
+      return "unary"
+    }, [activeMethod, services])
 
   if (activeRequest == null) {
-    return null;
+    return null
   }
 
   return (
     <SplitLayout
       storageKey={`grpc_layout::${wsId}`}
-      className="p-3 gap-1.5"
+      className="gap-1.5 p-3"
       style={style}
       layout={workspaceLayout}
       firstSlot={({ style }) => (
@@ -107,9 +103,9 @@ export function GrpcConnectionLayout({ style }: Props) {
             style={style}
             className={classNames(
               "x-theme-responsePane",
-              "max-h-full h-full grid grid-rows-[minmax(0,1fr)] grid-cols-1",
-              "bg-surface rounded-md border border-border-subtle",
-              "shadow relative",
+              "grid h-full max-h-full grid-cols-1 grid-rows-[minmax(0,1fr)]",
+              "bg-surface border-border-subtle rounded-md border",
+              "relative shadow"
             )}
           >
             {grpc.go.error ? (
@@ -125,5 +121,5 @@ export function GrpcConnectionLayout({ style }: Props) {
         )
       }
     />
-  );
+  )
 }

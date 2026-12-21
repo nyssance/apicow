@@ -1,22 +1,20 @@
-import deepEqual from "@gilbarbara/deep-equal";
-import type { UpdateInfo } from "@yaakapp-internal/tauri-client";
-import type { Atom } from "jotai";
-import { atom } from "jotai";
-import { selectAtom } from "jotai/utils";
-import type { SplitLayoutLayout } from "@yaakapp-internal/ui";
-import { atomWithKVStorage } from "./atoms/atomWithKVStorage";
+import deepEqual from "@gilbarbara/deep-equal"
+import type { UpdateInfo } from "@yaakapp-internal/tauri-client"
+import type { SplitLayoutLayout } from "@yaakapp-internal/ui"
+import type { Atom } from "jotai"
+import { atom } from "jotai"
+import { selectAtom } from "jotai/utils"
+
+import { atomWithKVStorage } from "./atoms/atomWithKVStorage"
 
 export function deepEqualAtom<T>(a: Atom<T>) {
   return selectAtom(
     a,
     (v) => v,
-    (a, b) => deepEqual(a, b),
-  );
+    (a, b) => deepEqual(a, b)
+  )
 }
 
-export const workspaceLayoutAtom = atomWithKVStorage<SplitLayoutLayout>(
-  "workspace_layout",
-  "horizontal",
-);
+export const workspaceLayoutAtom = atomWithKVStorage<SplitLayoutLayout>("workspace_layout", "horizontal")
 
-export const updateAvailableAtom = atom<Omit<UpdateInfo, "replyEventId"> | null>(null);
+export const updateAvailableAtom = atom<Omit<UpdateInfo, "replyEventId"> | null>(null)

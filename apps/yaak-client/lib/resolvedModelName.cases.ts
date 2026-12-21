@@ -15,13 +15,13 @@
 
 export interface ResolvedModelNameCase {
   /** Test name, used as the `test.each` title on both sides. */
-  name: string;
+  name: string
   /** `url` of the `http_request` under test. */
-  url: string;
+  url: string
   /** `name` of the `http_request`, when the case is about an explicit name. */
-  requestName?: string;
+  requestName?: string
   /** What `resolvedModelName` must return. */
-  expected: string;
+  expected: string
 }
 
 export const resolvedModelNameCases: ResolvedModelNameCase[] = [
@@ -29,51 +29,51 @@ export const resolvedModelNameCases: ResolvedModelNameCase[] = [
     name: "returns the name when there is one",
     url: "https://example.com",
     requestName: "My Request",
-    expected: "My Request",
+    expected: "My Request"
   },
   {
     name: "replaces a simple tag with its contents",
     url: "${[ base_url ]}/users",
-    expected: "base_url/users",
+    expected: "base_url/users"
   },
   {
     name: "replaces a tag containing a quoted argument with a space",
     url: "${[ fn(arg='my key') ]}/users",
-    expected: "fn(arg='my key')/users",
+    expected: "fn(arg='my key')/users"
   },
   {
     name: "replaces each tag in a multi-tag string",
     url: "${[ fn(arg='my key') ]}/a/${[ other(b='x y') ]}/b",
-    expected: "fn(arg='my key')/a/other(b='x y')/b",
+    expected: "fn(arg='my key')/a/other(b='x y')/b"
   },
   {
     name: "keeps a quoted `]}` inside the tag",
     url: "${[ fn(arg='x]}y') ]}/users",
-    expected: "fn(arg='x]}y')/users",
+    expected: "fn(arg='x]}y')/users"
   },
   {
     name: "keeps an escaped quote inside the tag",
     url: "${[ fn(arg='it\\'s ]}') ]}/users",
-    expected: "fn(arg='it\\'s ]}')/users",
+    expected: "fn(arg='it\\'s ]}')/users"
   },
   {
     name: "closes at the first `]}` when a quote is left unterminated",
     url: "${[ fn(arg='oops ]}/users",
-    expected: "fn(arg='oops/users",
+    expected: "fn(arg='oops/users"
   },
   {
     name: "stops each tag at its first closing bracket",
     url: "${[ a ]}${[ b ]}",
-    expected: "ab",
+    expected: "ab"
   },
   {
     name: "strips the protocol",
     url: "https://example.com/${[ path ]}",
-    expected: "example.com/path",
+    expected: "example.com/path"
   },
   {
     name: "falls back to a generic name when the url is empty",
     url: "",
-    expected: "HTTP Request",
-  },
-];
+    expected: "HTTP Request"
+  }
+]

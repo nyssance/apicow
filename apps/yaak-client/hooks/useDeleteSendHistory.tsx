@@ -1,30 +1,25 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import {
-  grpcConnectionsAtom,
-  httpResponsesAtom,
-  websocketConnectionsAtom,
-} from "@yaakapp-internal/models";
-import { useAtomValue } from "jotai";
-import { showAlert } from "../lib/alert";
-import { showConfirmDelete } from "../lib/confirm";
-import { jotaiStore } from "../lib/jotai";
-import { rpc } from "../lib/rpc";
-import { activeWorkspaceIdAtom } from "./useActiveWorkspace";
-import { useFastMutation } from "./useFastMutation";
-import { pluralizeCount } from "@yaakapp-internal/lib/pluralize";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { pluralizeCount } from "@yaakapp-internal/lib/pluralize"
+import { grpcConnectionsAtom, httpResponsesAtom, websocketConnectionsAtom } from "@yaakapp-internal/models"
+import { useAtomValue } from "jotai"
+
+import { showAlert } from "../lib/alert"
+import { showConfirmDelete } from "../lib/confirm"
+import { jotaiStore } from "../lib/jotai"
+import { rpc } from "../lib/rpc"
+import { activeWorkspaceIdAtom } from "./useActiveWorkspace"
+import { useFastMutation } from "./useFastMutation"
 
 export function useDeleteSendHistory() {
-  const httpResponses = useAtomValue(httpResponsesAtom);
-  const grpcConnections = useAtomValue(grpcConnectionsAtom);
-  const websocketConnections = useAtomValue(websocketConnectionsAtom);
+  const httpResponses = useAtomValue(httpResponsesAtom)
+  const grpcConnections = useAtomValue(grpcConnectionsAtom)
+  const websocketConnections = useAtomValue(websocketConnectionsAtom)
 
   const labels = [
     httpResponses.length > 0 ? pluralizeCount("Http Response", httpResponses.length) : null,
     grpcConnections.length > 0 ? pluralizeCount("Grpc Connection", grpcConnections.length) : null,
-    websocketConnections.length > 0
-      ? pluralizeCount("WebSocket Connection", websocketConnections.length)
-      : null,
-  ].filter((l) => l != null);
+    websocketConnections.length > 0 ? pluralizeCount("WebSocket Connection", websocketConnections.length) : null
+  ].filter((l) => l != null)
 
   return useFastMutation({
     mutationKey: ["delete_send_history", labels],
@@ -33,9 +28,9 @@ export function useDeleteSendHistory() {
         showAlert({
           id: "no-responses",
           title: t("Nothing to Delete"),
-          body: "There is no Http, Grpc, or Websocket history",
-        });
-        return;
+          body: "There is no Http, Grpc, or Websocket history"
+        })
+        return
       }
 
       const confirmed = await showConfirmDelete({
@@ -46,13 +41,13 @@ export function useDeleteSendHistory() {
             {t("Delete") + " "}
             {labels.join(" and ")}?
           </>
-        ),
-      });
-      if (!confirmed) return false;
+        )
+      })
+      if (!confirmed) return false
 
-      const workspaceId = jotaiStore.get(activeWorkspaceIdAtom);
-      await rpc("cmd_delete_send_history", { workspaceId });
-      return true;
-    },
-  });
+      const workspaceId = jotaiStore.get(activeWorkspaceIdAtom)
+      await rpc("cmd_delete_send_history", { workspaceId })
+      return true
+    }
+  })
 }

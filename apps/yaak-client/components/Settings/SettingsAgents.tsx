@@ -1,67 +1,61 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { platform } from "@yaakapp-internal/platform";
-import type { AgentSetupStatus, AppMetaData } from "@yaakapp-internal/rpc-schema";
-import { Banner, Heading, Icon, InlineCode, VStack } from "@yaakapp-internal/ui";
-import { useEffect } from "react";
-import { useKeyValue } from "../../hooks/useKeyValue";
-import { usePluginInfos } from "../../hooks/usePluginInfo";
-import {
-  AGENT_CLIENTS,
-  type AgentClient,
-  cliSetup,
-  skillInstallCommand,
-} from "../../lib/agentSetup";
-import { appInfo } from "../../lib/appInfo";
-import { rpc } from "../../lib/rpc";
-import { SegmentedControl } from "../core/SegmentedControl";
-import { SettingCommand, SettingSnippet, SettingsList, SettingsSection } from "../core/SettingRow";
-import { DeprecatedPluginBanner } from "./SettingsPlugins";
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
+import type { AgentSetupStatus, AppMetaData } from "@yaakapp-internal/rpc-schema"
+import { Banner, Heading, Icon, InlineCode, VStack } from "@yaakapp-internal/ui"
+import { useEffect } from "react"
 
-const CLI_INSTALL_COMMAND = "npm install -g @yaakapp/cli";
-const MCP_SERVER_PLUGIN = "@yaak/mcp-server";
+import { useKeyValue } from "../../hooks/useKeyValue"
+import { usePluginInfos } from "../../hooks/usePluginInfo"
+import { AGENT_CLIENTS, type AgentClient, cliSetup, skillInstallCommand } from "../../lib/agentSetup"
+import { appInfo } from "../../lib/appInfo"
+import { rpc } from "../../lib/rpc"
+import { SegmentedControl } from "../core/SegmentedControl"
+import { SettingCommand, SettingsList, SettingSnippet, SettingsSection } from "../core/SettingRow"
+import { DeprecatedPluginBanner } from "./SettingsPlugins"
+
+const CLI_INSTALL_COMMAND = "npm install -g @yaakapp/cli"
+const MCP_SERVER_PLUGIN = "@yaak/mcp-server"
 
 export function SettingsAgents() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   const { value: storedClient, set: setClient } = useKeyValue<AgentClient>({
     key: "agents_setup_client",
-    fallback: "claude_code",
-  });
-  const client = AGENT_CLIENTS.find((c) => c.value === storedClient)?.value ?? "claude_code";
-  const clientLabel = AGENT_CLIENTS.find((c) => c.value === client)?.label ?? "your agent";
+    fallback: "claude_code"
+  })
+  const client = AGENT_CLIENTS.find((c) => c.value === storedClient)?.value ?? "claude_code"
+  const clientLabel = AGENT_CLIENTS.find((c) => c.value === client)?.label ?? "your agent"
   const cliVersion = useQuery({
     queryKey: ["cli_version"],
     queryFn: async () => (await rpc<AppMetaData>("cmd_metadata")).cliVersion,
-    initialData: appInfo.cliVersion,
-  });
+    initialData: appInfo.cliVersion
+  })
   const setupStatus = useQuery({
     queryKey: ["agent_setup_status", client],
-    queryFn: () => rpc<AgentSetupStatus>("cmd_agent_setup_status", { agent: client }),
-  });
-  const mcpServerPlugin = usePluginInfos().find(({ info }) => info.name === MCP_SERVER_PLUGIN);
+    queryFn: () => rpc<AgentSetupStatus>("cmd_agent_setup_status", { agent: client })
+  })
+  const mcpServerPlugin = usePluginInfos().find(({ info }) => info.name === MCP_SERVER_PLUGIN)
 
   useEffect(() => {
     return platform.window.onFocusChanged((focused) => {
-      if (!focused) return;
-      void queryClient.invalidateQueries({ queryKey: ["cli_version"] });
-      void queryClient.invalidateQueries({ queryKey: ["agent_setup_status"] });
-    });
-  }, [queryClient]);
+      if (!focused) return
+      void queryClient.invalidateQueries({ queryKey: ["cli_version"] })
+      void queryClient.invalidateQueries({ queryKey: ["agent_setup_status"] })
+    })
+  }, [queryClient])
 
-  const cliInstalled = cliVersion.data != null;
-  const cli = cliSetup(client);
+  const cliInstalled = cliVersion.data != null
+  const cli = cliSetup(client)
 
   return (
     <VStack space={1.5} className="mb-4">
       <div className="mb-3">
         <Heading>{t("Agents")}</Heading>
-        <p className="text-text-subtle">
-          {t("Connect AI coding agents like Claude Code and Cursor to Yaak.")}
-        </p>
+        <p className="text-text-subtle">{t("Connect AI coding agents like Claude Code and Cursor to Yaak.")}</p>
       </div>
       <SettingsList>
         <SettingsSection title={null}>
-          <div className="pb-4 border-b border-border-subtle">
+          <div className="border-border-subtle border-b pb-4">
             <SegmentedControl
               name="agents_setup_client"
               label={t("Agent")}
@@ -72,37 +66,32 @@ export function SettingsAgents() {
             />
           </div>
           {cliInstalled ? (
-            <div className="flex items-center gap-2 py-3 text-sm text-text-subtle border-b border-border-subtle">
+            <div className="text-text-subtle border-border-subtle flex items-center gap-2 border-b py-3 text-sm">
               <Icon icon="check" size="sm" color="success" />
               <span>
                 Yaak CLI <span className="text-text">{cliVersion.data}</span> {t("is installed.")}
               </span>
             </div>
           ) : (
-            <div className="py-4 border-b border-border-subtle">
+            <div className="border-border-subtle border-b py-4">
               <Banner color="info">
-                <div className="flex items-center gap-2 text text-text">
+                <div className="text text-text flex items-center gap-2">
                   <Icon icon="square_terminal" color="info" />
                   {t("Install the Yaak CLI first")}
                 </div>
-                <p className="mt-1 text-sm text-text-subtle">
+                <p className="text-text-subtle mt-1 text-sm">
                   {t("Agents launch it to reach Yaak, even with the app closed.")}
                 </p>
                 <SettingSnippet className="mt-3" language="shell" snippet={CLI_INSTALL_COMMAND} />
                 <div className="mt-3 mb-1 flex items-center gap-4 text-sm">
-                  <span className="text-text-subtlest">
-                    {t("Checks again when you come back to Yaak.")}
-                  </span>
+                  <span className="text-text-subtlest">{t("Checks again when you come back to Yaak.")}</span>
                 </div>
               </Banner>
             </div>
           )}
           {mcpServerPlugin != null && (
-            <div className="py-4 border-b border-border-subtle">
-              <DeprecatedPluginBanner
-                plugin={mcpServerPlugin.plugin}
-                name={mcpServerPlugin.info.displayName}
-              >
+            <div className="border-border-subtle border-b py-4">
+              <DeprecatedPluginBanner plugin={mcpServerPlugin.plugin} name={mcpServerPlugin.info.displayName}>
                 {t("The two steps below replace it. Uninstall it once your agent is connected.")}
               </DeprecatedPluginBanner>
             </div>
@@ -132,5 +121,5 @@ export function SettingsAgents() {
         </SettingsSection>
       </SettingsList>
     </VStack>
-  );
+  )
 }

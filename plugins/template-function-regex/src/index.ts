@@ -1,12 +1,12 @@
-import type { CallTemplateFunctionArgs, Context, PluginDefinition } from "@yaakapp/api";
-import type { TemplateFunctionArg } from "@yaakapp-internal/plugins";
+import type { TemplateFunctionArg } from "@yaakapp-internal/plugins"
+import type { CallTemplateFunctionArgs, Context, PluginDefinition } from "@yaakapp/api"
 
 const inputArg: TemplateFunctionArg = {
   type: "text",
   name: "input",
   label: "Input Text",
-  multiLine: true,
-};
+  multiLine: true
+}
 
 const regexArg: TemplateFunctionArg = {
   type: "text",
@@ -15,8 +15,8 @@ const regexArg: TemplateFunctionArg = {
   placeholder: "\\w+",
   defaultValue: ".*",
   description:
-    "A JavaScript regular expression. Use a capture group to reference parts of the match in the replacement.",
-};
+    "A JavaScript regular expression. Use a capture group to reference parts of the match in the replacement."
+}
 
 export const plugin: PluginDefinition = {
   templateFunctions: [
@@ -26,14 +26,12 @@ export const plugin: PluginDefinition = {
       args: [inputArg, regexArg],
       previewArgs: [regexArg.name],
       async onRender(_ctx: Context, args: CallTemplateFunctionArgs): Promise<string | null> {
-        const input = String(args.values.input ?? "");
-        const regex = new RegExp(String(args.values.regex ?? ""));
+        const input = String(args.values.input ?? "")
+        const regex = new RegExp(String(args.values.regex ?? ""))
 
-        const match = input.match(regex);
-        return match?.groups
-          ? (Object.values(match.groups)[0] ?? "")
-          : (match?.[1] ?? match?.[0] ?? "");
-      },
+        const match = input.match(regex)
+        return match?.groups ? (Object.values(match.groups)[0] ?? "") : (match?.[1] ?? match?.[0] ?? "")
+      }
     },
     {
       name: "regex.replace",
@@ -48,7 +46,7 @@ export const plugin: PluginDefinition = {
           label: "Replacement Text",
           placeholder: "hello $1",
           description:
-            "The replacement text. Use $1, $2, ... to reference capture groups or $& to reference the entire match.",
+            "The replacement text. Use $1, $2, ... to reference capture groups or $& to reference the entire match."
         },
         {
           type: "text",
@@ -57,20 +55,19 @@ export const plugin: PluginDefinition = {
           placeholder: "g",
           defaultValue: "g",
           optional: true,
-          description:
-            "Regular expression flags (g for global, i for case-insensitive, m for multiline, etc.)",
-        },
+          description: "Regular expression flags (g for global, i for case-insensitive, m for multiline, etc.)"
+        }
       ],
       async onRender(_ctx: Context, args: CallTemplateFunctionArgs): Promise<string | null> {
-        const input = String(args.values.input ?? "");
-        const replacement = String(args.values.replacement ?? "");
-        const flags = String(args.values.flags || "");
-        const regex = String(args.values.regex);
+        const input = String(args.values.input ?? "")
+        const replacement = String(args.values.replacement ?? "")
+        const flags = String(args.values.flags || "")
+        const regex = String(args.values.regex)
 
-        if (!regex) return "";
+        if (!regex) return ""
 
-        return input.replace(new RegExp(String(args.values.regex), flags), replacement);
-      },
-    },
-  ],
-};
+        return input.replace(new RegExp(String(args.values.regex), flags), replacement)
+      }
+    }
+  ]
+}

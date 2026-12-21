@@ -1,5 +1,5 @@
-import type { PluginDefinition } from "@yaakapp/api";
-import jwt from "jsonwebtoken";
+import type { PluginDefinition } from "@yaakapp/api"
+import jwt from "jsonwebtoken"
 
 const algorithms = [
   "HS256",
@@ -14,10 +14,10 @@ const algorithms = [
   "ES256",
   "ES384",
   "ES512",
-  "none",
-] as const;
+  "none"
+] as const
 
-const defaultAlgorithm = algorithms[0];
+const defaultAlgorithm = algorithms[0]
 
 export const plugin: PluginDefinition = {
   authentication: {
@@ -31,7 +31,7 @@ export const plugin: PluginDefinition = {
         label: "Algorithm",
         hideLabel: true,
         defaultValue: defaultAlgorithm,
-        options: algorithms.map((value) => ({ label: value === "none" ? "None" : value, value })),
+        options: algorithms.map((value) => ({ label: value === "none" ? "None" : value, value }))
       },
       {
         type: "text",
@@ -39,12 +39,12 @@ export const plugin: PluginDefinition = {
         label: "Secret or Private Key",
         password: true,
         optional: true,
-        multiLine: true,
+        multiLine: true
       },
       {
         type: "checkbox",
         name: "secretBase64",
-        label: "Secret is base64 encoded",
+        label: "Secret is base64 encoded"
       },
       {
         type: "editor",
@@ -52,7 +52,7 @@ export const plugin: PluginDefinition = {
         label: "JWT Payload",
         language: "json",
         defaultValue: '{\n  "foo": "bar"\n}',
-        placeholder: "{ }",
+        placeholder: "{ }"
       },
       {
         type: "accordion",
@@ -66,7 +66,7 @@ export const plugin: PluginDefinition = {
             language: "json",
             defaultValue: "{}",
             placeholder: "{ }",
-            optional: true,
+            optional: true
           },
           {
             type: "select",
@@ -75,8 +75,8 @@ export const plugin: PluginDefinition = {
             defaultValue: "header",
             options: [
               { label: "Insert Header", value: "header" },
-              { label: "Append Query Parameter", value: "query" },
-            ],
+              { label: "Append Query Parameter", value: "query" }
+            ]
           },
           {
             type: "h_stack",
@@ -87,23 +87,23 @@ export const plugin: PluginDefinition = {
                 label: "Header Name",
                 defaultValue: "Authorization",
                 optional: true,
-                description: "The name of the header to add to the request",
+                description: "The name of the header to add to the request"
               },
               {
                 type: "text",
                 name: "headerPrefix",
                 label: "Header Prefix",
                 optional: true,
-                defaultValue: "Bearer",
-              },
+                defaultValue: "Bearer"
+              }
             ],
             dynamic(_ctx, args) {
               if (args.values.location === "query") {
                 return {
-                  hidden: true,
-                };
+                  hidden: true
+                }
               }
-            },
+            }
           },
           {
             type: "text",
@@ -115,34 +115,34 @@ export const plugin: PluginDefinition = {
             dynamic(_ctx, args) {
               if (args.values.location !== "query") {
                 return {
-                  hidden: true,
-                };
+                  hidden: true
+                }
               }
-            },
-          },
-        ],
-      },
+            }
+          }
+        ]
+      }
     ],
     async onApply(_ctx, { values }) {
-      const { algorithm, secret: _secret, secretBase64, payload, headers } = values;
-      const secret = secretBase64 ? Buffer.from(`${_secret}`, "base64") : `${_secret}`;
+      const { algorithm, secret: _secret, secretBase64, payload, headers } = values
+      const secret = secretBase64 ? Buffer.from(`${_secret}`, "base64") : `${_secret}`
 
-      const parsedHeaders = headers ? JSON.parse(`${headers}`) : undefined;
+      const parsedHeaders = headers ? JSON.parse(`${headers}`) : undefined
 
       const token = jwt.sign(`${payload}`, secret, {
         algorithm: algorithm as (typeof algorithms)[number],
         // Extra header fields are merged with the auto-generated header (which includes alg)
-        header: parsedHeaders as jwt.JwtHeader | undefined,
-      });
+        header: parsedHeaders as jwt.JwtHeader | undefined
+      })
 
       if (values.location === "query") {
-        const paramName = String(values.name || "token");
-        return { setQueryParameters: [{ name: paramName, value: token }] };
+        const paramName = String(values.name || "token")
+        return { setQueryParameters: [{ name: paramName, value: token }] }
       }
-      const headerPrefix = values.headerPrefix != null ? values.headerPrefix : "Bearer";
-      const headerName = String(values.name || "Authorization");
-      const headerValue = `${headerPrefix} ${token}`.trim();
-      return { setHeaders: [{ name: headerName, value: headerValue }] };
-    },
-  },
-};
+      const headerPrefix = values.headerPrefix != null ? values.headerPrefix : "Bearer"
+      const headerName = String(values.name || "Authorization")
+      const headerValue = `${headerPrefix} ${token}`.trim()
+      return { setHeaders: [{ name: headerName, value: headerValue }] }
+    }
+  }
+}

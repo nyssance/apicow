@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const oneDarkPro: Theme = {
   id: "one-dark-pro",
@@ -16,20 +16,20 @@ export const oneDarkPro: Theme = {
     success: "hsl(95, 38%, 62%)",
     notice: "hsl(39, 67%, 69%)",
     warning: "hsl(29, 54%, 61%)",
-    danger: "hsl(355, 65%, 65%)",
+    danger: "hsl(355, 65%, 65%)"
   },
   components: {
     sidebar: {
       surface: "hsl(220, 13%, 16%)",
-      border: "hsl(220, 13%, 20%)",
+      border: "hsl(220, 13%, 20%)"
     },
     appHeader: {
       surface: "hsl(220, 13%, 14%)",
-      border: "hsl(220, 13%, 20%)",
+      border: "hsl(220, 13%, 20%)"
     },
     responsePane: {
       surface: "hsl(220, 13%, 16%)",
-      border: "hsl(220, 13%, 20%)",
+      border: "hsl(220, 13%, 20%)"
     },
     button: {
       primary: "hsl(286, 60%, 60%)",
@@ -38,7 +38,7 @@ export const oneDarkPro: Theme = {
       success: "hsl(95, 38%, 55%)",
       notice: "hsl(39, 67%, 62%)",
       warning: "hsl(29, 54%, 54%)",
-      danger: "hsl(355, 65%, 58%)",
-    },
-  },
-};
+      danger: "hsl(355, 65%, 58%)"
+    }
+  }
+}

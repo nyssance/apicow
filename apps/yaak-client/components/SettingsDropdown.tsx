@@ -1,23 +1,24 @@
-import { productLinks, releaseNotesUrl } from "../lib/productLinks";
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useRef } from "react";
-import { openSettings } from "../commands/openSettings";
-import { useCheckForUpdates } from "../hooks/useCheckForUpdates";
-import { useExportData } from "../hooks/useExportData";
-import { appInfo } from "../lib/appInfo";
-import { showDialog } from "../lib/dialog";
-import { importData } from "../lib/importData";
-import type { DropdownRef } from "./core/Dropdown";
-import { Dropdown } from "./core/Dropdown";
-import { Icon } from "@yaakapp-internal/ui";
-import { IconButton } from "./core/IconButton";
-import { KeyboardShortcutsDialog } from "./KeyboardShortcutsDialog";
-import { platform } from "@yaakapp-internal/platform";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
+import { Icon } from "@yaakapp-internal/ui"
+import { useRef } from "react"
+
+import { openSettings } from "../commands/openSettings"
+import { useCheckForUpdates } from "../hooks/useCheckForUpdates"
+import { useExportData } from "../hooks/useExportData"
+import { appInfo } from "../lib/appInfo"
+import { showDialog } from "../lib/dialog"
+import { importData } from "../lib/importData"
+import { productLinks, releaseNotesUrl } from "../lib/productLinks"
+import type { DropdownRef } from "./core/Dropdown"
+import { Dropdown } from "./core/Dropdown"
+import { IconButton } from "./core/IconButton"
+import { KeyboardShortcutsDialog } from "./KeyboardShortcutsDialog"
 
 export function SettingsDropdown() {
-  const exportData = useExportData();
-  const dropdownRef = useRef<DropdownRef>(null);
-  const checkForUpdates = useCheckForUpdates();
+  const exportData = useExportData()
+  const dropdownRef = useRef<DropdownRef>(null)
+  const checkForUpdates = useCheckForUpdates()
 
   return (
     <Dropdown
@@ -27,7 +28,7 @@ export function SettingsDropdown() {
           label: t("Settings"),
           hotKeyAction: "settings.show",
           leftSlot: <Icon icon="settings" />,
-          onSelect: () => openSettings.mutate(null),
+          onSelect: () => openSettings.mutate(null)
         },
         {
           label: t("Keyboard shortcuts"),
@@ -38,51 +39,51 @@ export function SettingsDropdown() {
               id: "hotkey",
               title: t("Keyboard Shortcuts"),
               size: "dynamic",
-              render: () => <KeyboardShortcutsDialog />,
-            });
-          },
+              render: () => <KeyboardShortcutsDialog />
+            })
+          }
         },
         {
           label: t("Plugins"),
           leftSlot: <Icon icon="puzzle" />,
-          onSelect: () => openSettings.mutate("plugins"),
+          onSelect: () => openSettings.mutate("plugins")
         },
         { type: "separator", label: t("Share Workspace(s)") },
         {
           label: t("Import Data"),
           leftSlot: <Icon icon="folder_input" />,
-          onSelect: () => importData.mutate(),
+          onSelect: () => importData.mutate()
         },
         {
           label: t("Export Data"),
           leftSlot: <Icon icon="folder_output" />,
-          onSelect: () => exportData.mutate(),
+          onSelect: () => exportData.mutate()
         },
         { type: "separator", label: t("Yaak v{{p0}}", { p0: String(appInfo.version) }) },
         {
           label: t("Check for Updates"),
           leftSlot: <Icon icon="update" />,
           hidden: !appInfo.featureUpdater,
-          onSelect: () => checkForUpdates.mutate(),
+          onSelect: () => checkForUpdates.mutate()
         },
         {
           label: t("Install CLI"),
           hidden: appInfo.cliVersion != null || !platform.capabilities.agents,
           leftSlot: <Icon icon="square_terminal" />,
-          onSelect: () => openSettings.mutate("agents"),
+          onSelect: () => openSettings.mutate("agents")
         },
         {
           label: t("Feedback"),
           leftSlot: <Icon icon="chat" />,
           rightSlot: <Icon icon="external_link" color="secondary" />,
-          onSelect: () => platform.openUrl(productLinks.feedback),
+          onSelect: () => platform.openUrl(productLinks.feedback)
         },
         {
           label: t("Changelog"),
           leftSlot: <Icon icon="cake" />,
           rightSlot: <Icon icon="external_link" color="secondary" />,
-          onSelect: () => platform.openUrl(releaseNotesUrl(appInfo.version)),
-        },
+          onSelect: () => platform.openUrl(releaseNotesUrl(appInfo.version))
+        }
       ]}
     >
       <IconButton
@@ -93,5 +94,5 @@ export function SettingsDropdown() {
         className="pointer-events-auto"
       />
     </Dropdown>
-  );
+  )
 }

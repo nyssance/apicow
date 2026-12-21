@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const atomOneDark: Theme = {
   id: "atom-one-dark",
@@ -16,23 +16,23 @@ export const atomOneDark: Theme = {
     success: "hsl(95, 38%, 62%)",
     notice: "hsl(39, 67%, 69%)",
     warning: "hsl(29, 54%, 61%)",
-    danger: "hsl(355, 65%, 65%)",
+    danger: "hsl(355, 65%, 65%)"
   },
   components: {
     dialog: {
-      surface: "hsl(220, 13%, 14%)",
+      surface: "hsl(220, 13%, 14%)"
     },
     sidebar: {
       surface: "hsl(220, 13%, 16%)",
-      border: "hsl(220, 13%, 20%)",
+      border: "hsl(220, 13%, 20%)"
     },
     appHeader: {
       surface: "hsl(220, 13%, 12%)",
-      border: "hsl(220, 13%, 18%)",
+      border: "hsl(220, 13%, 18%)"
     },
     responsePane: {
       surface: "hsl(220, 13%, 16%)",
-      border: "hsl(220, 13%, 20%)",
+      border: "hsl(220, 13%, 20%)"
     },
     button: {
       primary: "hsl(286, 60%, 60%)",
@@ -41,7 +41,7 @@ export const atomOneDark: Theme = {
       success: "hsl(95, 38%, 55%)",
       notice: "hsl(39, 67%, 62%)",
       warning: "hsl(29, 54%, 54%)",
-      danger: "hsl(355, 65%, 58%)",
-    },
-  },
-};
+      danger: "hsl(355, 65%, 58%)"
+    }
+  }
+}

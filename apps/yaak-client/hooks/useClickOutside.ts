@@ -1,1 +1,1 @@
-export { useClickOutside } from "@yaakapp-internal/ui";
+export { useClickOutside } from "@yaakapp-internal/ui"

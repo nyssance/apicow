@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const catppuccinFrappe: Theme = {
   id: "catppuccin-frappe",
@@ -15,23 +15,23 @@ export const catppuccinFrappe: Theme = {
     success: "hsl(96,44%,68%)",
     notice: "hsl(40,62%,73%)",
     warning: "hsl(20,79%,70%)",
-    danger: "hsl(359,68%,71%)",
+    danger: "hsl(359,68%,71%)"
   },
   components: {
     dialog: {
-      surface: "hsl(240,21%,12%)",
+      surface: "hsl(240,21%,12%)"
     },
     sidebar: {
       surface: "hsl(229,19%,23%)",
-      border: "hsl(229,19%,27%)",
+      border: "hsl(229,19%,27%)"
     },
     appHeader: {
       surface: "hsl(229,20%,17%)",
-      border: "hsl(229,20%,25%)",
+      border: "hsl(229,20%,25%)"
     },
     responsePane: {
       surface: "hsl(229,19%,23%)",
-      border: "hsl(229,19%,27%)",
+      border: "hsl(229,19%,27%)"
     },
     button: {
       primary: "hsl(277,59%,68%)",
@@ -40,10 +40,10 @@ export const catppuccinFrappe: Theme = {
       success: "hsl(96,44%,61%)",
       notice: "hsl(40,62%,66%)",
       warning: "hsl(20,79%,63%)",
-      danger: "hsl(359,68%,64%)",
-    },
-  },
-};
+      danger: "hsl(359,68%,64%)"
+    }
+  }
+}
 
 export const catppuccinMacchiato: Theme = {
   id: "catppuccin-macchiato",
@@ -60,23 +60,23 @@ export const catppuccinMacchiato: Theme = {
     success: "hsl(105,48%,72%)",
     notice: "hsl(40,70%,78%)",
     warning: "hsl(21,86%,73%)",
-    danger: "hsl(351,74%,73%)",
+    danger: "hsl(351,74%,73%)"
   },
   components: {
     dialog: {
-      surface: "hsl(240,21%,12%)",
+      surface: "hsl(240,21%,12%)"
     },
     sidebar: {
       surface: "hsl(232,23%,18%)",
-      border: "hsl(231,23%,22%)",
+      border: "hsl(231,23%,22%)"
     },
     appHeader: {
       surface: "hsl(236,23%,12%)",
-      border: "hsl(236,23%,21%)",
+      border: "hsl(236,23%,21%)"
     },
     responsePane: {
       surface: "hsl(232,23%,18%)",
-      border: "hsl(231,23%,22%)",
+      border: "hsl(231,23%,22%)"
     },
     button: {
       primary: "hsl(267,82%,72%)",
@@ -85,10 +85,10 @@ export const catppuccinMacchiato: Theme = {
       success: "hsl(105,48%,65%)",
       notice: "hsl(40,70%,70%)",
       warning: "hsl(21,86%,66%)",
-      danger: "hsl(351,74%,66%)",
-    },
-  },
-};
+      danger: "hsl(351,74%,66%)"
+    }
+  }
+}
 
 export const catppuccinMocha: Theme = {
   id: "catppuccin-mocha",
@@ -105,23 +105,23 @@ export const catppuccinMocha: Theme = {
     success: "hsl(115,54%,76%)",
     notice: "hsl(41,86%,83%)",
     warning: "hsl(23,92%,75%)",
-    danger: "hsl(343,81%,75%)",
+    danger: "hsl(343,81%,75%)"
   },
   components: {
     dialog: {
-      surface: "hsl(240,21%,12%)",
+      surface: "hsl(240,21%,12%)"
     },
     sidebar: {
       surface: "hsl(240,21%,15%)",
-      border: "hsl(240,21%,19%)",
+      border: "hsl(240,21%,19%)"
     },
     appHeader: {
       surface: "hsl(240,23%,9%)",
-      border: "hsl(240,22%,18%)",
+      border: "hsl(240,22%,18%)"
     },
     responsePane: {
       surface: "hsl(240,21%,15%)",
-      border: "hsl(240,21%,19%)",
+      border: "hsl(240,21%,19%)"
     },
     button: {
       primary: "hsl(267,67%,65%)",
@@ -130,10 +130,10 @@ export const catppuccinMocha: Theme = {
       success: "hsl(115,43%,61%)",
       notice: "hsl(41,69%,66%)",
       warning: "hsl(23,74%,60%)",
-      danger: "hsl(343,65%,60%)",
-    },
-  },
-};
+      danger: "hsl(343,65%,60%)"
+    }
+  }
+}
 
 export const catppuccinLatte: Theme = {
   id: "catppuccin-latte",
@@ -150,16 +150,16 @@ export const catppuccinLatte: Theme = {
     success: "hsl(183,74%,35%)",
     notice: "hsl(35,77%,49%)",
     warning: "hsl(22,99%,52%)",
-    danger: "hsl(355,76%,59%)",
+    danger: "hsl(355,76%,59%)"
   },
   components: {
     sidebar: {
       surface: "hsl(220,22%,92%)",
-      border: "hsl(220,22%,87%)",
+      border: "hsl(220,22%,87%)"
     },
     appHeader: {
       surface: "hsl(220,21%,89%)",
-      border: "hsl(220,22%,87%)",
-    },
-  },
-};
+      border: "hsl(220,22%,87%)"
+    }
+  }
+}

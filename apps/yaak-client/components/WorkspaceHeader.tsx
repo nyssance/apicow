@@ -1,61 +1,54 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { HStack, Icon } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { useAtom, useAtomValue } from "jotai";
-import { memo } from "react";
-import { activeWorkspaceAtom, activeWorkspaceMetaAtom } from "../hooks/useActiveWorkspace";
-import { useToggleCommandPalette } from "../hooks/useToggleCommandPalette";
-import { workspaceLayoutAtom } from "../lib/atoms";
-import { setupOrConfigureEncryption } from "../lib/setupOrConfigureEncryption";
-import { CookieDropdown } from "./CookieDropdown";
-import { IconButton } from "./core/IconButton";
-import { PillButton } from "./core/PillButton";
-import { EnvironmentActionsDropdown } from "./EnvironmentActionsDropdown";
-import { ImportCurl } from "./ImportCurl";
-import { RecentRequestsDropdown } from "./RecentRequestsDropdown";
-import { SettingsDropdown } from "./SettingsDropdown";
-import { SidebarActions } from "./SidebarActions";
-import { WorkspaceActionsDropdown } from "./WorkspaceActionsDropdown";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { HStack, Icon } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtom, useAtomValue } from "jotai"
+import { memo } from "react"
+
+import { activeWorkspaceAtom, activeWorkspaceMetaAtom } from "../hooks/useActiveWorkspace"
+import { useToggleCommandPalette } from "../hooks/useToggleCommandPalette"
+import { workspaceLayoutAtom } from "../lib/atoms"
+import { setupOrConfigureEncryption } from "../lib/setupOrConfigureEncryption"
+import { CookieDropdown } from "./CookieDropdown"
+import { IconButton } from "./core/IconButton"
+import { PillButton } from "./core/PillButton"
+import { EnvironmentActionsDropdown } from "./EnvironmentActionsDropdown"
+import { ImportCurl } from "./ImportCurl"
+import { RecentRequestsDropdown } from "./RecentRequestsDropdown"
+import { SettingsDropdown } from "./SettingsDropdown"
+import { SidebarActions } from "./SidebarActions"
+import { WorkspaceActionsDropdown } from "./WorkspaceActionsDropdown"
 
 interface Props {
-  className?: string;
-  floatingSidebar?: boolean;
+  className?: string
+  floatingSidebar?: boolean
 }
 
-export const WorkspaceHeader = memo(function WorkspaceHeader({
-  className,
-  floatingSidebar,
-}: Props) {
-  const togglePalette = useToggleCommandPalette();
-  const [workspaceLayout, setWorkspaceLayout] = useAtom(workspaceLayoutAtom);
-  const workspace = useAtomValue(activeWorkspaceAtom);
-  const workspaceMeta = useAtomValue(activeWorkspaceMetaAtom);
+export const WorkspaceHeader = memo(function WorkspaceHeader({ className, floatingSidebar }: Props) {
+  const togglePalette = useToggleCommandPalette()
+  const [workspaceLayout, setWorkspaceLayout] = useAtom(workspaceLayoutAtom)
+  const workspace = useAtomValue(activeWorkspaceAtom)
+  const workspaceMeta = useAtomValue(activeWorkspaceMetaAtom)
   const showEncryptionSetup =
     workspace != null &&
     workspaceMeta != null &&
     workspace.encryptionKeyChallenge != null &&
-    workspaceMeta.encryptionKey == null;
+    workspaceMeta.encryptionKey == null
 
   return (
-    <div
-      className={classNames(
-        className,
-        "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center w-full h-full",
-      )}
-    >
-      <HStack space={0.5} className={classNames("flex-1 pointer-events-none")}>
+    <div className={classNames(className, "grid h-full w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center")}>
+      <HStack space={0.5} className={classNames("pointer-events-none flex-1")}>
         <SidebarActions floating={floatingSidebar} />
         <CookieDropdown />
         <HStack className="min-w-0">
           <WorkspaceActionsDropdown />
           <Icon icon="chevron_right" color="secondary" />
-          <EnvironmentActionsDropdown className="w-auto pointer-events-auto" />
+          <EnvironmentActionsDropdown className="pointer-events-auto w-auto" />
         </HStack>
       </HStack>
-      <div className="pointer-events-none w-full max-w-[30vw] mx-auto flex justify-center">
+      <div className="pointer-events-none mx-auto flex w-full max-w-[30vw] justify-center">
         <RecentRequestsDropdown />
       </div>
-      <div className="flex-1 flex gap-1 items-center h-full justify-end pointer-events-none pr-1">
+      <div className="pointer-events-none flex h-full flex-1 items-center justify-end gap-1 pr-1">
         <ImportCurl />
         {showEncryptionSetup ? (
           <PillButton color="danger" onClick={setupOrConfigureEncryption}>
@@ -64,20 +57,14 @@ export const WorkspaceHeader = memo(function WorkspaceHeader({
         ) : null}
         <IconButton
           icon={
-            workspaceLayout === "responsive"
-              ? "magic_wand"
-              : workspaceLayout === "horizontal"
-                ? "columns_2"
-                : "rows_2"
+            workspaceLayout === "responsive" ? "magic_wand" : workspaceLayout === "horizontal" ? "columns_2" : "rows_2"
           }
           title={t("Change to {{p0}} layout", {
-            p0: t(workspaceLayout === "horizontal" ? "vertical" : "horizontal"),
+            p0: t(workspaceLayout === "horizontal" ? "vertical" : "horizontal")
           })}
           size="sm"
           iconColor="secondary"
-          onClick={() =>
-            setWorkspaceLayout((prev) => (prev === "horizontal" ? "vertical" : "horizontal"))
-          }
+          onClick={() => setWorkspaceLayout((prev) => (prev === "horizontal" ? "vertical" : "horizontal"))}
         />
         <IconButton
           icon="search"
@@ -90,5 +77,5 @@ export const WorkspaceHeader = memo(function WorkspaceHeader({
         <SettingsDropdown />
       </div>
     </div>
-  );
-});
+  )
+})

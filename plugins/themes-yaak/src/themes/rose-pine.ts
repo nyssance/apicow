@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const rosePine: Theme = {
   id: "rose-pine",
@@ -15,24 +15,24 @@ export const rosePine: Theme = {
     success: "hsl(180,43%,73%)",
     notice: "hsl(35,88%,72%)",
     warning: "hsl(1,74%,79%)",
-    danger: "hsl(343,76%,68%)",
+    danger: "hsl(343,76%,68%)"
   },
   components: {
     responsePane: {
-      surface: "hsl(247,23%,15%)",
+      surface: "hsl(247,23%,15%)"
     },
     sidebar: {
-      surface: "hsl(247,23%,15%)",
+      surface: "hsl(247,23%,15%)"
     },
     menu: {
       surface: "hsl(248,21%,26%)",
       textSubtle: "hsl(248,15%,66%)",
       textSubtlest: "hsl(249,12%,52%)",
       border: "hsl(248,21%,35%)",
-      borderSubtle: "hsl(248,21%,33%)",
-    },
-  },
-};
+      borderSubtle: "hsl(248,21%,33%)"
+    }
+  }
+}
 
 export const rosePineMoon: Theme = {
   id: "rose-pine-moon",
@@ -49,24 +49,24 @@ export const rosePineMoon: Theme = {
     success: "hsl(197,48%,60%)",
     notice: "hsl(35,88%,72%)",
     warning: "hsl(2,66%,75%)",
-    danger: "hsl(343,76%,68%)",
+    danger: "hsl(343,76%,68%)"
   },
   components: {
     responsePane: {
-      surface: "hsl(247,24%,20%)",
+      surface: "hsl(247,24%,20%)"
     },
     sidebar: {
-      surface: "hsl(247,24%,20%)",
+      surface: "hsl(247,24%,20%)"
     },
     menu: {
       surface: "hsl(248,21%,26%)",
       textSubtle: "hsl(248,15%,61%)",
       textSubtlest: "hsl(249,12%,55%)",
       border: "hsl(248,21%,35%)",
-      borderSubtle: "hsl(248,21%,31%)",
-    },
-  },
-};
+      borderSubtle: "hsl(248,21%,31%)"
+    }
+  }
+}
 
 export const rosePineDawn: Theme = {
   id: "rose-pine-dawn",
@@ -85,27 +85,27 @@ export const rosePineDawn: Theme = {
     success: "hsl(188,31%,45%)",
     notice: "hsl(34,64%,49%)",
     warning: "hsl(2,47%,64%)",
-    danger: "hsl(343,35%,55%)",
+    danger: "hsl(343,35%,55%)"
   },
   components: {
     responsePane: {
-      border: "hsl(20,12%,90%)",
+      border: "hsl(20,12%,90%)"
     },
     sidebar: {
-      border: "hsl(20,12%,90%)",
+      border: "hsl(20,12%,90%)"
     },
     appHeader: {
-      border: "hsl(20,12%,90%)",
+      border: "hsl(20,12%,90%)"
     },
     input: {
-      border: "hsl(10,9%,86%)",
+      border: "hsl(10,9%,86%)"
     },
     dialog: {
-      border: "hsl(20,12%,90%)",
+      border: "hsl(20,12%,90%)"
     },
     menu: {
       surface: "hsl(28,40%,92%)",
-      border: "hsl(10,9%,86%)",
-    },
-  },
-};
+      border: "hsl(10,9%,86%)"
+    }
+  }
+}

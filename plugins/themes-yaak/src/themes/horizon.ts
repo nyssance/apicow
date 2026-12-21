@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const horizon: Theme = {
   id: "horizon",
@@ -16,23 +16,23 @@ export const horizon: Theme = {
     success: "hsl(92, 50%, 60%)",
     notice: "hsl(34, 92%, 70%)",
     warning: "hsl(20, 90%, 65%)",
-    danger: "hsl(355, 80%, 65%)",
+    danger: "hsl(355, 80%, 65%)"
   },
   components: {
     dialog: {
-      surface: "hsl(220, 16%, 10%)",
+      surface: "hsl(220, 16%, 10%)"
     },
     sidebar: {
       surface: "hsl(220, 14%, 15%)",
-      border: "hsl(220, 14%, 19%)",
+      border: "hsl(220, 14%, 19%)"
     },
     appHeader: {
       surface: "hsl(220, 16%, 11%)",
-      border: "hsl(220, 14%, 17%)",
+      border: "hsl(220, 14%, 17%)"
     },
     responsePane: {
       surface: "hsl(220, 14%, 15%)",
-      border: "hsl(220, 14%, 19%)",
+      border: "hsl(220, 14%, 19%)"
     },
     button: {
       primary: "hsl(5, 85%, 61%)",
@@ -41,7 +41,7 @@ export const horizon: Theme = {
       success: "hsl(92, 50%, 53%)",
       notice: "hsl(34, 92%, 63%)",
       warning: "hsl(20, 90%, 58%)",
-      danger: "hsl(355, 80%, 58%)",
-    },
-  },
-};
+      danger: "hsl(355, 80%, 58%)"
+    }
+  }
+}

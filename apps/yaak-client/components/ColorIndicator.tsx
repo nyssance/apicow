@@ -1,18 +1,18 @@
-import classNames from "classnames";
-import type { CSSProperties } from "react";
+import classNames from "classnames"
+import type { CSSProperties } from "react"
 
 interface Props {
-  color: string | null;
-  onClick?: () => void;
-  className?: string;
+  color: string | null
+  onClick?: () => void
+  className?: string
 }
 
 export function ColorIndicator({ color, onClick, className }: Props) {
-  const style: CSSProperties = { backgroundColor: color ?? undefined };
+  const style: CSSProperties = { backgroundColor: color ?? undefined }
   const finalClassName = classNames(
     className,
-    "inline-block w-[0.75em] h-[0.75em] rounded-full mr-1.5 border border-transparent shrink-0",
-  );
+    "mr-1.5 inline-block h-[0.75em] w-[0.75em] shrink-0 rounded-full border border-transparent"
+  )
 
   if (onClick) {
     return (
@@ -22,7 +22,7 @@ export function ColorIndicator({ color, onClick, className }: Props) {
         style={style}
         className={classNames(finalClassName, "hover:border-text")}
       />
-    );
+    )
   }
-  return <span style={style} className={finalClassName} />;
+  return <span style={style} className={finalClassName} />
 }

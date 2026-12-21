@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const slackAubergine: Theme = {
   id: "slack-aubergine",
@@ -16,23 +16,23 @@ export const slackAubergine: Theme = {
     success: "hsl(145, 80%, 50%)",
     notice: "hsl(43, 100%, 55%)",
     warning: "hsl(43, 100%, 50%)",
-    danger: "hsl(0, 80%, 55%)",
+    danger: "hsl(0, 80%, 55%)"
   },
   components: {
     dialog: {
-      surface: "hsl(270, 25%, 14%)",
+      surface: "hsl(270, 25%, 14%)"
     },
     sidebar: {
       surface: "hsl(270, 23%, 15%)",
-      border: "hsl(270, 22%, 22%)",
+      border: "hsl(270, 22%, 22%)"
     },
     appHeader: {
       surface: "hsl(270, 25%, 13%)",
-      border: "hsl(270, 22%, 20%)",
+      border: "hsl(270, 22%, 20%)"
     },
     responsePane: {
       surface: "hsl(270, 23%, 15%)",
-      border: "hsl(270, 22%, 22%)",
+      border: "hsl(270, 22%, 22%)"
     },
     button: {
       primary: "hsl(165, 100%, 35%)",
@@ -41,7 +41,7 @@ export const slackAubergine: Theme = {
       success: "hsl(145, 80%, 45%)",
       notice: "hsl(43, 100%, 48%)",
       warning: "hsl(43, 100%, 45%)",
-      danger: "hsl(0, 80%, 48%)",
-    },
-  },
-};
+      danger: "hsl(0, 80%, 48%)"
+    }
+  }
+}

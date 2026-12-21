@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const blulocoDark: Theme = {
   id: "bluloco-dark",
@@ -16,23 +16,23 @@ export const blulocoDark: Theme = {
     success: "hsl(95, 55%, 55%)",
     notice: "hsl(37, 90%, 60%)",
     warning: "hsl(22, 85%, 55%)",
-    danger: "hsl(355, 75%, 60%)",
+    danger: "hsl(355, 75%, 60%)"
   },
   components: {
     dialog: {
-      surface: "hsl(230, 20%, 11%)",
+      surface: "hsl(230, 20%, 11%)"
     },
     sidebar: {
       surface: "hsl(230, 18%, 12%)",
-      border: "hsl(230, 16%, 17%)",
+      border: "hsl(230, 16%, 17%)"
     },
     appHeader: {
       surface: "hsl(230, 20%, 10%)",
-      border: "hsl(230, 16%, 15%)",
+      border: "hsl(230, 16%, 15%)"
     },
     responsePane: {
       surface: "hsl(230, 18%, 12%)",
-      border: "hsl(230, 16%, 17%)",
+      border: "hsl(230, 16%, 17%)"
     },
     button: {
       primary: "hsl(218, 85%, 58%)",
@@ -41,10 +41,10 @@ export const blulocoDark: Theme = {
       success: "hsl(95, 55%, 48%)",
       notice: "hsl(37, 90%, 53%)",
       warning: "hsl(22, 85%, 48%)",
-      danger: "hsl(355, 75%, 53%)",
-    },
-  },
-};
+      danger: "hsl(355, 75%, 53%)"
+    }
+  }
+}
 
 export const blulocoLight: Theme = {
   id: "bluloco-light",
@@ -62,16 +62,16 @@ export const blulocoLight: Theme = {
     success: "hsl(138, 55%, 40%)",
     notice: "hsl(35, 85%, 45%)",
     warning: "hsl(22, 80%, 48%)",
-    danger: "hsl(355, 70%, 48%)",
+    danger: "hsl(355, 70%, 48%)"
   },
   components: {
     sidebar: {
       surface: "hsl(220, 15%, 96%)",
-      border: "hsl(220, 12%, 90%)",
+      border: "hsl(220, 12%, 90%)"
     },
     appHeader: {
       surface: "hsl(220, 15%, 94%)",
-      border: "hsl(220, 12%, 88%)",
-    },
-  },
-};
+      border: "hsl(220, 12%, 88%)"
+    }
+  }
+}

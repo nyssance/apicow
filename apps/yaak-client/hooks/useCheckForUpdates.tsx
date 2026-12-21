@@ -1,16 +1,17 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useMutation } from "@tanstack/react-query";
-import { InlineCode } from "@yaakapp-internal/ui";
-import { showAlert } from "../lib/alert";
-import { appInfo } from "../lib/appInfo";
-import { minPromiseMillis } from "../lib/minPromiseMillis";
-import { rpc } from "../lib/rpc";
+import { useMutation } from "@tanstack/react-query"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { InlineCode } from "@yaakapp-internal/ui"
+
+import { showAlert } from "../lib/alert"
+import { appInfo } from "../lib/appInfo"
+import { minPromiseMillis } from "../lib/minPromiseMillis"
+import { rpc } from "../lib/rpc"
 
 export function useCheckForUpdates() {
   return useMutation({
     mutationKey: ["check_for_updates"],
     mutationFn: async () => {
-      const hasUpdate: boolean = await minPromiseMillis(rpc("cmd_check_for_updates"), 500);
+      const hasUpdate: boolean = await minPromiseMillis(rpc("cmd_check_for_updates"), 500)
       if (!hasUpdate) {
         showAlert({
           id: "no-updates",
@@ -20,9 +21,9 @@ export function useCheckForUpdates() {
               {t("You are currently on the latest version")}
               <InlineCode>{appInfo.version}</InlineCode>
             </>
-          ),
-        });
+          )
+        })
       }
-    },
-  });
+    }
+  })
 }

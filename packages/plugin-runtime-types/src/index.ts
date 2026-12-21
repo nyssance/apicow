@@ -1,8 +1,8 @@
-export type * from "./plugins";
-export type * from "./themes";
+export type * from "./plugins"
+export type * from "./themes"
 
-export * from "./bindings/gen_models";
-export * from "./bindings/gen_events";
+export * from "./bindings/gen_models"
+export * from "./bindings/gen_events"
 
 // Some extras for utility
 
@@ -11,5 +11,5 @@ export type {
   ImportFiles,
   ImportFileEntry,
   ImportSource,
-  ImportSourceHandler,
-} from "./plugins/ImporterPlugin";
+  ImportSourceHandler
+} from "./plugins/ImporterPlugin"

@@ -4,4 +4,4 @@
  * lets us show a short, readable `label` (e.g. "Chrome (Windows)") while
  * inserting a longer `value` (the full User-Agent string).
  */
-export type HeaderValuePreset = string | { label: string; value: string };
+export type HeaderValuePreset = string | { label: string; value: string }

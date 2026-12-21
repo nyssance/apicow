@@ -1,93 +1,93 @@
-import type { HttpRequest } from "@yaakapp-internal/models";
+import type { HttpRequest } from "@yaakapp-internal/models"
+
 import {
   BODY_TYPE_BINARY,
   BODY_TYPE_FORM_MULTIPART,
   BODY_TYPE_FORM_URLENCODED,
   BODY_TYPE_GRAPHQL,
   BODY_TYPE_JSON,
-  BODY_TYPE_NONE,
-} from "./model_util";
+  BODY_TYPE_NONE
+} from "./model_util"
 
-type Body = HttpRequest["body"];
-type BodyType = HttpRequest["bodyType"];
+type Body = HttpRequest["body"]
+type BodyType = HttpRequest["bodyType"]
 type GraphQLBody = {
-  query: string;
-  variables: string | undefined;
-  operationName?: string;
-};
+  query: string
+  variables: string | undefined
+  operationName?: string
+}
 
 export function convertRequestBody({
   body,
   fromBodyType,
-  toBodyType,
+  toBodyType
 }: {
-  body: Body;
-  fromBodyType: BodyType;
-  toBodyType: BodyType;
+  body: Body
+  fromBodyType: BodyType
+  toBodyType: BodyType
 }): Body {
   if (toBodyType === BODY_TYPE_NONE) {
-    return {};
+    return {}
   }
 
   if (toBodyType === BODY_TYPE_GRAPHQL) {
-    return toGraphQLBody(body) ?? body;
+    return toGraphQLBody(body) ?? body
   }
 
   if (toBodyType === BODY_TYPE_FORM_URLENCODED || toBodyType === BODY_TYPE_FORM_MULTIPART) {
-    return toFormBody(body) ?? body;
+    return toFormBody(body) ?? body
   }
 
   if (toBodyType === BODY_TYPE_BINARY) {
-    return typeof body.filePath === "string" ? { filePath: body.filePath } : body;
+    return typeof body.filePath === "string" ? { filePath: body.filePath } : body
   }
 
-  return toTextBody(body, fromBodyType, toBodyType) ?? body;
+  return toTextBody(body, fromBodyType, toBodyType) ?? body
 }
 
 export function normalizeGraphQLBody(body: Body): GraphQLBody {
-  return toGraphQLBody(body) ?? { query: "", variables: undefined };
+  return toGraphQLBody(body) ?? { query: "", variables: undefined }
 }
 
 function toGraphQLBody(body: Body): GraphQLBody | null {
   if (typeof body.query === "string") {
     const result: GraphQLBody = {
       query: body.query,
-      variables: typeof body.variables === "string" ? body.variables : undefined,
-    };
+      variables: typeof body.variables === "string" ? body.variables : undefined
+    }
     if (typeof body.operationName === "string") {
-      result.operationName = body.operationName;
+      result.operationName = body.operationName
     }
 
-    return result;
+    return result
   }
 
   if (typeof body.text === "string") {
     try {
-      const parsed: unknown = JSON.parse(body.text);
+      const parsed: unknown = JSON.parse(body.text)
       if (!isRecord(parsed)) {
-        return null;
+        return null
       }
 
       if (typeof parsed.query !== "string") {
-        return null;
+        return null
       }
 
-      const query = parsed.query;
-      const variables =
-        parsed.variables == null ? undefined : JSON.stringify(parsed.variables, null, 2);
+      const query = parsed.query
+      const variables = parsed.variables == null ? undefined : JSON.stringify(parsed.variables, null, 2)
 
-      const result: GraphQLBody = { query, variables };
+      const result: GraphQLBody = { query, variables }
       if (typeof parsed.operationName === "string") {
-        result.operationName = parsed.operationName;
+        result.operationName = parsed.operationName
       }
 
-      return result;
+      return result
     } catch {
-      return { query: body.text, variables: undefined };
+      return { query: body.text, variables: undefined }
     }
   }
 
-  return null;
+  return null
 }
 
 function toFormBody(body: Body): Body | null {
@@ -100,100 +100,99 @@ function toFormBody(body: Body): Body | null {
         contentType: typeof p.contentType === "string" ? p.contentType : undefined,
         filename: typeof p.filename === "string" ? p.filename : undefined,
         file: typeof p.file === "string" ? p.file : undefined,
-        id: typeof p.id === "string" ? p.id : undefined,
-      })),
-    };
+        id: typeof p.id === "string" ? p.id : undefined
+      }))
+    }
   }
 
-  return null;
+  return null
 }
 
 function toTextBody(body: Body, fromBodyType: BodyType, toBodyType: BodyType): Body | null {
-  const sendJsonComments =
-    typeof body.sendJsonComments === "boolean" ? { sendJsonComments: body.sendJsonComments } : {};
+  const sendJsonComments = typeof body.sendJsonComments === "boolean" ? { sendJsonComments: body.sendJsonComments } : {}
 
   if (typeof body.text === "string") {
-    return { text: body.text, ...sendJsonComments };
+    return { text: body.text, ...sendJsonComments }
   }
 
   if (Array.isArray(body.form)) {
     if (toBodyType === BODY_TYPE_JSON) {
-      return { text: JSON.stringify(formBodyToObject(body.form), null, 2) };
+      return { text: JSON.stringify(formBodyToObject(body.form), null, 2) }
     }
 
-    return { text: formBodyToUrlEncodedText(body.form) };
+    return { text: formBodyToUrlEncodedText(body.form) }
   }
 
   if (typeof body.query === "string") {
     if (toBodyType === BODY_TYPE_JSON || fromBodyType === BODY_TYPE_GRAPHQL) {
-      const value: Record<string, unknown> = { query: body.query };
+      const value: Record<string, unknown> = { query: body.query }
       if (typeof body.variables === "string" && body.variables.trim() !== "") {
-        value.variables = parseJson(body.variables) ?? body.variables;
+        value.variables = parseJson(body.variables) ?? body.variables
       }
       if (typeof body.operationName === "string" && body.operationName.trim() !== "") {
-        value.operationName = body.operationName;
+        value.operationName = body.operationName
       }
 
-      return { text: JSON.stringify(value, null, 2) };
+      return { text: JSON.stringify(value, null, 2) }
     }
 
-    return { text: body.query };
+    return { text: body.query }
   }
 
   if (typeof body.filePath === "string") {
-    return { text: body.filePath };
+    return { text: body.filePath }
   }
 
-  return null;
+  return null
 }
 
 function formBodyToUrlEncodedText(form: unknown[]): string {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams()
 
   for (const pair of form) {
-    if (!isRecord(pair)) continue;
-    if (pair.enabled === false) continue;
-    if (typeof pair.name !== "string" || pair.name === "") continue;
-    params.append(pair.name, stringifyFormValue(pair.value));
+    if (!isRecord(pair)) continue
+    if (pair.enabled === false) continue
+    if (typeof pair.name !== "string" || pair.name === "") continue
+    params.append(pair.name, stringifyFormValue(pair.value))
   }
 
-  return params.toString();
+  return params.toString()
 }
 
 function formBodyToObject(form: unknown[]) {
-  const result: Record<string, unknown> = Object.create(null);
+  const result: Record<string, unknown> = Object.create(null)
 
   for (const pair of form) {
-    if (!isRecord(pair)) continue;
-    if (pair.enabled === false) continue;
-    if (typeof pair.name !== "string" || pair.name === "") continue;
+    if (!isRecord(pair)) continue
+    if (pair.enabled === false) continue
+    if (typeof pair.name !== "string" || pair.name === "") continue
 
-    const value = stringifyFormValue(pair.value);
+    const value = stringifyFormValue(pair.value)
     if (pair.name in result) {
-      const existing = result[pair.name];
-      result[pair.name] = Array.isArray(existing) ? [...existing, value] : [existing, value];
+      const existing = result[pair.name]
+      result[pair.name] = Array.isArray(existing) ? [...existing, value] : [existing, value]
     } else {
-      result[pair.name] = value;
+      result[pair.name] = value
     }
   }
 
-  return result;
+  return result
 }
 
 function stringifyFormValue(value: unknown): string {
-  if (value == null) return "";
-  if (typeof value === "string") return value;
-  return JSON.stringify(value);
+  if (value == null) return ""
+  if (typeof value === "string") return value
+  return JSON.stringify(value)
 }
 
 function parseJson(text: string): unknown | null {
   try {
-    return JSON.parse(text);
+    return JSON.parse(text)
   } catch {
-    return null;
+    return null
   }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return value != null && typeof value === "object" && !Array.isArray(value);
+  return value != null && typeof value === "object" && !Array.isArray(value)
 }

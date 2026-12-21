@@ -14,19 +14,19 @@
  * the notes on `closingQuoteTable` and on the dead-end set in `findTemplateTags` for why.
  */
 
-const QUOTE = 0x27; // '
-const BACKSLASH = 0x5c; // \
-const CLOSE_BRACKET = 0x5d; // ]
-const CLOSE_BRACE = 0x7d; // }
+const QUOTE = 0x27 // '
+const BACKSLASH = 0x5c // \
+const CLOSE_BRACKET = 0x5d // ]
+const CLOSE_BRACE = 0x7d // }
 
 /** The `${[`…`]}` bounds of one tag, and what sits between them. */
 export interface TemplateTagMatch {
   /** Index of the `$` that opens the tag. */
-  start: number;
+  start: number
   /** Index just past the closing `]}`. */
-  end: number;
+  end: number
   /** Everything between `${[` and `]}`, not trimmed. */
-  inner: string;
+  inner: string
 }
 
 /**
@@ -40,14 +40,14 @@ export interface TemplateTagMatch {
  */
 function closingQuoteTable(text: string): Int32Array {
   // Two extra slots so a `\` in the last position can read past the end and find `-1`
-  const table = new Int32Array(text.length + 2).fill(-1);
+  const table = new Int32Array(text.length + 2).fill(-1)
   for (let i = text.length - 1; i >= 0; i--) {
-    const c = text.charCodeAt(i);
+    const c = text.charCodeAt(i)
     // A backslash escapes whatever follows it, including a quote
-    const next = c === BACKSLASH ? table[i + 2] : table[i + 1];
-    table[i] = c === QUOTE ? i : (next ?? -1);
+    const next = c === BACKSLASH ? table[i + 2] : table[i + 1]
+    table[i] = c === QUOTE ? i : (next ?? -1)
   }
-  return table;
+  return table
 }
 
 /**
@@ -57,10 +57,10 @@ function closingQuoteTable(text: string): Int32Array {
  * both are ordinary content, same as the regex this replaced treated them.
  */
 export function findTemplateTags(text: string): TemplateTagMatch[] {
-  const matches: TemplateTagMatch[] = [];
+  const matches: TemplateTagMatch[] = []
 
   // Both built only once a scan actually needs them, so short values allocate nothing
-  let closingQuotes: Int32Array | null = null;
+  let closingQuotes: Int32Array | null = null
 
   /*
    * Body positions a previous scan already ran off the end of the text from. Where a scan ends
@@ -71,67 +71,64 @@ export function findTemplateTags(text: string): TemplateTagMatch[] {
    * once, and every step of every scan either visits a position for the first time or ends
    * that scan.
    */
-  let deadEnds: Set<number> | null = null;
+  let deadEnds: Set<number> | null = null
 
-  let searchFrom = 0;
+  let searchFrom = 0
   while (searchFrom < text.length) {
-    const start = text.indexOf("${[", searchFrom);
-    if (start < 0) break;
+    const start = text.indexOf("${[", searchFrom)
+    if (start < 0) break
 
-    const visited: number[] = [];
-    let end = -1;
-    let i = start + 3;
+    const visited: number[] = []
+    let end = -1
+    let i = start + 3
     while (i < text.length) {
-      if (deadEnds?.has(i)) break;
-      visited.push(i);
+      if (deadEnds?.has(i)) break
+      visited.push(i)
 
-      const c = text.charCodeAt(i);
+      const c = text.charCodeAt(i)
       if (c === QUOTE) {
-        closingQuotes ??= closingQuoteTable(text);
-        const close = closingQuotes[i + 1] ?? -1;
+        closingQuotes ??= closingQuoteTable(text)
+        const close = closingQuotes[i + 1] ?? -1
         // An unterminated quote is an ordinary character, so only step over a closed string
-        i = close < 0 ? i + 1 : close + 1;
-        continue;
+        i = close < 0 ? i + 1 : close + 1
+        continue
       }
 
       if (c === CLOSE_BRACKET && text.charCodeAt(i + 1) === CLOSE_BRACE) {
-        end = i + 2;
-        break;
+        end = i + 2
+        break
       }
 
-      i += 1;
+      i += 1
     }
 
     if (end < 0) {
       // Not a tag. Resume past the opener: a real tag may start inside a string this scan
       // stepped over.
-      deadEnds ??= new Set();
-      for (const position of visited) deadEnds.add(position);
-      searchFrom = start + 3;
-      continue;
+      deadEnds ??= new Set()
+      for (const position of visited) deadEnds.add(position)
+      searchFrom = start + 3
+      continue
     }
 
-    matches.push({ start, end, inner: text.slice(start + 3, end - 2) });
-    searchFrom = end;
+    matches.push({ start, end, inner: text.slice(start + 3, end - 2) })
+    searchFrom = end
   }
 
-  return matches;
+  return matches
 }
 
 /** Rewrites every template tag in `text` with whatever `replace` returns for it. */
-export function replaceTemplateTags(
-  text: string,
-  replace: (match: TemplateTagMatch) => string,
-): string {
-  const matches = findTemplateTags(text);
-  if (matches.length === 0) return text;
+export function replaceTemplateTags(text: string, replace: (match: TemplateTagMatch) => string): string {
+  const matches = findTemplateTags(text)
+  if (matches.length === 0) return text
 
-  let result = "";
-  let copiedTo = 0;
+  let result = ""
+  let copiedTo = 0
   for (const match of matches) {
-    result += text.slice(copiedTo, match.start) + replace(match);
-    copiedTo = match.end;
+    result += text.slice(copiedTo, match.start) + replace(match)
+    copiedTo = match.end
   }
 
-  return result + text.slice(copiedTo);
+  return result + text.slice(copiedTo)
 }

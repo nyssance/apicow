@@ -1,33 +1,34 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpRequestHeader } from "@yaakapp-internal/models";
-import { HStack, CountBadge } from "@yaakapp-internal/ui";
-import { acceptLanguages } from "../lib/data/acceptLanguages";
-import { cacheControlDirectives } from "../lib/data/cacheControl";
-import { charsets } from "../lib/data/charsets";
-import { connections } from "../lib/data/connections";
-import { encodings } from "../lib/data/encodings";
-import type { HeaderValuePreset } from "../lib/data/headerValuePresets";
-import { headerNames } from "../lib/data/headerNames";
-import { mimeTypes } from "../lib/data/mimetypes";
-import { userAgents } from "../lib/data/userAgents";
-import { validateHttpHeader } from "../lib/validateHttpHeader";
-import { DetailsBanner } from "./core/DetailsBanner";
-import type { GenericCompletion, GenericCompletionConfig } from "./core/Editor/genericCompletion";
-import type { InputProps } from "./core/Input";
-import type { Pair, PairEditorProps } from "./core/PairEditor";
-import { PairEditorRow } from "./core/PairEditor";
-import { ensurePairId } from "./core/PairEditor.util";
-import { PairOrBulkEditor } from "./core/PairOrBulkEditor";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpRequestHeader } from "@yaakapp-internal/models"
+import { CountBadge, HStack } from "@yaakapp-internal/ui"
+
+import { acceptLanguages } from "../lib/data/acceptLanguages"
+import { cacheControlDirectives } from "../lib/data/cacheControl"
+import { charsets } from "../lib/data/charsets"
+import { connections } from "../lib/data/connections"
+import { encodings } from "../lib/data/encodings"
+import { headerNames } from "../lib/data/headerNames"
+import type { HeaderValuePreset } from "../lib/data/headerValuePresets"
+import { mimeTypes } from "../lib/data/mimetypes"
+import { userAgents } from "../lib/data/userAgents"
+import { validateHttpHeader } from "../lib/validateHttpHeader"
+import { DetailsBanner } from "./core/DetailsBanner"
+import type { GenericCompletion, GenericCompletionConfig } from "./core/Editor/genericCompletion"
+import type { InputProps } from "./core/Input"
+import type { Pair, PairEditorProps } from "./core/PairEditor"
+import { PairEditorRow } from "./core/PairEditor"
+import { ensurePairId } from "./core/PairEditor.util"
+import { PairOrBulkEditor } from "./core/PairOrBulkEditor"
 
 type Props = {
-  forceUpdateKey: string;
-  headers: HttpRequestHeader[];
-  inheritedHeaders?: HttpRequestHeader[];
-  inheritedHeadersLabel?: string;
-  stateKey: string;
-  onChange: (headers: HttpRequestHeader[]) => void;
-  label?: string;
-};
+  forceUpdateKey: string
+  headers: HttpRequestHeader[]
+  inheritedHeaders?: HttpRequestHeader[]
+  inheritedHeadersLabel?: string
+  stateKey: string
+  onChange: (headers: HttpRequestHeader[]) => void
+  label?: string
+}
 
 export function HeadersEditor({
   stateKey,
@@ -35,27 +36,22 @@ export function HeadersEditor({
   inheritedHeaders,
   inheritedHeadersLabel = t("Inherited"),
   onChange,
-  forceUpdateKey,
+  forceUpdateKey
 }: Props) {
   // Get header names defined at current level (case-insensitive)
-  const currentHeaderNames = new Set(
-    headers.filter((h) => h.name).map((h) => h.name.toLowerCase()),
-  );
+  const currentHeaderNames = new Set(headers.filter((h) => h.name).map((h) => h.name.toLowerCase()))
   // Filter inherited headers: must be enabled, have content, and not be overridden by current level
   const validInheritedHeaders =
     inheritedHeaders?.filter(
-      (pair) =>
-        pair.enabled &&
-        (pair.name || pair.value) &&
-        !currentHeaderNames.has(pair.name.toLowerCase()),
-    ) ?? [];
-  const hasInheritedHeaders = validInheritedHeaders.length > 0;
+      (pair) => pair.enabled && (pair.name || pair.value) && !currentHeaderNames.has(pair.name.toLowerCase())
+    ) ?? []
+  const hasInheritedHeaders = validInheritedHeaders.length > 0
   return (
     <div
       className={
         hasInheritedHeaders
-          ? "@container w-full h-full grid grid-rows-[auto_minmax(0,1fr)] gap-y-1.5"
-          : "@container w-full h-full"
+          ? "@container grid h-full w-full grid-rows-[auto_minmax(0,1fr)] gap-y-1.5"
+          : "@container h-full w-full"
       }
     >
       {hasInheritedHeaders && (
@@ -104,10 +100,10 @@ export function HeadersEditor({
         valueAutocompleteVariables
       />
     </div>
-  );
+  )
 }
 
-const MIN_MATCH = 3;
+const MIN_MATCH = 3
 
 const headerOptionsMap: Record<string, HeaderValuePreset[]> = {
   "content-type": mimeTypes,
@@ -123,11 +119,11 @@ const headerOptionsMap: Record<string, HeaderValuePreset[]> = {
   te: ["trailers", "compress", "deflate", "gzip"],
   dnt: ["1", "0"],
   "upgrade-insecure-requests": ["1"],
-  "x-requested-with": ["XMLHttpRequest"],
-};
+  "x-requested-with": ["XMLHttpRequest"]
+}
 
 const valueType = (pair: Pair): InputProps["type"] => {
-  const name = pair.name.toLowerCase().trim();
+  const name = pair.name.toLowerCase().trim()
   if (
     name.includes("authorization") ||
     name.includes("api-key") ||
@@ -138,31 +134,31 @@ const valueType = (pair: Pair): InputProps["type"] => {
     name === "cookie" ||
     name === "set-cookie"
   ) {
-    return "password";
+    return "password"
   }
-  return "text";
-};
+  return "text"
+}
 
 const valueAutocomplete = (headerName: string): GenericCompletionConfig | undefined => {
-  const name = headerName.toLowerCase().trim();
+  const name = headerName.toLowerCase().trim()
   const options: GenericCompletion[] =
     headerOptionsMap[name]?.map((o) =>
       typeof o === "string"
         ? {
             label: o,
             type: "constant",
-            boost: 1, // Put above other completions
+            boost: 1 // Put above other completions
           }
         : {
             // Show the short label but insert the full value (e.g. User-Agent)
             label: o.label,
             apply: o.value,
             type: "constant",
-            boost: 1,
-          },
-    ) ?? [];
-  return { minMatch: MIN_MATCH, options };
-};
+            boost: 1
+          }
+    ) ?? []
+  return { minMatch: MIN_MATCH, options }
+}
 
 const nameAutocomplete: PairEditorProps["nameAutocomplete"] = {
   minMatch: MIN_MATCH,
@@ -171,11 +167,11 @@ const nameAutocomplete: PairEditorProps["nameAutocomplete"] = {
       ? {
           label: t,
           type: "constant",
-          boost: 1, // Put above other completions
+          boost: 1 // Put above other completions
         }
       : {
           ...t,
-          boost: 1, // Put above other completions
-        },
-  ),
-};
+          boost: 1 // Put above other completions
+        }
+  )
+}

@@ -1,8 +1,9 @@
-import { URL } from "node:url";
-import type { PluginDefinition } from "@yaakapp/api";
-import type { CallHttpAuthenticationResponse } from "@yaakapp-internal/plugins";
-import type { Request } from "aws4";
-import aws4 from "aws4";
+import { URL } from "node:url"
+
+import type { CallHttpAuthenticationResponse } from "@yaakapp-internal/plugins"
+import type { PluginDefinition } from "@yaakapp/api"
+import type { Request } from "aws4"
+import aws4 from "aws4"
 
 export const plugin: PluginDefinition = {
   authentication: {
@@ -15,7 +16,7 @@ export const plugin: PluginDefinition = {
         name: "secretAccessKey",
         label: "Secret Access Key",
         type: "text",
-        password: true,
+        password: true
       },
       {
         name: "service",
@@ -23,7 +24,7 @@ export const plugin: PluginDefinition = {
         type: "text",
         defaultValue: "sts",
         placeholder: "sts",
-        description: "The service that is receiving the request (sts, s3, sqs, ...)",
+        description: "The service that is receiving the request (sts, s3, sqs, ...)"
       },
       {
         name: "region",
@@ -31,7 +32,7 @@ export const plugin: PluginDefinition = {
         type: "text",
         placeholder: "us-east-1",
         description: "The region that is receiving the request (defaults to us-east-1)",
-        optional: true,
+        optional: true
       },
       {
         name: "sessionToken",
@@ -39,21 +40,21 @@ export const plugin: PluginDefinition = {
         type: "text",
         password: true,
         optional: true,
-        description: "Only required if you are using temporary credentials",
-      },
+        description: "Only required if you are using temporary credentials"
+      }
     ],
     onApply(_ctx, { values, ...args }): CallHttpAuthenticationResponse {
-      const accessKeyId = String(values.accessKeyId || "");
-      const secretAccessKey = String(values.secretAccessKey || "");
-      const sessionToken = String(values.sessionToken || "") || undefined;
+      const accessKeyId = String(values.accessKeyId || "")
+      const secretAccessKey = String(values.secretAccessKey || "")
+      const sessionToken = String(values.sessionToken || "") || undefined
 
-      const url = new URL(args.url);
+      const url = new URL(args.url)
 
-      const headers: NonNullable<Request["headers"]> = {};
+      const headers: NonNullable<Request["headers"]> = {}
       for (const headerName of ["content-type", "host", "x-amz-date", "x-amz-security-token"]) {
-        const v = args.headers.find((h) => h.name.toLowerCase() === headerName);
+        const v = args.headers.find((h) => h.name.toLowerCase() === headerName)
         if (v != null) {
-          headers[headerName] = v.value;
+          headers[headerName] = v.value
         }
       }
 
@@ -66,24 +67,24 @@ export const plugin: PluginDefinition = {
           region: values.region ? String(values.region) : undefined,
           headers,
           body: args.body ?? undefined,
-          doNotEncodePath: true,
+          doNotEncodePath: true
         },
         {
           accessKeyId,
           secretAccessKey,
-          sessionToken,
-        },
-      );
+          sessionToken
+        }
+      )
 
       if (signature.headers == null) {
-        return {};
+        return {}
       }
 
       return {
         setHeaders: Object.entries(signature.headers)
           .filter(([name]) => name !== "content-type") // Don't add this because we already have it
-          .map(([name, value]) => ({ name, value: String(value || "") })),
-      };
-    },
-  },
-};
+          .map(([name, value]) => ({ name, value: String(value || "") }))
+      }
+    }
+  }
+}

@@ -1,22 +1,23 @@
-import classNames from "classnames";
-import type { MouseEvent } from "react";
-import { forwardRef, useCallback } from "react";
-import { useTimedBoolean } from "../hooks/useTimedBoolean";
-import type { ButtonProps } from "./Button";
-import { Button } from "./Button";
-import type { IconProps } from "./Icon";
-import { Icon } from "./Icon";
-import { LoadingIcon } from "./LoadingIcon";
+import classNames from "classnames"
+import type { MouseEvent } from "react"
+import { forwardRef, useCallback } from "react"
+
+import { useTimedBoolean } from "../hooks/useTimedBoolean"
+import type { ButtonProps } from "./Button"
+import { Button } from "./Button"
+import type { IconProps } from "./Icon"
+import { Icon } from "./Icon"
+import { LoadingIcon } from "./LoadingIcon"
 
 export type IconButtonProps = IconProps &
   ButtonProps & {
-    showConfirm?: boolean;
-    iconClassName?: string;
-    iconSize?: IconProps["size"];
-    iconColor?: IconProps["color"];
-    title: string;
-    showBadge?: boolean;
-  };
+    showConfirm?: boolean
+    iconClassName?: string
+    iconSize?: IconProps["size"]
+    iconColor?: IconProps["color"]
+    title: string
+    showBadge?: boolean
+  }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   {
@@ -36,16 +37,16 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     type = "button",
     ...props
   }: IconButtonProps,
-  ref,
+  ref
 ) {
-  const [confirmed, setConfirmed] = useTimedBoolean();
+  const [confirmed, setConfirmed] = useTimedBoolean()
   const handleClick = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
-      if (showConfirm) setConfirmed();
-      onClick?.(e);
+      if (showConfirm) setConfirmed()
+      onClick?.(e)
     },
-    [onClick, setConfirmed, showConfirm],
-  );
+    [onClick, setConfirmed, showConfirm]
+  )
 
   return (
     <Button
@@ -65,13 +66,13 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         size === "md" && "w-md",
         size === "sm" && "w-sm",
         size === "xs" && "w-xs",
-        size === "2xs" && "w-5",
+        size === "2xs" && "w-5"
       )}
       {...props}
     >
       {showBadge && (
-        <div className="absolute top-0 right-0 w-1/2 h-1/2 flex items-center justify-center">
-          <div className="w-2.5 h-2.5 bg-pink-500 rounded-full" />
+        <div className="absolute top-0 right-0 flex h-1/2 w-1/2 items-center justify-center">
+          <div className="h-2.5 w-2.5 rounded-full bg-pink-500" />
         </div>
       )}
       {isLoading ? (
@@ -86,10 +87,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
             iconClassName,
             "group-hover/button:text-text",
             confirmed && "text-success!",
-            props.disabled && "opacity-70",
+            props.disabled && "opacity-70"
           )}
         />
       )}
     </Button>
-  );
-});
+  )
+})

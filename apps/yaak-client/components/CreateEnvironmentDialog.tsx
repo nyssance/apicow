@@ -1,31 +1,32 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { createWorkspaceModel } from "@yaakapp-internal/models";
-import { useId, useState } from "react";
-import { useToggle } from "../hooks/useToggle";
-import { ColorIndicator } from "./ColorIndicator";
-import { Checkbox } from "./core/Checkbox";
-import { ColorPickerWithThemeColors } from "./core/ColorPicker";
-import { DialogFooter } from "./core/Dialog";
-import { PlainInput } from "./core/PlainInput";
-import { Label } from "@yaakapp-internal/ui";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { createWorkspaceModel } from "@yaakapp-internal/models"
+import { Label } from "@yaakapp-internal/ui"
+import { useId, useState } from "react"
+
+import { useToggle } from "../hooks/useToggle"
+import { ColorIndicator } from "./ColorIndicator"
+import { Checkbox } from "./core/Checkbox"
+import { ColorPickerWithThemeColors } from "./core/ColorPicker"
+import { DialogFooter } from "./core/Dialog"
+import { PlainInput } from "./core/PlainInput"
 
 interface Props {
-  onCreate: (id: string) => void;
-  hide: () => void;
-  workspaceId: string;
+  onCreate: (id: string) => void
+  hide: () => void
+  workspaceId: string
 }
 
 export function CreateEnvironmentDialog({ workspaceId, hide, onCreate }: Props) {
-  const [name, setName] = useState<string>("");
-  const [color, setColor] = useState<string | null>(null);
-  const [sharable, toggleSharable] = useToggle(false);
-  const formId = useId();
+  const [name, setName] = useState<string>("")
+  const [color, setColor] = useState<string | null>(null)
+  const [sharable, toggleSharable] = useToggle(false)
+  const formId = useId()
   return (
     <form
       id={formId}
       className="flex flex-col gap-3"
       onSubmit={async (e) => {
-        e.preventDefault();
+        e.preventDefault()
         const id = await createWorkspaceModel({
           model: "environment",
           name,
@@ -33,19 +34,13 @@ export function CreateEnvironmentDialog({ workspaceId, hide, onCreate }: Props) 
           variables: [],
           public: sharable,
           workspaceId,
-          parentModel: "environment",
-        });
-        hide();
-        onCreate(id);
+          parentModel: "environment"
+        })
+        hide()
+        onCreate(id)
       }}
     >
-      <PlainInput
-        label={t("Name")}
-        required
-        defaultValue={name}
-        onChange={setName}
-        placeholder={t("Production")}
-      />
+      <PlainInput label={t("Name")} required defaultValue={name} onChange={setName} placeholder={t("Production")} />
       <Checkbox
         checked={sharable}
         title={t("Share this environment")}
@@ -56,9 +51,7 @@ export function CreateEnvironmentDialog({ workspaceId, hide, onCreate }: Props) 
         <Label
           htmlFor="color"
           className="mb-1.5"
-          help={t(
-            "Select a color to be displayed when this environment is active, to help identify it.",
-          )}
+          help={t("Select a color to be displayed when this environment is active, to help identify it.")}
         >
           {t("Color")}
         </Label>
@@ -71,10 +64,10 @@ export function CreateEnvironmentDialog({ workspaceId, hide, onCreate }: Props) 
             label: t("Create Environment"),
             color: "secondary",
             form: formId,
-            leftSlot: color != null ? <ColorIndicator color={color} /> : undefined,
-          },
+            leftSlot: color != null ? <ColorIndicator color={color} /> : undefined
+          }
         ]}
       />
     </form>
-  );
+  )
 }

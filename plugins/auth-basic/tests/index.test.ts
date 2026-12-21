@@ -1,8 +1,9 @@
-import type { Context } from "@yaakapp/api";
-import { describe, expect, test } from "vite-plus/test";
-import { plugin } from "../src";
+import type { Context } from "@yaakapp/api"
+import { describe, expect, test } from "vite-plus/test"
 
-const ctx = {} as Context;
+import { plugin } from "../src"
+
+const ctx = {} as Context
 
 describe("auth-basic", () => {
   test("Both username and password", async () => {
@@ -12,14 +13,13 @@ describe("auth-basic", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
+        body: null,
+        contextId: "111"
+      })
     ).toEqual({
-      setHeaders: [
-        { name: "Authorization", value: `Basic ${Buffer.from("user:pass").toString("base64")}` },
-      ],
-    });
-  });
+      setHeaders: [{ name: "Authorization", value: `Basic ${Buffer.from("user:pass").toString("base64")}` }]
+    })
+  })
 
   test("Empty password", async () => {
     expect(
@@ -28,14 +28,13 @@ describe("auth-basic", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
+        body: null,
+        contextId: "111"
+      })
     ).toEqual({
-      setHeaders: [
-        { name: "Authorization", value: `Basic ${Buffer.from("apikey:").toString("base64")}` },
-      ],
-    });
-  });
+      setHeaders: [{ name: "Authorization", value: `Basic ${Buffer.from("apikey:").toString("base64")}` }]
+    })
+  })
 
   test("Missing password (undefined)", async () => {
     expect(
@@ -44,14 +43,13 @@ describe("auth-basic", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
+        body: null,
+        contextId: "111"
+      })
     ).toEqual({
-      setHeaders: [
-        { name: "Authorization", value: `Basic ${Buffer.from("apikey:").toString("base64")}` },
-      ],
-    });
-  });
+      setHeaders: [{ name: "Authorization", value: `Basic ${Buffer.from("apikey:").toString("base64")}` }]
+    })
+  })
 
   test("Missing username (undefined)", async () => {
     expect(
@@ -60,14 +58,13 @@ describe("auth-basic", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
+        body: null,
+        contextId: "111"
+      })
     ).toEqual({
-      setHeaders: [
-        { name: "Authorization", value: `Basic ${Buffer.from(":secret").toString("base64")}` },
-      ],
-    });
-  });
+      setHeaders: [{ name: "Authorization", value: `Basic ${Buffer.from(":secret").toString("base64")}` }]
+    })
+  })
 
   test("No values (both undefined)", async () => {
     expect(
@@ -76,12 +73,11 @@ describe("auth-basic", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
+        body: null,
+        contextId: "111"
+      })
     ).toEqual({
-      setHeaders: [
-        { name: "Authorization", value: `Basic ${Buffer.from(":").toString("base64")}` },
-      ],
-    });
-  });
-});
+      setHeaders: [{ name: "Authorization", value: `Basic ${Buffer.from(":").toString("base64")}` }]
+    })
+  })
+})

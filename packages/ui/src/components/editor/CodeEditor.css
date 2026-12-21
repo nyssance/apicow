@@ -5,7 +5,7 @@
   @apply h-full overflow-hidden;
 
   .cm-editor {
-    @apply w-full block text-base;
+    @apply block w-full text-base;
 
     /* Regular cursor */
 
@@ -18,14 +18,14 @@
     /* Vim-mode cursor */
 
     .cm-fat-cursor {
-      @apply outline-0! bg-text!;
+      @apply bg-text! outline-0!;
       @apply text-surface!;
     }
 
     /* Matching bracket */
 
     .cm-matchingBracket {
-      @apply bg-transparent border-b border-b-text-subtle;
+      @apply border-b-text-subtle border-b bg-transparent;
     }
 
     &:not(.cm-focused) {
@@ -46,7 +46,7 @@
     .cm-line {
       @apply w-full;
       /* Important! Ensure it spans the entire width */
-      @apply w-full text-text px-0;
+      @apply text-text w-full px-0;
 
       /* So the search highlight border is not cut off by editor view */
       @apply pl-[1px];
@@ -80,7 +80,7 @@
     /* Style gutters */
 
     .cm-gutters {
-      @apply border-0 text-text-subtlest bg-surface pr-1.5;
+      @apply text-text-subtlest bg-surface border-0 pr-1.5;
       /* Not sure why, but there's a tiny gap left of the gutter that you can see text
          through. Move left slightly to fix that. */
       @apply -left-[1px];
@@ -98,8 +98,8 @@
       }
 
       .cm-lint-marker {
-        @apply cursor-default opacity-80 hover:opacity-100 transition-opacity;
-        @apply rounded-full w-[0.9em] h-[0.9em];
+        @apply cursor-default opacity-80 transition-opacity hover:opacity-100;
+        @apply h-[0.9em] w-[0.9em] rounded-full;
 
         content: "";
 
@@ -111,10 +111,10 @@
 
     .template-tag {
       /* Colors */
-      @apply bg-surface text-text-subtle border-border-subtle whitespace-nowrap cursor-default;
+      @apply bg-surface text-text-subtle border-border-subtle cursor-default whitespace-nowrap;
       @apply hover:border-border hover:text-text hover:bg-surface-highlight;
 
-      @apply inline border px-1 mx-[0.5px] rounded-sm dark:shadow;
+      @apply mx-[0.5px] inline rounded-sm border px-1 dark:shadow;
 
       -webkit-text-security: none;
 
@@ -125,25 +125,25 @@
       /* The chevron on a tag that opens a menu. The tag itself is the button, so this is
          only the affordance that says so. */
       .tag-action {
-        @apply inline-flex items-center align-middle ml-1;
+        @apply ml-1 inline-flex items-center align-middle;
         @apply text-text-subtlest;
 
         svg {
-          @apply w-[0.9em] h-[0.9em];
+          @apply h-[0.9em] w-[0.9em];
         }
       }
 
       /* A preview of the value a tag stands for. Sized before the image loads, so arriving
          never changes the line's height. */
       .tag-thumbnail {
-        @apply inline-block align-middle mr-1 rounded-xs;
-        @apply w-[1.1em] h-[1.1em] object-cover bg-surface-highlight;
+        @apply mr-1 inline-block rounded-xs align-middle;
+        @apply bg-surface-highlight h-[1.1em] w-[1.1em] object-cover;
       }
 
       .fn {
         @apply inline-block;
         .fn-inner {
-          @apply text-text-subtle max-w-[40em] italic inline-flex items-end whitespace-pre text-[0.9em];
+          @apply text-text-subtle inline-flex max-w-[40em] items-end text-[0.9em] whitespace-pre italic;
         }
         .fn-arg-name {
           /* Nothing yet */
@@ -173,7 +173,7 @@
 
   &.cm-singleline {
     .cm-editor {
-      @apply w-full h-full;
+      @apply h-full w-full;
     }
 
     .cm-scroller {
@@ -193,7 +193,7 @@
       @apply relative;
 
       .cm-editor {
-        @apply inset-0 absolute;
+        @apply absolute inset-0;
         position: absolute !important;
       }
     }
@@ -203,7 +203,7 @@
     }
 
     .cm-scroller {
-      @apply font-mono text-editor;
+      @apply text-editor font-mono;
     }
   }
 }
@@ -244,12 +244,12 @@
 }
 
 .cm-editor .fold-gutter-icon {
-  @apply pt-[0.25em] pl-[0.4em] px-[0.4em] h-4 rounded-sm;
+  @apply h-4 rounded-sm px-[0.4em] pt-[0.25em] pl-[0.4em];
   @apply cursor-default!;
 }
 
 .cm-editor .fold-gutter-icon::after {
-  @apply block w-1.5 h-1.5 p-0.5 border-transparent border-l border-b border-l-[currentColor] border-b-[currentColor] content-[''];
+  @apply block h-1.5 w-1.5 border-b border-l border-transparent border-b-[currentColor] border-l-[currentColor] p-0.5 content-[''];
 }
 
 /* Rotate the fold gutter chevron when open */
@@ -259,7 +259,7 @@
 
 /* Adjust fold gutter icon position after rotation */
 .cm-editor .fold-gutter-icon:not([data-open])::after {
-  @apply relative -left-[0.1em] top-[0.1em] rotate-[-135deg];
+  @apply relative top-[0.1em] -left-[0.1em] rotate-[-135deg];
 }
 
 .cm-editor .fold-gutter-icon:hover {
@@ -267,13 +267,13 @@
 }
 
 .cm-editor .cm-foldPlaceholder {
-  @apply px-2 border border-border-subtle bg-surface-highlight;
+  @apply border-border-subtle bg-surface-highlight border px-2;
   @apply hover:text-text hover:border-border-subtle text-text;
   @apply cursor-default!;
 }
 
 .cm-editor .cm-activeLineGutter {
-  @apply bg-transparent text-text-subtle;
+  @apply text-text-subtle bg-transparent;
 }
 
 /* Cursor and mouse cursor for readonly mode */
@@ -285,7 +285,7 @@
 
 .cm-singleline .cm-editor {
   .cm-content {
-    @apply h-full flex items-center;
+    @apply flex h-full items-center;
 
     /* Break characters on line wrapping mode, useful for URL field.
                  * We can make this dynamic if we need it to be configurable later
@@ -298,7 +298,7 @@
 }
 
 .cm-tooltip-lint {
-  @apply font-mono! text-editor! rounded-sm! overflow-hidden! bg-surface-highlight! border! border-border! shadow!;
+  @apply text-editor! bg-surface-highlight! border-border! overflow-hidden! rounded-sm! border! font-mono! shadow!;
 
   .cm-diagnostic-error {
     @apply border-l-danger px-4 py-2;
@@ -314,21 +314,21 @@
 }
 
 .cm-tooltip.cm-tooltip-hover {
-  @apply shadow-lg bg-surface rounded-sm text-text-subtle border border-border-subtle z-50 pointer-events-auto text-sm;
+  @apply bg-surface text-text-subtle border-border-subtle pointer-events-auto z-50 rounded-sm border text-sm shadow-lg;
   @apply p-1.5;
 
   /* Style the tooltip for popping up "open in browser" and other stuff */
 
   a,
   button {
-    @apply text-text hover:bg-surface-highlight w-full h-sm flex items-center px-2 rounded-sm;
+    @apply text-text hover:bg-surface-highlight h-sm flex w-full items-center rounded-sm px-2;
   }
 
   a {
     @apply cursor-default!;
 
     &::after {
-      @apply text-text bg-text h-3 w-3 ml-1;
+      @apply text-text bg-text ml-1 h-3 w-3;
       content: "";
       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='black' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z'/%3E%3Cpath fill-rule='evenodd' d='M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z'/%3E%3C/svg%3E");
       -webkit-mask-size: contain;
@@ -340,14 +340,14 @@
 /* NOTE: Extra selector required to override default styles */
 .cm-tooltip.cm-tooltip-autocomplete,
 .cm-tooltip.cm-completionInfo {
-  @apply shadow-lg bg-surface rounded-sm text-text-subtle border border-border-subtle z-50 pointer-events-auto;
+  @apply bg-surface text-text-subtle border-border-subtle pointer-events-auto z-50 rounded-sm border shadow-lg;
 
   & * {
-    @apply font-mono! text-editor!;
+    @apply text-editor! font-mono!;
   }
 
   .cm-completionIcon {
-    @apply opacity-80 italic;
+    @apply italic opacity-80;
 
     &::after {
       content: "a" !important; /* Default (eg. for GraphQL) */
@@ -418,11 +418,11 @@
     @apply font-mono;
 
     & > ul {
-      @apply p-1 max-h-[40vh];
+      @apply max-h-[40vh] p-1;
     }
 
     & > ul > li {
-      @apply cursor-default px-2 h-[2em] rounded-sm text-text flex items-center;
+      @apply text-text flex h-[2em] cursor-default items-center rounded-sm px-2;
     }
 
     & > ul > li[aria-selected] {
@@ -430,7 +430,7 @@
     }
 
     .cm-completionIcon {
-      @apply text-sm flex items-center pb-0.5 shrink-0;
+      @apply flex shrink-0 items-center pb-0.5 text-sm;
     }
 
     .cm-completionLabel {
@@ -438,13 +438,13 @@
     }
 
     .cm-completionDetail {
-      @apply ml-auto pl-6 text-text-subtle;
+      @apply text-text-subtle ml-auto pl-6;
     }
   }
 }
 
 .cm-editor .cm-panels {
-  @apply bg-surface-highlight backdrop-blur-sm p-1 mb-1 text-text z-20 rounded-md;
+  @apply bg-surface-highlight text-text z-20 mb-1 rounded-md p-1 backdrop-blur-sm;
 
   input,
   button {
@@ -453,11 +453,11 @@
 
   button {
     @apply border-border-subtle bg-surface-highlight text-text hover:border-info;
-    @apply appearance-none bg-none cursor-default;
+    @apply cursor-default appearance-none bg-none;
   }
 
   button[name="close"] {
-    @apply text-text-subtle! hocus:text-text! px-2! -mr-1.5!;
+    @apply text-text-subtle! hocus:text-text! -mr-1.5! px-2!;
   }
 
   input {
@@ -470,7 +470,7 @@
   }
 
   .cm-search label {
-    @apply inline-flex items-center h-6 px-1.5 rounded-sm border border-border-subtle cursor-default text-text-subtle text-xs;
+    @apply border-border-subtle text-text-subtle inline-flex h-6 cursor-default items-center rounded-sm border px-1.5 text-xs;
 
     input[type="checkbox"] {
       @apply hidden;
@@ -491,12 +491,12 @@
 
   .cm-search button[name="next"],
   .cm-search button[name="prev"] {
-    @apply text-[0px] w-7 h-6 inline-flex items-center justify-center border border-border-subtle mr-1;
+    @apply border-border-subtle mr-1 inline-flex h-6 w-7 items-center justify-center border text-[0px];
   }
 
   .cm-search button[name="prev"]::after,
   .cm-search button[name="next"]::after {
-    @apply block w-3.5 h-3.5 bg-text;
+    @apply bg-text block h-3.5 w-3.5;
     content: "";
   }
 
@@ -511,6 +511,6 @@
   }
 
   .cm-search-match-count {
-    @apply text-text-subtle text-xs font-mono whitespace-nowrap px-1.5 py-0.5 self-center;
+    @apply text-text-subtle self-center px-1.5 py-0.5 font-mono text-xs whitespace-nowrap;
   }
 }

@@ -1,26 +1,26 @@
-import { Kind, parse } from "graphql";
+import { Kind, parse } from "graphql"
 
 export function getGraphQLOperationNames(query: string): string[] {
-  return parseGraphQLOperationNames(query) ?? [];
+  return parseGraphQLOperationNames(query) ?? []
 }
 
 export function parseGraphQLOperationNames(query: string): string[] | null {
   try {
-    const names: string[] = [];
+    const names: string[] = []
 
     for (const definition of parse(query).definitions) {
       if (definition.kind !== Kind.OPERATION_DEFINITION || definition.name == null) {
-        continue;
+        continue
       }
 
-      const name = definition.name.value;
+      const name = definition.name.value
       if (!names.includes(name)) {
-        names.push(name);
+        names.push(name)
       }
     }
 
-    return names;
+    return names
   } catch {
-    return null;
+    return null
   }
 }

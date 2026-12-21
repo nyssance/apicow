@@ -1,23 +1,24 @@
-import { t } from "@yaakapp-internal/lib/i18n";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { pluralize } from "@yaakapp-internal/lib/pluralize"
 import {
   type BatchUpsertResult,
   type ImportDestination,
   type ImportPlan,
   type ImportSource,
-  workspacesAtom,
-} from "@yaakapp-internal/models";
-import { FormattedError, VStack } from "@yaakapp-internal/ui";
-import { Button } from "../components/core/Button";
-import { ImportDataDialog } from "../components/ImportDataDialog";
-import type { ImportSourcePath } from "../components/ImportSourceList";
-import { activeWorkspaceAtom } from "../hooks/useActiveWorkspace";
-import { createFastMutation } from "../hooks/useFastMutation";
-import { showAlert } from "./alert";
-import { showDialog } from "./dialog";
-import { jotaiStore } from "./jotai";
-import { pluralize } from "@yaakapp-internal/lib/pluralize";
-import { router } from "./router";
-import { rpc } from "./rpc";
+  workspacesAtom
+} from "@yaakapp-internal/models"
+import { FormattedError, VStack } from "@yaakapp-internal/ui"
+
+import { Button } from "../components/core/Button"
+import { ImportDataDialog } from "../components/ImportDataDialog"
+import type { ImportSourcePath } from "../components/ImportSourceList"
+import { activeWorkspaceAtom } from "../hooks/useActiveWorkspace"
+import { createFastMutation } from "../hooks/useFastMutation"
+import { showAlert } from "./alert"
+import { showDialog } from "./dialog"
+import { jotaiStore } from "./jotai"
+import { router } from "./router"
+import { rpc } from "./rpc"
 
 // Stable identities so the dialog's effects don't re-run (and cancel in-flight
 // fetches) every time the dialog container re-renders.
@@ -25,17 +26,13 @@ const planSources = (sources: ImportSourcePath[], destination: ImportDestination
   rpc<ImportPlan>("cmd_import_data", {
     filePaths: sources.filter((source) => source.kind !== "url").map((source) => source.path),
     urls: sources.filter((source) => source.kind === "url").map((source) => source.path),
-    destination,
-  });
+    destination
+  })
 const detectSource = (source: ImportSourcePath) =>
-  rpc<string>(
-    "cmd_detect_import_source",
-    source.kind === "url" ? { url: source.path } : { filePath: source.path },
-  );
-const listSources = (workspaceId: string) =>
-  rpc<ImportSource[]>("cmd_list_import_sources", { workspaceId });
+  rpc<string>("cmd_detect_import_source", source.kind === "url" ? { url: source.path } : { filePath: source.path })
+const listSources = (workspaceId: string) => rpc<ImportSource[]>("cmd_list_import_sources", { workspaceId })
 const findSourcesForOrigin = (args: { filePath?: string; url?: string }) =>
-  rpc<ImportSource[]>("cmd_import_sources_for_origin", args);
+  rpc<ImportSource[]>("cmd_import_sources_for_origin", args)
 
 export const importData = createFastMutation({
   mutationKey: ["import_data"],
@@ -44,13 +41,13 @@ export const importData = createFastMutation({
       id: "import-failed",
       title: t("Import Failed"),
       size: "md",
-      body: <FormattedError>{err}</FormattedError>,
-    });
+      body: <FormattedError>{err}</FormattedError>
+    })
   },
   mutationFn: async () => {
     return new Promise<void>((resolve, reject) => {
-      const currentWorkspace = jotaiStore.get(activeWorkspaceAtom);
-      const workspaces = jotaiStore.get(workspacesAtom);
+      const currentWorkspace = jotaiStore.get(activeWorkspaceAtom)
+      const workspaces = jotaiStore.get(workspacesAtom)
       showDialog({
         id: "import",
         title: t("Import Data"),
@@ -59,19 +56,19 @@ export const importData = createFastMutation({
         disableClose: true,
         render: ({ hide }) => {
           const cancel = () => {
-            hide();
-            resolve();
-          };
+            hide()
+            resolve()
+          }
           const fail = (err: unknown) => {
-            hide();
-            reject(err);
-          };
+            hide()
+            reject(err)
+          }
           const commit = async (plan: ImportPlan) => {
-            const imported = await rpc<BatchUpsertResult>("cmd_commit_import", { plan });
-            hide();
-            await finishImport(imported);
-            resolve();
-          };
+            const imported = await rpc<BatchUpsertResult>("cmd_commit_import", { plan })
+            hide()
+            await finishImport(imported)
+            resolve()
+          }
           return (
             <ImportDataDialog
               currentWorkspace={currentWorkspace}
@@ -84,15 +81,15 @@ export const importData = createFastMutation({
               cancel={cancel}
               onError={fail}
             />
-          );
-        },
-      });
-    });
-  },
-});
+          )
+        }
+      })
+    })
+  }
+})
 
 async function finishImport(imported: BatchUpsertResult): Promise<void> {
-  const importedWorkspace = imported.workspaces[0];
+  const importedWorkspace = imported.workspaces[0]
 
   showDialog({
     id: "import-complete",
@@ -103,21 +100,11 @@ async function finishImport(imported: BatchUpsertResult): Promise<void> {
       return (
         <VStack space={3} className="pb-4">
           <ul className="list-disc pl-6">
-            {imported.workspaces.length > 0 && (
-              <li>{importCount("Workspace", imported.workspaces.length)}</li>
-            )}
-            {imported.environments.length > 0 && (
-              <li>{importCount("Environment", imported.environments.length)}</li>
-            )}
-            {imported.folders.length > 0 && (
-              <li>{importCount("Folder", imported.folders.length)}</li>
-            )}
-            {imported.httpRequests.length > 0 && (
-              <li>{importCount("HTTP Request", imported.httpRequests.length)}</li>
-            )}
-            {imported.grpcRequests.length > 0 && (
-              <li>{importCount("GRPC Request", imported.grpcRequests.length)}</li>
-            )}
+            {imported.workspaces.length > 0 && <li>{importCount("Workspace", imported.workspaces.length)}</li>}
+            {imported.environments.length > 0 && <li>{importCount("Environment", imported.environments.length)}</li>}
+            {imported.folders.length > 0 && <li>{importCount("Folder", imported.folders.length)}</li>}
+            {imported.httpRequests.length > 0 && <li>{importCount("HTTP Request", imported.httpRequests.length)}</li>}
+            {imported.grpcRequests.length > 0 && <li>{importCount("GRPC Request", imported.grpcRequests.length)}</li>}
             {imported.websocketRequests.length > 0 && (
               <li>{importCount("Websocket Request", imported.websocketRequests.length)}</li>
             )}
@@ -128,20 +115,20 @@ async function finishImport(imported: BatchUpsertResult): Promise<void> {
             </Button>
           </div>
         </VStack>
-      );
-    },
-  });
+      )
+    }
+  })
 
   if (importedWorkspace != null) {
-    const environmentId = imported.environments[0]?.id ?? null;
+    const environmentId = imported.environments[0]?.id ?? null
     await router.navigate({
       to: "/workspaces/$workspaceId",
       params: { workspaceId: importedWorkspace.id },
-      search: { environment_id: environmentId },
-    });
+      search: { environment_id: environmentId }
+    })
   }
 }
 
 function importCount(word: string, count: number): string {
-  return t("{{p0}} {{p1}}", { p0: count, p1: t(pluralize(word, count)) });
+  return t("{{p0}} {{p1}}", { p0: count, p1: t(pluralize(word, count)) })
 }

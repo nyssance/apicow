@@ -1,17 +1,17 @@
-import { platform } from "@yaakapp-internal/platform";
-import { settingsAtom } from "@yaakapp-internal/models";
-import { useAtomValue } from "jotai";
-import { useEffect } from "react";
+import { settingsAtom } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
+import { useAtomValue } from "jotai"
+import { useEffect } from "react"
 
 export function useSyncFontSizeSetting() {
-  const settings = useAtomValue(settingsAtom);
+  const settings = useAtomValue(settingsAtom)
   useEffect(() => {
     if (settings == null) {
-      return;
+      return
     }
 
-    const { interfaceScale, editorFontSize } = settings;
-    platform.window.setZoom(interfaceScale).catch(console.error);
-    document.documentElement.style.setProperty("--editor-font-size", `${editorFontSize}px`);
-  }, [settings]);
+    const { interfaceScale, editorFontSize } = settings
+    platform.window.setZoom(interfaceScale).catch(console.error)
+    document.documentElement.style.setProperty("--editor-font-size", `${editorFontSize}px`)
+  }, [settings])
 }

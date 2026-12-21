@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const materialDarker: Theme = {
   id: "material-darker",
@@ -16,16 +16,16 @@ export const materialDarker: Theme = {
     success: "hsl(84, 60%, 73%)",
     notice: "hsl(43, 100%, 70%)",
     warning: "hsl(14, 85%, 70%)",
-    danger: "hsl(1, 77%, 59%)",
+    danger: "hsl(1, 77%, 59%)"
   },
   components: {
     sidebar: {
       surface: "hsl(0, 0%, 11%)",
-      border: "hsl(0, 0%, 16%)",
+      border: "hsl(0, 0%, 16%)"
     },
     appHeader: {
       surface: "hsl(0, 0%, 9%)",
-      border: "hsl(0, 0%, 14%)",
+      border: "hsl(0, 0%, 14%)"
     },
     button: {
       primary: "hsl(262, 100%, 68%)",
@@ -33,7 +33,7 @@ export const materialDarker: Theme = {
       success: "hsl(84, 60%, 66%)",
       notice: "hsl(43, 100%, 63%)",
       warning: "hsl(14, 85%, 63%)",
-      danger: "hsl(1, 77%, 52%)",
-    },
-  },
-};
+      danger: "hsl(1, 77%, 52%)"
+    }
+  }
+}

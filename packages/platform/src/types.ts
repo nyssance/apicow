@@ -14,7 +14,7 @@
  */
 
 /** Cancels a subscription. Safe to call more than once. */
-export type Unsubscribe = () => void;
+export type Unsubscribe = () => void
 
 /** Matches the values `@tauri-apps/plugin-os` reports so hosts agree on spelling. */
 export type OsType =
@@ -27,17 +27,17 @@ export type OsType =
   | "netbsd"
   | "openbsd"
   | "solaris"
-  | "windows";
+  | "windows"
 
-export type PlatformAppearance = "light" | "dark";
+export type PlatformAppearance = "light" | "dark"
 
 /** Command arguments. Serialized to JSON, so only JSON values belong here. */
-export type RpcPayload = Record<string, unknown>;
+export type RpcPayload = Record<string, unknown>
 
 /** A streaming command's result, plus the teardown for its subscription. */
 export interface RpcStreamHandle<T> {
-  result: T;
-  unlisten: Unsubscribe;
+  result: T
+  unlisten: Unsubscribe
 }
 
 /**
@@ -49,37 +49,37 @@ export interface RpcStreamHandle<T> {
  * started. Whichever a caller has is the one to pass; each host converts only
  * when it has to.
  */
-export type SaveContent = Uint8Array | { base64: string };
+export type SaveContent = Uint8Array | { base64: string }
 
 export interface DialogFilter {
-  name: string;
-  extensions: string[];
+  name: string
+  extensions: string[]
 }
 
 export interface OpenDialogOptions {
-  title?: string;
-  defaultPath?: string;
-  directory?: boolean;
-  multiple?: boolean;
-  filters?: DialogFilter[];
+  title?: string
+  defaultPath?: string
+  directory?: boolean
+  multiple?: boolean
+  filters?: DialogFilter[]
 }
 
 export interface SaveDialogOptions {
-  title?: string;
-  defaultPath?: string;
-  filters?: DialogFilter[];
+  title?: string
+  defaultPath?: string
+  filters?: DialogFilter[]
 }
 
 export interface DirEntry {
-  name: string;
-  isDirectory: boolean;
-  isFile: boolean;
-  isSymlink: boolean;
+  name: string
+  isDirectory: boolean
+  isFile: boolean
+  isSymlink: boolean
 }
 
 export interface DragDropPosition {
-  x: number;
-  y: number;
+  x: number
+  y: number
 }
 
 /**
@@ -91,7 +91,7 @@ export type DragDropEvent =
   | { type: "enter"; paths: string[]; position: DragDropPosition }
   | { type: "over"; position: DragDropPosition }
   | { type: "drop"; paths: string[]; position: DragDropPosition }
-  | { type: "leave" };
+  | { type: "leave" }
 
 /**
  * The window (desktop) or tab (browser) this UI is running in.
@@ -109,37 +109,37 @@ export interface PlatformWindow {
    * tell an echo of their own write from someone else's. A browser host can
    * satisfy this with a per-tab id and a BroadcastChannel.
    */
-  readonly label: string;
+  readonly label: string
 
-  show(): Promise<void>;
-  close(): Promise<void>;
-  minimize(): Promise<void>;
-  maximize(): Promise<void>;
-  unmaximize(): Promise<void>;
-  isMaximized(): Promise<boolean>;
-  isFullscreen(): Promise<boolean>;
+  show(): Promise<void>
+  close(): Promise<void>
+  minimize(): Promise<void>
+  maximize(): Promise<void>
+  unmaximize(): Promise<void>
+  isMaximized(): Promise<boolean>
+  isFullscreen(): Promise<boolean>
 
   /** Scale the whole window's contents. 1 is unscaled. */
-  setZoom(scale: number): Promise<void>;
+  setZoom(scale: number): Promise<void>
 
   /** The host's current appearance, or null if it has no opinion and CSS should decide. */
-  theme(): Promise<PlatformAppearance | null>;
+  theme(): Promise<PlatformAppearance | null>
 
-  onThemeChanged(callback: (appearance: PlatformAppearance) => void): Unsubscribe;
-  onFocusChanged(callback: (focused: boolean) => void): Unsubscribe;
-  onDragDrop(callback: (event: DragDropEvent) => void): Unsubscribe;
+  onThemeChanged(callback: (appearance: PlatformAppearance) => void): Unsubscribe
+  onFocusChanged(callback: (focused: boolean) => void): Unsubscribe
+  onDragDrop(callback: (event: DragDropEvent) => void): Unsubscribe
 }
 
 export interface PlatformClipboard {
-  writeText(text: string): Promise<void>;
-  readText(): Promise<string>;
-  clear(): Promise<void>;
+  writeText(text: string): Promise<void>
+  readText(): Promise<string>
+  clear(): Promise<void>
 }
 
 export interface PlatformDialog {
-  open(options: OpenDialogOptions & { multiple: true }): Promise<string[] | null>;
-  open(options?: OpenDialogOptions): Promise<string | null>;
-  save(options?: SaveDialogOptions): Promise<string | null>;
+  open(options: OpenDialogOptions & { multiple: true }): Promise<string[] | null>
+  open(options?: OpenDialogOptions): Promise<string | null>
+  save(options?: SaveDialogOptions): Promise<string | null>
 }
 
 /**
@@ -150,7 +150,7 @@ export interface PlatformDialog {
  * can mint handles of its own (a blob id, a URL) and stay compatible.
  */
 export interface PlatformFiles {
-  readDir(path: string): Promise<DirEntry[]>;
+  readDir(path: string): Promise<DirEntry[]>
 
   /**
    * The text of a file the user picked, decoded as UTF-8.
@@ -159,15 +159,15 @@ export interface PlatformFiles {
    * payload — never one the page assembled. A host without a filesystem reads
    * whatever its own handle points at.
    */
-  readText(path: string): Promise<string>;
+  readText(path: string): Promise<string>
 
   /** A URL the page can load a file from, for `<img>`, `<video>`, and friends. */
-  url(path: string): string;
+  url(path: string): string
 
-  basename(path: string): Promise<string>;
+  basename(path: string): Promise<string>
 
   /** Resolve a path bundled with the app itself, rather than one from the backend. */
-  resolveResource(path: string): Promise<string>;
+  resolveResource(path: string): Promise<string>
 
   /**
    * Put bytes somewhere the user chooses. Returns where they went — a path, a
@@ -182,11 +182,7 @@ export interface PlatformFiles {
    *
    * `suggestedName` is what the save dialog opens with, extension included.
    */
-  save(
-    suggestedName: string,
-    content: SaveContent,
-    filters?: DialogFilter[],
-  ): Promise<string | null>;
+  save(suggestedName: string, content: SaveContent, filters?: DialogFilter[]): Promise<string | null>
 }
 
 /**
@@ -202,7 +198,7 @@ export interface PlatformFiles {
  */
 export interface PlatformBlobs {
   /** The bytes, or null if the host has nothing stored under that id. */
-  read(id: string): Promise<Uint8Array<ArrayBuffer> | null>;
+  read(id: string): Promise<Uint8Array<ArrayBuffer> | null>
 
   /**
    * A URL an element can load the content from, for `<img>`, `<video>` and
@@ -211,21 +207,21 @@ export interface PlatformBlobs {
    * Asynchronous because the host may have to ask its backend where the bytes
    * are, and it only does that the moment before it reads them.
    */
-  url(id: string): Promise<string | null>;
+  url(id: string): Promise<string | null>
 }
 
 export interface Platform {
-  readonly capabilities: PlatformCapabilities;
+  readonly capabilities: PlatformCapabilities
   /** Web request relay, or null when this host executes requests itself. */
-  readonly httpProxyUrl: string | null;
-  readonly window: PlatformWindow;
-  readonly clipboard: PlatformClipboard;
-  readonly dialog: PlatformDialog;
-  readonly files: PlatformFiles;
-  readonly blobs: PlatformBlobs;
+  readonly httpProxyUrl: string | null
+  readonly window: PlatformWindow
+  readonly clipboard: PlatformClipboard
+  readonly dialog: PlatformDialog
+  readonly files: PlatformFiles
+  readonly blobs: PlatformBlobs
 
   /** Call a backend command and await its result. */
-  rpc<T>(cmd: string, payload?: RpcPayload): Promise<T>;
+  rpc<T>(cmd: string, payload?: RpcPayload): Promise<T>
 
   /**
    * Call a command that streams messages back while it runs.
@@ -235,29 +231,25 @@ export interface Platform {
    * subscription is live before the command is dispatched, so a stream that
    * emits immediately cannot lose its first message.
    */
-  rpcStream<T, M>(
-    cmd: string,
-    payload: RpcPayload,
-    onMessage: (message: M) => void,
-  ): Promise<RpcStreamHandle<T>>;
+  rpcStream<T, M>(cmd: string, payload: RpcPayload, onMessage: (message: M) => void): Promise<RpcStreamHandle<T>>
 
   /** Subscribe to a backend event addressed to this window. */
-  listen<T>(event: string, callback: (payload: T) => void): Unsubscribe;
+  listen<T>(event: string, callback: (payload: T) => void): Unsubscribe
 
   /** Send an event to the backend. Used for replies and for long-lived streams. */
-  emit(event: string, payload?: unknown): Promise<void>;
+  emit(event: string, payload?: unknown): Promise<void>
 
-  openUrl(url: string): Promise<void>;
-  revealItemInDir(path: string): Promise<void>;
+  openUrl(url: string): Promise<void>
+  revealItemInDir(path: string): Promise<void>
 
   /**
    * Which OS the UI is running on. Synchronous because layout decisions
    * (traffic-light padding, modifier key labels) are made during first render.
    */
-  osType(): OsType;
+  osType(): OsType
 
   /** The host application's identifier, eg. `app.yaak.desktop`. */
-  appIdentifier(): Promise<string>;
+  appIdentifier(): Promise<string>
 }
 
 /**
@@ -270,51 +262,51 @@ export interface Platform {
  */
 export interface PlatformCapabilities {
   /** Send HTTP requests and see the whole response: every header, the redirect chain, timing. */
-  httpSending: boolean;
+  httpSending: boolean
   /** Send gRPC requests. Needs HTTP/2 trailers, so it needs a real backend. */
-  grpc: boolean;
+  grpc: boolean
   /** Send WebSocket requests with custom headers and auth. */
-  websocket: boolean;
+  websocket: boolean
   /** Git-backed workspaces. */
-  git: boolean;
+  git: boolean
   /** Two-way sync between a workspace and a directory of files. */
-  sync: boolean;
+  sync: boolean
   /** Client certificates, custom CAs, and disabling certificate validation. */
-  tlsOptions: boolean;
+  tlsOptions: boolean
   /** A cookie jar the user can read and edit. */
-  cookieJar: boolean;
+  cookieJar: boolean
   /** Paths the backend can read: file bodies, proto files, sync directories. */
-  localFiles: boolean;
+  localFiles: boolean
   /** Per-request timing and connection detail. */
-  timeline: boolean;
+  timeline: boolean
   /** More than one window or tab on the same data. */
-  multiWindow: boolean;
+  multiWindow: boolean
   /**
    * The page is the window's titlebar: it draws the drag region and window
    * controls, and leaves room for macOS traffic lights. False when something
    * else owns the frame around the page (a browser tab), so none of that
    * chrome should be reserved or drawn.
    */
-  windowChrome: boolean;
+  windowChrome: boolean
   /**
    * The app zooms its own interface, and so owns Cmd/Ctrl `+`, `-` and `0`.
    * False in a browser, where those keys are already the browser's.
    */
-  interfaceZoom: boolean;
+  interfaceZoom: boolean
   /** The plugin runtime. */
-  plugins: boolean;
+  plugins: boolean
   /** Workspace encryption backed by a key the host keeps. */
-  encryption: boolean;
+  encryption: boolean
   /** In-app update checks and installs. */
-  updater: boolean;
+  updater: boolean
   /** Reading the clipboard without the user pasting first. */
-  clipboardRead: boolean;
+  clipboardRead: boolean
   /** Enumerating the fonts installed on the machine. */
-  systemFonts: boolean;
+  systemFonts: boolean
   /** Commercial licence activation. */
-  license: boolean;
+  license: boolean
   /** Connecting local AI agents through the Yaak CLI on this machine. */
-  agents: boolean;
+  agents: boolean
 }
 
-export type CapabilityName = keyof PlatformCapabilities;
+export type CapabilityName = keyof PlatformCapabilities

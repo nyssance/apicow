@@ -6,21 +6,22 @@ import type {
   HttpUrlParameter,
   ImportSource,
   PluginDefinition,
-  Workspace,
-} from "@yaakapp/api";
-import { split } from "shlex";
-import { parseGraphQLJsonBody } from "./graphql";
+  Workspace
+} from "@yaakapp/api"
+import { split } from "shlex"
 
-type AtLeast<T, K extends keyof T> = Partial<T> & Pick<T, K>;
+import { parseGraphQLJsonBody } from "./graphql"
+
+type AtLeast<T, K extends keyof T> = Partial<T> & Pick<T, K>
 
 interface ExportResources {
-  workspaces: AtLeast<Workspace, "name" | "id" | "model">[];
-  environments: AtLeast<Environment, "name" | "id" | "model" | "workspaceId">[];
-  httpRequests: AtLeast<HttpRequest, "name" | "id" | "model" | "workspaceId">[];
-  folders: AtLeast<Folder, "name" | "id" | "model" | "workspaceId">[];
+  workspaces: AtLeast<Workspace, "name" | "id" | "model">[]
+  environments: AtLeast<Environment, "name" | "id" | "model" | "workspaceId">[]
+  httpRequests: AtLeast<HttpRequest, "name" | "id" | "model" | "workspaceId">[]
+  folders: AtLeast<Folder, "name" | "id" | "model" | "workspaceId">[]
 }
 
-const DATA_FLAGS = ["d", "data", "data-raw", "data-urlencode", "data-binary", "data-ascii"];
+const DATA_FLAGS = ["d", "data", "data-raw", "data-urlencode", "data-binary", "data-ascii"]
 const SUPPORTED_FLAGS = [
   ["cookie", "b"],
   ["d", "data"], // Add url encoded data
@@ -36,16 +37,14 @@ const SUPPORTED_FLAGS = [
   ["url"], // Specify the URL explicitly
   ["url-query"],
   ["user", "u"], // Authentication
-  DATA_FLAGS,
-].flat();
+  DATA_FLAGS
+].flat()
 
-const BOOLEAN_FLAGS = ["G", "get", "digest"];
+const BOOLEAN_FLAGS = ["G", "get", "digest"]
 
 // Short flags that consume a value, derived so this stays in step with the
 // tables above.
-const VALUE_SHORT_FLAGS = SUPPORTED_FLAGS.flat().filter(
-  (name) => name.length === 1 && !BOOLEAN_FLAGS.includes(name),
-);
+const VALUE_SHORT_FLAGS = SUPPORTED_FLAGS.flat().filter((name) => name.length === 1 && !BOOLEAN_FLAGS.includes(name))
 
 /**
  * Expand a short-flag token into separate arguments.
@@ -59,41 +58,41 @@ const VALUE_SHORT_FLAGS = SUPPORTED_FLAGS.flat().filter(
  */
 function expandShortFlags(token: string): string[] {
   if (!token.startsWith("-") || token.startsWith("--") || token.length <= 2) {
-    return [token];
+    return [token]
   }
 
-  const expanded: string[] = [];
+  const expanded: string[] = []
   for (let i = 1; i < token.length; i++) {
-    const name = token[i] ?? "";
-    expanded.push(`-${name}`);
+    const name = token[i] ?? ""
+    expanded.push(`-${name}`)
 
     if (VALUE_SHORT_FLAGS.includes(name)) {
-      const value = token.slice(i + 1);
+      const value = token.slice(i + 1)
       if (value) {
-        expanded.push(value);
+        expanded.push(value)
       }
-      break;
+      break
     }
   }
 
-  return expanded;
+  return expanded
 }
 
-type FlagValue = string | boolean;
+type FlagValue = string | boolean
 
-type FlagsByName = Record<string, FlagValue[]>;
+type FlagsByName = Record<string, FlagValue[]>
 
 export const plugin: PluginDefinition = {
   importer: {
     name: "cURL",
     description: "Import cURL commands",
     onImportSource(_ctx: Context, { source }: { source: ImportSource }) {
-      if (source.type !== "text") return null;
+      if (source.type !== "text") return null
       // oxlint-disable-next-line no-explicit-any
-      return convertCurl(source.text) as any;
-    },
-  },
-};
+      return convertCurl(source.text) as any
+    }
+  }
+}
 
 /**
  * Splits raw input into individual shell command strings.
@@ -105,179 +104,173 @@ function splitCommands(rawData: string): string[] {
   // command is copied from a terminal or a doc, and the shell treats
   // "\ <newline>" as an escaped space rather than a continuation, so accept
   // them here to keep the pasted command in one piece.
-  const joined = rawData.replace(/\\[ \t]*\r?\n/g, " ");
+  const joined = rawData.replace(/\\[ \t]*\r?\n/g, " ")
 
   // Count consecutive backslashes immediately before position i.
   // An even count means the quote at i is NOT escaped; odd means it IS escaped.
   function isEscaped(i: number): boolean {
-    let backslashes = 0;
-    let j = i - 1;
+    let backslashes = 0
+    let j = i - 1
     while (j >= 0 && joined[j] === "\\") {
-      backslashes++;
-      j--;
+      backslashes++
+      j--
     }
-    return backslashes % 2 !== 0;
+    return backslashes % 2 !== 0
   }
 
   // Split on semicolons and newlines to separate commands
-  const commands: string[] = [];
-  let current = "";
-  let inSingleQuote = false;
-  let inDoubleQuote = false;
-  let inDollarQuote = false;
+  const commands: string[] = []
+  let current = ""
+  let inSingleQuote = false
+  let inDoubleQuote = false
+  let inDollarQuote = false
 
   for (let i = 0; i < joined.length; i++) {
-    if (joined[i] === undefined) break; // Make TS happy
+    if (joined[i] === undefined) break // Make TS happy
 
-    const ch = joined[i];
-    const next = joined[i + 1];
+    const ch = joined[i]
+    const next = joined[i + 1]
 
     // Track quoting state to avoid splitting inside quoted strings
     if (!inDoubleQuote && !inDollarQuote && ch === "'" && !inSingleQuote) {
-      inSingleQuote = true;
-      current += ch;
-      continue;
+      inSingleQuote = true
+      current += ch
+      continue
     }
     if (inSingleQuote && ch === "'") {
-      inSingleQuote = false;
-      current += ch;
-      continue;
+      inSingleQuote = false
+      current += ch
+      continue
     }
     if (!inSingleQuote && !inDollarQuote && ch === '"' && !inDoubleQuote) {
-      inDoubleQuote = true;
-      current += ch;
-      continue;
+      inDoubleQuote = true
+      current += ch
+      continue
     }
     if (inDoubleQuote && ch === '"' && !isEscaped(i)) {
-      inDoubleQuote = false;
-      current += ch;
-      continue;
+      inDoubleQuote = false
+      current += ch
+      continue
     }
     if (!inSingleQuote && !inDoubleQuote && !inDollarQuote && ch === "$" && next === "'") {
-      inDollarQuote = true;
-      current += ch + next;
-      i++; // Skip the opening quote
-      continue;
+      inDollarQuote = true
+      current += ch + next
+      i++ // Skip the opening quote
+      continue
     }
     if (inDollarQuote && ch === "'" && !isEscaped(i)) {
-      inDollarQuote = false;
-      current += ch;
-      continue;
+      inDollarQuote = false
+      current += ch
+      continue
     }
 
-    const inQuote = inSingleQuote || inDoubleQuote || inDollarQuote;
+    const inQuote = inSingleQuote || inDoubleQuote || inDollarQuote
 
     // Split on ;, newline, or CRLF when not inside quotes and not escaped
-    if (
-      !inQuote &&
-      !isEscaped(i) &&
-      (ch === ";" || ch === "\n" || (ch === "\r" && next === "\n"))
-    ) {
-      if (ch === "\r") i++; // Skip the \n in \r\n
+    if (!inQuote && !isEscaped(i) && (ch === ";" || ch === "\n" || (ch === "\r" && next === "\n"))) {
+      if (ch === "\r") i++ // Skip the \n in \r\n
       if (current.trim()) {
-        commands.push(current.trim());
+        commands.push(current.trim())
       }
-      current = "";
-      continue;
+      current = ""
+      continue
     }
 
-    current += ch;
+    current += ch
   }
 
   if (current.trim()) {
-    commands.push(current.trim());
+    commands.push(current.trim())
   }
 
-  return commands;
+  return commands
 }
 
 export function convertCurl(rawData: string) {
   if (!rawData.match(/^\s*curl /)) {
-    return null;
+    return null
   }
 
   const commands: string[][] = splitCommands(rawData).map((cmd) => {
-    const tokens = split(cmd);
-    return tokens.flatMap(expandShortFlags);
-  });
+    const tokens = split(cmd)
+    return tokens.flatMap(expandShortFlags)
+  })
 
   const workspace: ExportResources["workspaces"][0] = {
     model: "workspace",
     id: generateId("workspace"),
-    name: "Curl Import",
-  };
+    name: "Curl Import"
+  }
 
   const requests: ExportResources["httpRequests"] = commands
     .filter((command) => command[0] === "curl")
-    .map((v) => importCommand(v, workspace.id));
+    .map((v) => importCommand(v, workspace.id))
 
   return {
     resources: {
       httpRequests: requests,
-      workspaces: [workspace],
-    },
-  };
+      workspaces: [workspace]
+    }
+  }
 }
 
 interface ExtractedAuthentication {
-  authenticationType: string | null;
-  authentication: Record<string, string>;
-  filteredHeaders: HttpUrlParameter[]; // headers without authorization
+  authenticationType: string | null
+  authentication: Record<string, string>
+  filteredHeaders: HttpUrlParameter[] // headers without authorization
 }
 
 function extractAuthenticationFromHeaders(headers: HttpUrlParameter[]): ExtractedAuthentication {
-  const authorizationHeaderIndex = headers.findIndex(
-    (h) => h.name.toLowerCase() === "authorization",
-  );
+  const authorizationHeaderIndex = headers.findIndex((h) => h.name.toLowerCase() === "authorization")
 
-  const authorizationHeader = headers[authorizationHeaderIndex];
+  const authorizationHeader = headers[authorizationHeaderIndex]
   if (authorizationHeader == null) {
     return {
       authenticationType: null,
       authentication: {},
-      filteredHeaders: headers,
-    };
+      filteredHeaders: headers
+    }
   }
 
-  const value = authorizationHeader.value.trim();
-  const spaceIndex = value.indexOf(" ");
+  const value = authorizationHeader.value.trim()
+  const spaceIndex = value.indexOf(" ")
 
   if (spaceIndex <= 0) {
     return {
       authenticationType: null,
       authentication: {},
-      filteredHeaders: headers,
-    };
+      filteredHeaders: headers
+    }
   }
 
-  const scheme = value.slice(0, spaceIndex).toLowerCase();
-  const credentials = value.slice(spaceIndex + 1).trim();
+  const scheme = value.slice(0, spaceIndex).toLowerCase()
+  const credentials = value.slice(spaceIndex + 1).trim()
 
   // Bearer authentication (RFC 6750)
   if (scheme === "bearer") {
-    const filteredHeaders = headers.filter((_, i) => i !== authorizationHeaderIndex);
+    const filteredHeaders = headers.filter((_, i) => i !== authorizationHeaderIndex)
     return {
       authenticationType: "bearer",
       authentication: { token: credentials, prefix: "Bearer" },
-      filteredHeaders,
-    };
+      filteredHeaders
+    }
   }
 
   // Basic authentication (RFC 7617)
   if (scheme === "basic") {
     try {
-      const decoded = Buffer.from(credentials, "base64").toString();
-      const colonIndex = decoded.indexOf(":");
+      const decoded = Buffer.from(credentials, "base64").toString()
+      const colonIndex = decoded.indexOf(":")
       if (colonIndex > 0) {
-        const filteredHeaders = headers.filter((_, i) => i !== authorizationHeaderIndex);
+        const filteredHeaders = headers.filter((_, i) => i !== authorizationHeaderIndex)
         return {
           authenticationType: "basic",
           authentication: {
             username: decoded.slice(0, colonIndex),
-            password: decoded.slice(colonIndex + 1),
+            password: decoded.slice(colonIndex + 1)
           },
-          filteredHeaders,
-        };
+          filteredHeaders
+        }
       }
     } catch {
       // Invalid base64, keep header as-is
@@ -287,58 +280,57 @@ function extractAuthenticationFromHeaders(headers: HttpUrlParameter[]): Extracte
   return {
     authenticationType: null,
     authentication: {},
-    filteredHeaders: headers,
-  };
+    filteredHeaders: headers
+  }
 }
 
 function importCommand(parseEntries: string[], workspaceId: string) {
   // ~~~~~~~~~~~~~~~~~~~~~ //
   // Collect all the flags //
   // ~~~~~~~~~~~~~~~~~~~~~ //
-  const flagsByName: FlagsByName = {};
-  const singletons: string[] = [];
+  const flagsByName: FlagsByName = {}
+  const singletons: string[] = []
 
   // Start at 1 so we can skip the ^curl part
   for (let i = 1; i < parseEntries.length; i++) {
-    let parseEntry = parseEntries[i];
+    let parseEntry = parseEntries[i]
     if (typeof parseEntry === "string") {
-      parseEntry = parseEntry.trim();
+      parseEntry = parseEntry.trim()
     }
 
     if (typeof parseEntry === "string" && parseEntry.match(/^-{1,2}[\w-]+/)) {
-      const isSingleDash = parseEntry[0] === "-" && parseEntry[1] !== "-";
-      let name = parseEntry.replace(/^-{1,2}/, "");
+      const isSingleDash = parseEntry[0] === "-" && parseEntry[1] !== "-"
+      let name = parseEntry.replace(/^-{1,2}/, "")
 
       if (!SUPPORTED_FLAGS.includes(name)) {
-        continue;
+        continue
       }
 
-      let value: string | boolean;
-      const nextEntry = parseEntries[i + 1];
-      const hasValue = !BOOLEAN_FLAGS.includes(name);
+      let value: string | boolean
+      const nextEntry = parseEntries[i + 1]
+      const hasValue = !BOOLEAN_FLAGS.includes(name)
       // Check if nextEntry looks like a flag:
       // - Single dash followed by a letter: -X, -H, -d
       // - Double dash followed by a letter: --data-raw, --header
       // This prevents mistaking data that starts with dashes (like multipart boundaries ------) as flags
       const nextEntryIsFlag =
-        typeof nextEntry === "string" &&
-        (nextEntry.match(/^-[a-zA-Z]/) || nextEntry.match(/^--[a-zA-Z]/));
+        typeof nextEntry === "string" && (nextEntry.match(/^-[a-zA-Z]/) || nextEntry.match(/^--[a-zA-Z]/))
       if (isSingleDash && name.length > 1) {
         // Handle squished arguments like -XPOST
-        value = name.slice(1);
-        name = name.slice(0, 1);
+        value = name.slice(1)
+        name = name.slice(0, 1)
       } else if (typeof nextEntry === "string" && hasValue && !nextEntryIsFlag) {
         // Next arg is not a flag, so assign it as the value
-        value = nextEntry;
-        i++; // Skip next one
+        value = nextEntry
+        i++ // Skip next one
       } else {
-        value = true;
+        value = true
       }
 
-      flagsByName[name] = flagsByName[name] || [];
-      flagsByName[name]?.push(value);
+      flagsByName[name] = flagsByName[name] || []
+      flagsByName[name]?.push(value)
     } else if (parseEntry) {
-      singletons.push(parseEntry);
+      singletons.push(parseEntry)
     }
   }
 
@@ -346,117 +338,113 @@ function importCommand(parseEntries: string[], workspaceId: string) {
   // Build the request //
   // ~~~~~~~~~~~~~~~~~ //
 
-  const urlArg = getPairValue(flagsByName, (singletons[0] as string) || "", ["url"]);
-  const [baseUrl, search] = splitOnce(urlArg, "?");
+  const urlArg = getPairValue(flagsByName, (singletons[0] as string) || "", ["url"])
+  const [baseUrl, search] = splitOnce(urlArg, "?")
   const urlParameters: HttpUrlParameter[] =
     search?.split("&").map((p) => {
-      const v = splitOnce(p, "=");
+      const v = splitOnce(p, "=")
       return {
         name: decodeURIComponent(v[0] ?? ""),
         value: decodeURIComponent(v[1] ?? ""),
-        enabled: true,
-      };
-    }) ?? [];
+        enabled: true
+      }
+    }) ?? []
 
-  const url = baseUrl ?? urlArg;
+  const url = baseUrl ?? urlArg
 
   // Query params
   for (const p of flagsByName["url-query"] ?? []) {
     if (typeof p !== "string") {
-      continue;
+      continue
     }
     // splitOnce: a query value may itself contain "=" (a base64 payload, a
     // nested filter), and only the first one separates name from value.
-    const [name, value] = splitOnce(p, "=");
+    const [name, value] = splitOnce(p, "=")
     urlParameters.push({
       name: name ?? "",
       value: value ?? "",
-      enabled: true,
-    });
+      enabled: true
+    })
   }
 
   // Authentication
-  const [username, password] = getPairValue(flagsByName, "", ["u", "user"]).split(/:(.*)$/);
+  const [username, password] = getPairValue(flagsByName, "", ["u", "user"]).split(/:(.*)$/)
 
-  const isDigest = getPairValue(flagsByName, false, ["digest"]);
-  const authenticationType = username ? (isDigest ? "digest" : "basic") : null;
+  const isDigest = getPairValue(flagsByName, false, ["digest"])
+  const authenticationType = username ? (isDigest ? "digest" : "basic") : null
   const authentication = username
     ? {
         username: username.trim(),
-        password: (password ?? "").trim(),
+        password: (password ?? "").trim()
       }
-    : {};
+    : {}
 
   // Headers
   const headers = [
     ...((flagsByName.header as string[] | undefined) || []),
-    ...((flagsByName.H as string[] | undefined) || []),
+    ...((flagsByName.H as string[] | undefined) || [])
   ].map((header) => {
-    const [name, value] = header.split(/:(.*)$/);
+    const [name, value] = header.split(/:(.*)$/)
     // remove final colon from header name if present
     if (!value) {
       return {
         name: (name ?? "").trim().replace(/;$/, ""),
         value: "",
-        enabled: true,
-      };
+        enabled: true
+      }
     }
     return {
       name: (name ?? "").trim(),
       value: value.trim(),
-      enabled: true,
-    };
-  });
+      enabled: true
+    }
+  })
 
   // Cookies
   const cookieHeaderValue = [
     ...((flagsByName.cookie as string[] | undefined) || []),
-    ...((flagsByName.b as string[] | undefined) || []),
+    ...((flagsByName.b as string[] | undefined) || [])
   ]
     .map((str) => {
-      const name = str.split("=", 1)[0];
-      const value = str.replace(`${name}=`, "");
-      return `${name}=${value}`;
+      const name = str.split("=", 1)[0]
+      const value = str.replace(`${name}=`, "")
+      return `${name}=${value}`
     })
-    .join("; ");
+    .join("; ")
 
   // Convert cookie value to header
-  const existingCookieHeader = headers.find((header) => header.name.toLowerCase() === "cookie");
+  const existingCookieHeader = headers.find((header) => header.name.toLowerCase() === "cookie")
 
   if (cookieHeaderValue && existingCookieHeader) {
     // Has existing cookie header, so let's update it
-    existingCookieHeader.value += `; ${cookieHeaderValue}`;
+    existingCookieHeader.value += `; ${cookieHeaderValue}`
   } else if (cookieHeaderValue) {
     // No existing cookie header, so let's make a new one
     headers.push({
       name: "Cookie",
       value: cookieHeaderValue,
-      enabled: true,
-    });
+      enabled: true
+    })
   }
 
   // Extract authentication from Authorization headers (Bearer/Basic)
   const {
     authenticationType: extractedAuthenticationType,
     authentication: extractedAuthentication,
-    filteredHeaders,
-  } = extractAuthenticationFromHeaders(headers);
+    filteredHeaders
+  } = extractAuthenticationFromHeaders(headers)
 
   // Use extracted authentication from header if found, otherwise fall back to -u/--user parsing
-  const finalAuthenticationType = extractedAuthenticationType || authenticationType;
-  const finalAuthentication = extractedAuthenticationType
-    ? extractedAuthentication
-    : authentication;
+  const finalAuthenticationType = extractedAuthenticationType || authenticationType
+  const finalAuthentication = extractedAuthenticationType ? extractedAuthentication : authentication
 
   // Body (Text or Blob)
-  const contentTypeHeader = filteredHeaders.find(
-    (header) => header.name.toLowerCase() === "content-type",
-  );
-  const mimeType = contentTypeHeader ? contentTypeHeader.value.split(";")[0]?.trim() : null;
+  const contentTypeHeader = filteredHeaders.find((header) => header.name.toLowerCase() === "content-type")
+  const mimeType = contentTypeHeader ? contentTypeHeader.value.split(";")[0]?.trim() : null
 
   // Extract boundary from Content-Type header for multipart parsing
-  const boundaryMatch = contentTypeHeader?.value.match(/boundary=([^\s;]+)/i);
-  const boundary = boundaryMatch?.[1];
+  const boundaryMatch = contentTypeHeader?.value.match(/boundary=([^\s;]+)/i)
+  const boundary = boundaryMatch?.[1]
 
   // Get raw data from --data-raw flags (before splitting by &)
   const rawDataValues = [
@@ -464,57 +452,55 @@ function importCommand(parseEntries: string[], workspaceId: string) {
     ...((flagsByName.d as string[] | undefined) || []),
     ...((flagsByName.data as string[] | undefined) || []),
     ...((flagsByName["data-binary"] as string[] | undefined) || []),
-    ...((flagsByName["data-ascii"] as string[] | undefined) || []),
-  ];
+    ...((flagsByName["data-ascii"] as string[] | undefined) || [])
+  ]
 
   // Check if this is multipart form data in --data-raw (Chrome DevTools format)
-  let multipartFormDataFromRaw:
-    | { name: string; value?: string; file?: string; enabled: boolean }[]
-    | null = null;
+  let multipartFormDataFromRaw: { name: string; value?: string; file?: string; enabled: boolean }[] | null = null
   if (mimeType === "multipart/form-data" && boundary && rawDataValues.length > 0) {
-    const rawBody = rawDataValues.join("");
-    multipartFormDataFromRaw = parseMultipartFormData(rawBody, boundary);
+    const rawBody = rawDataValues.join("")
+    multipartFormDataFromRaw = parseMultipartFormData(rawBody, boundary)
   }
 
-  const dataParameters = pairsToDataParameters(flagsByName);
+  const dataParameters = pairsToDataParameters(flagsByName)
 
   // Body (Multipart Form Data from -F flags)
   const formDataParams = [
     ...((flagsByName.form as string[] | undefined) || []),
-    ...((flagsByName.F as string[] | undefined) || []),
+    ...((flagsByName.F as string[] | undefined) || [])
   ].map((str) => {
     // splitOnce for the same reason as --url-query above: base64 padding
     // ("...==") and any value containing "=" must survive intact.
-    const parts = splitOnce(str, "=");
-    const name = parts[0] ?? "";
-    const value = parts[1] ?? "";
+    const parts = splitOnce(str, "=")
+    const name = parts[0] ?? ""
+    const value = parts[1] ?? ""
     const item: { name: string; value?: string; file?: string; enabled: boolean } = {
       name,
-      enabled: true,
-    };
-
-    if (value.indexOf("@") === 0) {
-      item.file = value.slice(1);
-    } else {
-      item.value = value;
+      enabled: true
     }
 
-    return item;
-  });
+    if (value.indexOf("@") === 0) {
+      item.file = value.slice(1)
+    } else {
+      item.value = value
+    }
+
+    return item
+  })
 
   // Body
-  let body = {};
-  let bodyType: string | null = null;
-  const bodyAsGET = getPairValue(flagsByName, false, ["G", "get"]);
-  const hasDataBody = dataParameters.length > 0 && !bodyAsGET;
-  const hasFormBody = multipartFormDataFromRaw != null || formDataParams.length > 0;
+  let body = {}
+  let bodyType: string | null = null
+  const bodyAsGET = getPairValue(flagsByName, false, ["G", "get"])
+  const hasDataBody = dataParameters.length > 0 && !bodyAsGET
+  const hasFormBody = multipartFormDataFromRaw != null || formDataParams.length > 0
 
   if (multipartFormDataFromRaw) {
     // Handle multipart form data parsed from --data-raw (Chrome DevTools format)
-    bodyType = "multipart/form-data";
+    bodyType = "multipart/form-data"
     body = {
-      form: multipartFormDataFromRaw,
-    };
+      form: multipartFormDataFromRaw
+    }
   } else if (dataParameters.length > 0 && bodyAsGET) {
     // `-G` moves the data into the query string, and Yaak encodes url
     // parameters on send exactly as it encodes the form body below, so this
@@ -524,65 +510,56 @@ function importCommand(parseEntries: string[], workspaceId: string) {
       ...dataParameters.map((parameter) => ({
         ...parameter,
         name: decodePercentEncoding(parameter.name),
-        value: decodePercentEncoding(parameter.value),
-      })),
-    );
-  } else if (
-    dataParameters.length > 0 &&
-    (mimeType == null || mimeType === "application/x-www-form-urlencoded")
-  ) {
-    bodyType = mimeType ?? "application/x-www-form-urlencoded";
+        value: decodePercentEncoding(parameter.value)
+      }))
+    )
+  } else if (dataParameters.length > 0 && (mimeType == null || mimeType === "application/x-www-form-urlencoded")) {
+    bodyType = mimeType ?? "application/x-www-form-urlencoded"
     body = {
       form: dataParameters.map((parameter) => ({
         ...parameter,
         name: decodePercentEncoding(parameter.name),
-        value: decodePercentEncoding(parameter.value),
-      })),
-    };
+        value: decodePercentEncoding(parameter.value)
+      }))
+    }
     filteredHeaders.push({
       name: "Content-Type",
       value: "application/x-www-form-urlencoded",
-      enabled: true,
-    });
+      enabled: true
+    })
   } else if (dataParameters.length > 0) {
-    const text = dataParameters
-      .map(({ name, value }) => (name && value ? `${name}=${value}` : name || value))
-      .join("&");
-    const graphqlBody = parseGraphQLJsonBody({ mimeType, text, url });
+    const text = dataParameters.map(({ name, value }) => (name && value ? `${name}=${value}` : name || value)).join("&")
+    const graphqlBody = parseGraphQLJsonBody({ mimeType, text, url })
 
     if (graphqlBody != null) {
-      bodyType = "graphql";
-      body = graphqlBody;
-    } else if (
-      mimeType === "application/json" ||
-      mimeType === "text/xml" ||
-      mimeType === "text/plain"
-    ) {
-      bodyType = mimeType;
-      body = { text };
+      bodyType = "graphql"
+      body = graphqlBody
+    } else if (mimeType === "application/json" || mimeType === "text/xml" || mimeType === "text/plain") {
+      bodyType = mimeType
+      body = { text }
     } else {
-      bodyType = "other";
-      body = { text };
+      bodyType = "other"
+      body = { text }
     }
   } else if (formDataParams.length) {
-    bodyType = mimeType ?? "multipart/form-data";
+    bodyType = mimeType ?? "multipart/form-data"
     body = {
-      form: formDataParams,
-    };
+      form: formDataParams
+    }
     if (mimeType == null) {
       filteredHeaders.push({
         name: "Content-Type",
         value: "multipart/form-data",
-        enabled: true,
-      });
+        enabled: true
+      })
     }
   }
 
   // Method
-  let method = getPairValue(flagsByName, "", ["X", "request"]).toUpperCase();
+  let method = getPairValue(flagsByName, "", ["X", "request"]).toUpperCase()
 
   if (method === "") {
-    method = hasDataBody || hasFormBody ? "POST" : "GET";
+    method = hasDataBody || hasFormBody ? "POST" : "GET"
   }
 
   const request: ExportResources["httpRequests"][0] = {
@@ -599,18 +576,18 @@ function importCommand(parseEntries: string[], workspaceId: string) {
     body,
     bodyType,
     folderId: null,
-    sortPriority: 0,
-  };
+    sortPriority: 0
+  }
 
-  return request;
+  return request
 }
 
 interface DataParameter {
-  name: string;
-  value: string;
-  contentType?: string;
-  filePath?: string;
-  enabled?: boolean;
+  name: string
+  value: string
+  contentType?: string
+  filePath?: string
+  enabled?: boolean
 }
 
 /**
@@ -623,9 +600,9 @@ interface DataParameter {
  * which failed the whole import rather than that one parameter.
  */
 function decodePercentEncoding(value: string | undefined): string {
-  const text = value || "";
+  const text = value || ""
   try {
-    return decodeURIComponent(text);
+    return decodeURIComponent(text)
   } catch {
     // Mixed: some of it is percent-encoded and some of it is a stray `%`.
     // Returning the whole string untouched would leave the encoded part to be
@@ -634,74 +611,70 @@ function decodePercentEncoding(value: string | undefined): string {
     // non-ASCII character is several escapes that only decode together.
     return text.replace(/(%[0-9A-Fa-f]{2})+/g, (run) => {
       try {
-        return decodeURIComponent(run);
+        return decodeURIComponent(run)
       } catch {
-        return run;
+        return run
       }
-    });
+    })
   }
 }
 function pairsToDataParameters(keyedPairs: FlagsByName): DataParameter[] {
-  const dataParameters: DataParameter[] = [];
+  const dataParameters: DataParameter[] = []
 
   for (const flagName of DATA_FLAGS) {
-    const pairs = keyedPairs[flagName];
+    const pairs = keyedPairs[flagName]
 
     if (!pairs || pairs.length === 0) {
-      continue;
+      continue
     }
 
     for (const p of pairs) {
-      if (typeof p !== "string") continue;
+      if (typeof p !== "string") continue
       // `-d` content really is `&`-separated, so splitting it is right. But
       // `--data-urlencode` encodes its whole argument — an `&` inside it is
       // data curl percent-encodes, not a separator, so splitting there turned
       // one parameter into several and changed what the request sends.
-      const params = flagName === "data-urlencode" ? [p] : p.split("&");
+      const params = flagName === "data-urlencode" ? [p] : p.split("&")
       for (const param of params) {
-        const [name, value] = splitOnce(param, "=");
+        const [name, value] = splitOnce(param, "=")
         if (param.startsWith("@")) {
           // Yaak doesn't support files in url-encoded data, so
           dataParameters.push({
             name: name ?? "",
             value: "",
             filePath: param.slice(1),
-            enabled: true,
-          });
+            enabled: true
+          })
         } else {
           dataParameters.push({
             name: name ?? "",
             value: flagName === "data-urlencode" ? encodeURIComponent(value ?? "") : (value ?? ""),
-            enabled: true,
-          });
+            enabled: true
+          })
         }
       }
     }
   }
 
-  return dataParameters;
+  return dataParameters
 }
 
-const getPairValue = <T extends string | boolean>(
-  pairsByName: FlagsByName,
-  defaultValue: T,
-  names: string[],
-) => {
+const getPairValue = <T extends string | boolean>(pairsByName: FlagsByName, defaultValue: T, names: string[]) => {
   for (const name of names) {
     if (pairsByName[name]?.length) {
-      return pairsByName[name]?.[0] as T;
+      return pairsByName[name]?.[0] as T
     }
   }
 
-  return defaultValue;
-};
+  return defaultValue
+}
 
 function splitOnce(str: string, sep: string): string[] {
-  const index = str.indexOf(sep);
+  const index = str.indexOf(sep)
   if (index > -1) {
-    return [str.slice(0, index), str.slice(index + 1)];
+    return [str.slice(0, index), str.slice(index + 1)]
   }
-  return [str];
+  return [str]
 }
 
 /**
@@ -710,68 +683,68 @@ function splitOnce(str: string, sep: string): string[] {
  */
 function parseMultipartFormData(
   rawBody: string,
-  boundary: string,
+  boundary: string
 ): { name: string; value?: string; file?: string; enabled: boolean }[] | null {
-  const results: { name: string; value?: string; file?: string; enabled: boolean }[] = [];
+  const results: { name: string; value?: string; file?: string; enabled: boolean }[] = []
 
   // The boundary in the body typically has -- prefix
-  const boundaryMarker = `--${boundary}`;
-  const parts = rawBody.split(boundaryMarker);
+  const boundaryMarker = `--${boundary}`
+  const parts = rawBody.split(boundaryMarker)
 
   for (const part of parts) {
     // Skip empty parts and the closing boundary marker
     if (!part || part.trim() === "--" || part.trim() === "--\r\n") {
-      continue;
+      continue
     }
 
     // Each part has headers and content separated by \r\n\r\n
-    const headerContentSplit = part.indexOf("\r\n\r\n");
+    const headerContentSplit = part.indexOf("\r\n\r\n")
     if (headerContentSplit === -1) {
-      continue;
+      continue
     }
 
-    const headerSection = part.slice(0, headerContentSplit);
-    let content = part.slice(headerContentSplit + 4); // Skip \r\n\r\n
+    const headerSection = part.slice(0, headerContentSplit)
+    let content = part.slice(headerContentSplit + 4) // Skip \r\n\r\n
 
     // Remove trailing \r\n from content
     if (content.endsWith("\r\n")) {
-      content = content.slice(0, -2);
+      content = content.slice(0, -2)
     }
 
     // Parse Content-Disposition header to get name and filename
     const contentDispositionMatch = headerSection.match(
-      /Content-Disposition:\s*form-data;\s*name="([^"]+)"(?:;\s*filename="([^"]+)")?/i,
-    );
+      /Content-Disposition:\s*form-data;\s*name="([^"]+)"(?:;\s*filename="([^"]+)")?/i
+    )
 
     if (!contentDispositionMatch) {
-      continue;
+      continue
     }
 
-    const name = contentDispositionMatch[1] ?? "";
-    const filename = contentDispositionMatch[2];
+    const name = contentDispositionMatch[1] ?? ""
+    const filename = contentDispositionMatch[2]
 
     const item: { name: string; value?: string; file?: string; enabled: boolean } = {
       name,
-      enabled: true,
-    };
+      enabled: true
+    }
 
     if (filename) {
       // This is a file upload field
-      item.file = filename;
+      item.file = filename
     } else {
       // This is a regular text field
-      item.value = content;
+      item.value = content
     }
 
-    results.push(item);
+    results.push(item)
   }
 
-  return results.length > 0 ? results : null;
+  return results.length > 0 ? results : null
 }
 
-const idCount: Partial<Record<string, number>> = {};
+const idCount: Partial<Record<string, number>> = {}
 
 function generateId(model: string): string {
-  idCount[model] = (idCount[model] ?? -1) + 1;
-  return `GENERATE_ID::${model.toUpperCase()}_${idCount[model]}`;
+  idCount[model] = (idCount[model] ?? -1) + 1
+  return `GENERATE_ID::${model.toUpperCase()}_${idCount[model]}`
 }

@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import type { HttpResponse } from "@yaakapp-internal/models";
-import { platform } from "@yaakapp-internal/platform";
+import { useQuery } from "@tanstack/react-query"
+import type { HttpResponse } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
 
 /**
  * A URL for a stored response body, for the viewers that hand one to an element
@@ -13,12 +13,12 @@ import { platform } from "@yaakapp-internal/platform";
  * Null data means the response has no stored body.
  */
 export function useResponseBodyUrl(response: HttpResponse | null) {
-  const responseId = response?.id ?? null;
+  const responseId = response?.id ?? null
 
   return useQuery({
     queryKey: ["response_body_url", responseId, response?.updatedAt ?? ""],
     enabled: responseId != null,
     // A response body is stored under the response's own id
-    queryFn: () => (responseId == null ? null : platform.blobs.url(responseId)),
-  });
+    queryFn: () => (responseId == null ? null : platform.blobs.url(responseId))
+  })
 }

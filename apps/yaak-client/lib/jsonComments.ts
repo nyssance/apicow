@@ -4,27 +4,27 @@
  * Used for UI hints only — doesn't need to be perfect.
  */
 export function textLikelyContainsJsonComments(text: string): boolean {
-  let inString = false;
+  let inString = false
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
+    const ch = text[i]
     if (inString) {
       if (ch === '"') {
-        inString = false;
+        inString = false
       } else if (ch === "\\") {
-        i++; // skip escaped char
+        i++ // skip escaped char
       }
-      continue;
+      continue
     }
     if (ch === '"') {
-      inString = true;
-      continue;
+      inString = true
+      continue
     }
     if (ch === "/" && i + 1 < text.length) {
-      const next = text[i + 1];
+      const next = text[i + 1]
       if (next === "/" || next === "*") {
-        return true;
+        return true
       }
     }
   }
-  return false;
+  return false
 }

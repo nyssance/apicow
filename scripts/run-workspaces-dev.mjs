@@ -6,52 +6,52 @@
  * Handles cleanup of child processes on exit.
  */
 
-import { spawn } from "child_process";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import { spawn } from "child_process"
+import fs from "fs"
+import path from "path"
+import { fileURLToPath } from "url"
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.join(__dirname, "..");
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const rootDir = path.join(__dirname, "..")
 
 // Read root package.json to get workspaces
-const rootPkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
-const workspaces = rootPkg.workspaces || [];
+const rootPkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"))
+const workspaces = rootPkg.workspaces || []
 
-const requestedWorkspaces = process.argv.slice(2);
-const workspaceCandidates = requestedWorkspaces.length > 0 ? requestedWorkspaces : workspaces;
+const requestedWorkspaces = process.argv.slice(2)
+const workspaceCandidates = requestedWorkspaces.length > 0 ? requestedWorkspaces : workspaces
 
 // Find all candidate workspaces with a dev script
 const workspacesWithDev = workspaceCandidates.filter((ws) => {
-  const pkgPath = path.join(rootDir, ws, "package.json");
-  if (!fs.existsSync(pkgPath)) return false;
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-  return pkg.scripts?.dev != null;
-});
+  const pkgPath = path.join(rootDir, ws, "package.json")
+  if (!fs.existsSync(pkgPath)) return false
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"))
+  return pkg.scripts?.dev != null
+})
 
 if (workspacesWithDev.length === 0) {
-  console.log("No workspaces with dev script found");
-  process.exit(0);
+  console.log("No workspaces with dev script found")
+  process.exit(0)
 }
 
-console.log(`Starting dev for ${workspacesWithDev.length} workspaces...`);
+console.log(`Starting dev for ${workspacesWithDev.length} workspaces...`)
 
-const children = [];
+const children = []
 
 // Spawn all dev processes
 for (const ws of workspacesWithDev) {
-  const cwd = path.join(rootDir, ws);
+  const cwd = path.join(rootDir, ws)
   const child = spawn("npm", ["run", "dev"], {
     cwd,
     stdio: "inherit",
-    shell: process.platform === "win32",
-  });
+    shell: process.platform === "win32"
+  })
 
   child.on("error", (err) => {
-    console.error(`Error in ${ws}:`, err.message);
-  });
+    console.error(`Error in ${ws}:`, err.message)
+  })
 
-  children.push({ ws, child });
+  children.push({ ws, child })
 }
 
 // Cleanup function to kill all children
@@ -60,9 +60,9 @@ function cleanup() {
     if (child.exitCode === null) {
       // Process still running
       if (process.platform === "win32") {
-        spawn("taskkill", ["/pid", child.pid, "/f", "/t"], { shell: true });
+        spawn("taskkill", ["/pid", child.pid, "/f", "/t"], { shell: true })
       } else {
-        child.kill("SIGTERM");
+        child.kill("SIGTERM")
       }
     }
   }
@@ -70,16 +70,16 @@ function cleanup() {
 
 // Handle various exit signals
 process.on("SIGINT", () => {
-  cleanup();
-  process.exit(0);
-});
+  cleanup()
+  process.exit(0)
+})
 
 process.on("SIGTERM", () => {
-  cleanup();
-  process.exit(0);
-});
+  cleanup()
+  process.exit(0)
+})
 
-process.on("exit", cleanup);
+process.on("exit", cleanup)
 
 // Keep the process running
-process.stdin.resume();
+process.stdin.resume()

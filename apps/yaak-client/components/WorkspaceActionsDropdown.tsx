@@ -1,66 +1,60 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { getModel, settingsAtom, workspacesAtom } from "@yaakapp-internal/models";
-import classNames from "classnames";
-import { useAtomValue } from "jotai";
-import { memo, useCallback, useMemo } from "react";
-import { openWorkspaceFromSyncDir } from "../commands/openWorkspaceFromSyncDir";
-import { openWorkspaceSettings } from "../commands/openWorkspaceSettings";
-import { switchWorkspace } from "../commands/switchWorkspace";
-import {
-  activeWorkspaceAtom,
-  activeWorkspaceIdAtom,
-  activeWorkspaceMetaAtom,
-} from "../hooks/useActiveWorkspace";
-import { useCreateWorkspace } from "../hooks/useCreateWorkspace";
-import { useDeleteSendHistory } from "../hooks/useDeleteSendHistory";
-import { useWorkspaceActions } from "../hooks/useWorkspaceActions";
-import { showDialog } from "../lib/dialog";
-import { importData } from "../lib/importData";
-import { jotaiStore } from "../lib/jotai";
-import { revealInFinderText } from "../lib/reveal";
-import { CloneGitRepositoryDialog } from "./CloneGitRepositoryDialog";
-import type { ButtonProps } from "./core/Button";
-import { Button } from "./core/Button";
-import type { DropdownItem } from "./core/Dropdown";
-import { Icon } from "@yaakapp-internal/ui";
-import type { RadioDropdownItem } from "./core/RadioDropdown";
-import { RadioDropdown } from "./core/RadioDropdown";
-import { SwitchWorkspaceDialog } from "./SwitchWorkspaceDialog";
-import { platform } from "@yaakapp-internal/platform";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { getModel, settingsAtom, workspacesAtom } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
+import { Icon } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtomValue } from "jotai"
+import { memo, useCallback, useMemo } from "react"
 
-type Props = Pick<ButtonProps, "className" | "justify" | "forDropdown" | "leftSlot">;
+import { openWorkspaceFromSyncDir } from "../commands/openWorkspaceFromSyncDir"
+import { openWorkspaceSettings } from "../commands/openWorkspaceSettings"
+import { switchWorkspace } from "../commands/switchWorkspace"
+import { activeWorkspaceAtom, activeWorkspaceIdAtom, activeWorkspaceMetaAtom } from "../hooks/useActiveWorkspace"
+import { useCreateWorkspace } from "../hooks/useCreateWorkspace"
+import { useDeleteSendHistory } from "../hooks/useDeleteSendHistory"
+import { useWorkspaceActions } from "../hooks/useWorkspaceActions"
+import { showDialog } from "../lib/dialog"
+import { importData } from "../lib/importData"
+import { jotaiStore } from "../lib/jotai"
+import { revealInFinderText } from "../lib/reveal"
+import { CloneGitRepositoryDialog } from "./CloneGitRepositoryDialog"
+import type { ButtonProps } from "./core/Button"
+import { Button } from "./core/Button"
+import type { DropdownItem } from "./core/Dropdown"
+import type { RadioDropdownItem } from "./core/RadioDropdown"
+import { RadioDropdown } from "./core/RadioDropdown"
+import { SwitchWorkspaceDialog } from "./SwitchWorkspaceDialog"
 
-export const WorkspaceActionsDropdown = memo(function WorkspaceActionsDropdown({
-  className,
-  ...buttonProps
-}: Props) {
-  const workspaces = useAtomValue(workspacesAtom);
-  const workspace = useAtomValue(activeWorkspaceAtom);
-  const createWorkspace = useCreateWorkspace();
-  const workspaceMeta = useAtomValue(activeWorkspaceMetaAtom);
-  const { mutate: deleteSendHistory } = useDeleteSendHistory();
-  const workspaceActions = useWorkspaceActions();
+type Props = Pick<ButtonProps, "className" | "justify" | "forDropdown" | "leftSlot">
+
+export const WorkspaceActionsDropdown = memo(function WorkspaceActionsDropdown({ className, ...buttonProps }: Props) {
+  const workspaces = useAtomValue(workspacesAtom)
+  const workspace = useAtomValue(activeWorkspaceAtom)
+  const createWorkspace = useCreateWorkspace()
+  const workspaceMeta = useAtomValue(activeWorkspaceMetaAtom)
+  const { mutate: deleteSendHistory } = useDeleteSendHistory()
+  const workspaceActions = useWorkspaceActions()
 
   const openCloneGitRepositoryDialog = useCallback(() => {
     showDialog({
       id: "clone-git-repository",
       size: "md",
       title: t("Clone Git Repository"),
-      render: ({ hide }) => <CloneGitRepositoryDialog hide={hide} />,
-    });
-  }, []);
+      render: ({ hide }) => <CloneGitRepositoryDialog hide={hide} />
+    })
+  }, [])
 
   const { workspaceItems, itemsAfter, itemsBefore } = useMemo<{
-    workspaceItems: RadioDropdownItem[];
-    itemsAfter: DropdownItem[];
-    itemsBefore: DropdownItem[];
+    workspaceItems: RadioDropdownItem[]
+    itemsAfter: DropdownItem[]
+    itemsBefore: DropdownItem[]
   }>(() => {
     const workspaceItems: RadioDropdownItem[] = workspaces.map((w) => ({
       key: w.id,
       label: w.name,
       value: w.id,
-      leftSlot: w.id === workspace?.id ? <Icon icon="check" /> : <Icon icon="empty" />,
-    }));
+      leftSlot: w.id === workspace?.id ? <Icon icon="check" /> : <Icon icon="empty" />
+    }))
 
     const itemsBefore: DropdownItem[] = [
       {
@@ -70,7 +64,7 @@ export const WorkspaceActionsDropdown = memo(function WorkspaceActionsDropdown({
           {
             label: t("Create Empty"),
             leftSlot: <Icon icon="plus_circle" />,
-            onSelect: createWorkspace,
+            onSelect: createWorkspace
           },
           {
             label: t("Open Folder"),
@@ -79,59 +73,59 @@ export const WorkspaceActionsDropdown = memo(function WorkspaceActionsDropdown({
               const dir = await platform.dialog.open({
                 title: t("Select Workspace Directory"),
                 directory: true,
-                multiple: false,
-              });
+                multiple: false
+              })
 
-              if (dir == null) return;
-              openWorkspaceFromSyncDir.mutate(dir);
-            },
+              if (dir == null) return
+              openWorkspaceFromSyncDir.mutate(dir)
+            }
           },
           {
             label: t("Clone Git Repository"),
             leftSlot: <Icon icon="hard_drive_download" />,
-            onSelect: openCloneGitRepositoryDialog,
+            onSelect: openCloneGitRepositoryDialog
           },
           {
             label: t("Import Data"),
             leftSlot: <Icon icon="folder_input" />,
-            onSelect: () => importData.mutate(),
-          },
-        ],
-      },
-    ];
+            onSelect: () => importData.mutate()
+          }
+        ]
+      }
+    ]
     const itemsAfter: DropdownItem[] = [
       ...workspaceActions.map((a) => ({
         label: a.label,
         leftSlot: <Icon icon={a.icon ?? "empty"} />,
         onSelect: async () => {
-          if (workspace != null) await a.call(workspace);
-        },
+          if (workspace != null) await a.call(workspace)
+        }
       })),
       ...(workspaceActions.length > 0 ? [{ type: "separator" as const }] : []),
       {
         label: t("Workspace Settings"),
         leftSlot: <Icon icon="settings" />,
         hotKeyAction: "workspace_settings.show",
-        onSelect: openWorkspaceSettings,
+        onSelect: openWorkspaceSettings
       },
       {
         label: revealInFinderText,
         hidden: workspaceMeta == null || workspaceMeta.settingSyncDir == null,
         leftSlot: <Icon icon="folder_symlink" />,
         onSelect: async () => {
-          if (workspaceMeta?.settingSyncDir == null) return;
-          await platform.revealItemInDir(workspaceMeta.settingSyncDir);
-        },
+          if (workspaceMeta?.settingSyncDir == null) return
+          await platform.revealItemInDir(workspaceMeta.settingSyncDir)
+        }
       },
       {
         label: t("Clear Send History"),
         color: "warning",
         leftSlot: <Icon icon="history" />,
-        onSelect: deleteSendHistory,
-      },
-    ];
+        onSelect: deleteSendHistory
+      }
+    ]
 
-    return { workspaceItems, itemsAfter, itemsBefore };
+    return { workspaceItems, itemsAfter, itemsBefore }
   }, [
     workspaces,
     workspaceMeta,
@@ -141,34 +135,34 @@ export const WorkspaceActionsDropdown = memo(function WorkspaceActionsDropdown({
     workspace?.id,
     workspace,
     workspaceActions.map,
-    workspaceActions.length,
-  ]);
+    workspaceActions.length
+  ])
 
   const handleSwitchWorkspace = useCallback(async (workspaceId: string | null) => {
-    if (workspaceId == null) return;
+    if (workspaceId == null) return
 
-    const settings = jotaiStore.get(settingsAtom);
-    const activeWorkspaceId = jotaiStore.get(activeWorkspaceIdAtom);
+    const settings = jotaiStore.get(settingsAtom)
+    const activeWorkspaceId = jotaiStore.get(activeWorkspaceIdAtom)
     if (workspaceId === activeWorkspaceId) {
       // Always open a new window if the selected one is already active
-      switchWorkspace.mutate({ workspaceId, inNewWindow: true });
-      return;
+      switchWorkspace.mutate({ workspaceId, inNewWindow: true })
+      return
     }
     if (typeof settings.openWorkspaceNewWindow === "boolean") {
-      switchWorkspace.mutate({ workspaceId, inNewWindow: settings.openWorkspaceNewWindow });
-      return;
+      switchWorkspace.mutate({ workspaceId, inNewWindow: settings.openWorkspaceNewWindow })
+      return
     }
 
-    const workspace = getModel("workspace", workspaceId);
-    if (workspace == null) return;
+    const workspace = getModel("workspace", workspaceId)
+    if (workspace == null) return
 
     showDialog({
       id: "switch-workspace",
       size: "sm",
       title: t("Switch Workspace"),
-      render: ({ hide }) => <SwitchWorkspaceDialog workspace={workspace} hide={hide} />,
-    });
-  }, []);
+      render: ({ hide }) => <SwitchWorkspaceDialog workspace={workspace} hide={hide} />
+    })
+  }, [])
 
   return (
     <RadioDropdown
@@ -180,15 +174,11 @@ export const WorkspaceActionsDropdown = memo(function WorkspaceActionsDropdown({
     >
       <Button
         size="sm"
-        className={classNames(
-          className,
-          "text px-2! truncate",
-          workspace === null && "italic opacity-disabled",
-        )}
+        className={classNames(className, "text truncate px-2!", workspace === null && "opacity-disabled italic")}
         {...buttonProps}
       >
         {workspace?.name ?? t("Workspace")}
       </Button>
     </RadioDropdown>
-  );
-});
+  )
+})

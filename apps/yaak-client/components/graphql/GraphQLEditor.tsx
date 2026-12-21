@@ -1,67 +1,59 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpRequest } from "@yaakapp-internal/models";
-import { platform } from "@yaakapp-internal/platform";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpRequest } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
+import { Banner, FormattedError, Icon, useStateWithDeps } from "@yaakapp-internal/ui"
+import { useAtom } from "jotai"
+import { useCallback, useEffect, useMemo } from "react"
+import { useLocalStorage } from "react-use"
 
-import { useAtom } from "jotai";
-import { useCallback, useEffect, useMemo } from "react";
-import { useLocalStorage } from "react-use";
-import { useIntrospectGraphQL } from "../../hooks/useIntrospectGraphQL";
-import { showDialog } from "../../lib/dialog";
-import { Button } from "../core/Button";
-import type { DropdownItem } from "../core/Dropdown";
-import { Dropdown } from "../core/Dropdown";
-import type { EditorProps } from "../core/Editor/Editor";
-import { Editor } from "../core/Editor/LazyEditor";
-import { IconButton } from "../core/IconButton";
-import type { RadioDropdownItem } from "../core/RadioDropdown";
-import { RadioDropdown } from "../core/RadioDropdown";
-import { Banner, FormattedError, Icon, useStateWithDeps } from "@yaakapp-internal/ui";
-import { Separator } from "../core/Separator";
-import { tryFormatGraphql } from "../../lib/formatters";
-import { parseGraphQLOperationNames } from "../../lib/graphqlOperationNames";
-import { normalizeGraphQLBody } from "../../lib/requestBodyConversion";
-import { revealInFinderText } from "../../lib/reveal";
-import { showGraphQLDocExplorerAtom } from "./graphqlAtoms";
+import { useIntrospectGraphQL } from "../../hooks/useIntrospectGraphQL"
+import { showDialog } from "../../lib/dialog"
+import { tryFormatGraphql } from "../../lib/formatters"
+import { parseGraphQLOperationNames } from "../../lib/graphqlOperationNames"
+import { normalizeGraphQLBody } from "../../lib/requestBodyConversion"
+import { revealInFinderText } from "../../lib/reveal"
+import { Button } from "../core/Button"
+import type { DropdownItem } from "../core/Dropdown"
+import { Dropdown } from "../core/Dropdown"
+import type { EditorProps } from "../core/Editor/Editor"
+import { Editor } from "../core/Editor/LazyEditor"
+import { IconButton } from "../core/IconButton"
+import type { RadioDropdownItem } from "../core/RadioDropdown"
+import { RadioDropdown } from "../core/RadioDropdown"
+import { Separator } from "../core/Separator"
+import { showGraphQLDocExplorerAtom } from "./graphqlAtoms"
 
 type Props = Pick<EditorProps, "heightMode" | "className" | "forceUpdateKey"> & {
-  baseRequest: HttpRequest;
-  onChange: (body: HttpRequest["body"]) => void;
-  request: HttpRequest;
-};
+  baseRequest: HttpRequest
+  onChange: (body: HttpRequest["body"]) => void
+  request: HttpRequest
+}
 
-const OPERATION_NAME_NOT_SPECIFIED = "";
+const OPERATION_NAME_NOT_SPECIFIED = ""
 
 // How much of the end of a schema filename is pinned when middle-truncating it.
 // Enough to keep the extension and a little of the name before it.
-const FILE_NAME_TAIL_CHARS = 12;
+const FILE_NAME_TAIL_CHARS = 12
 
 export function GraphQLEditor(props: Props) {
   // There's some weirdness with stale onChange being called when switching requests, so we'll
   // key on the request ID as a workaround for now.
-  return <GraphQLEditorInner key={props.request.id} {...props} />;
+  return <GraphQLEditorInner key={props.request.id} {...props} />
 }
 
 function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProps }: Props) {
-  const [autoIntrospectDisabled, setAutoIntrospectDisabled] = useLocalStorage<
-    Record<string, boolean>
-  >("graphQLAutoIntrospectDisabled", {});
-  const {
-    schema,
-    isLoading,
-    error,
-    refetch,
-    clear,
-    loadFromFile,
-    reloadFromFile,
-    removeSchemaFile,
-    filePath,
-  } = useIntrospectGraphQL(baseRequest, {
-    disabled: autoIntrospectDisabled?.[baseRequest.id],
-  });
+  const [autoIntrospectDisabled, setAutoIntrospectDisabled] = useLocalStorage<Record<string, boolean>>(
+    "graphQLAutoIntrospectDisabled",
+    {}
+  )
+  const { schema, isLoading, error, refetch, clear, loadFromFile, reloadFromFile, removeSchemaFile, filePath } =
+    useIntrospectGraphQL(baseRequest, {
+      disabled: autoIntrospectDisabled?.[baseRequest.id]
+    })
 
   // Last path segment, for display only. The host owns real path semantics; this
   // just needs something short enough to label the divider with.
-  const fileName = useMemo(() => filePath?.split(/[/\\]/).pop() || filePath, [filePath]);
+  const fileName = useMemo(() => filePath?.split(/[/\\]/).pop() || filePath, [filePath])
 
   // Selecting a file is all it takes — the request's source becomes that file,
   // which is what keeps automatic introspection from overwriting it.
@@ -72,90 +64,87 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
       filters: [
         {
           name: "GraphQL Schema",
-          extensions: ["graphql", "graphqls", "gql", "json"],
-        },
-      ],
-    });
-    if (selected == null) return;
+          extensions: ["graphql", "graphqls", "gql", "json"]
+        }
+      ]
+    })
+    if (selected == null) return
 
-    await loadFromFile(selected);
-  }, [loadFromFile]);
+    await loadFromFile(selected)
+  }, [loadFromFile])
   const [currentBody, setCurrentBody] = useStateWithDeps<{
-    query: string;
-    variables: string | undefined;
-    operationName?: string;
+    query: string
+    variables: string | undefined
+    operationName?: string
   }>(() => {
     // Migrate text bodies to GraphQL format
     // NOTE: This is how GraphQL used to be stored
-    return normalizeGraphQLBody(request.body);
-  }, [extraEditorProps.forceUpdateKey]);
+    return normalizeGraphQLBody(request.body)
+  }, [extraEditorProps.forceUpdateKey])
 
-  const [isDocOpenRecord, setGraphqlDocStateAtomValue] = useAtom(showGraphQLDocExplorerAtom);
-  const isDocOpen = isDocOpenRecord[request.id] !== undefined;
-  const parsedOperationNames = useMemo(
-    () => parseGraphQLOperationNames(currentBody.query),
-    [currentBody.query],
-  );
-  const operationNames = useMemo(() => parsedOperationNames ?? [], [parsedOperationNames]);
+  const [isDocOpenRecord, setGraphqlDocStateAtomValue] = useAtom(showGraphQLDocExplorerAtom)
+  const isDocOpen = isDocOpenRecord[request.id] !== undefined
+  const parsedOperationNames = useMemo(() => parseGraphQLOperationNames(currentBody.query), [currentBody.query])
+  const operationNames = useMemo(() => parsedOperationNames ?? [], [parsedOperationNames])
 
   const handleChangeQuery = useCallback(
     (query: string) => {
       setCurrentBody(({ variables, operationName }) => {
-        const newBody = buildGraphQLBody({ query, variables, operationName });
-        onChange(newBody);
-        return newBody;
-      });
+        const newBody = buildGraphQLBody({ query, variables, operationName })
+        onChange(newBody)
+        return newBody
+      })
     },
-    [onChange, setCurrentBody],
-  );
+    [onChange, setCurrentBody]
+  )
 
   const handleChangeVariables = useCallback(
     (variables: string) => {
       setCurrentBody(({ query, operationName }) => {
-        const newBody = buildGraphQLBody({ query, variables, operationName });
-        onChange(newBody);
-        return newBody;
-      });
+        const newBody = buildGraphQLBody({ query, variables, operationName })
+        onChange(newBody)
+        return newBody
+      })
     },
-    [onChange, setCurrentBody],
-  );
+    [onChange, setCurrentBody]
+  )
 
   const handleChangeOperationName = useCallback(
     (operationName: string) => {
       setCurrentBody(({ query, variables }) => {
-        const newBody = buildGraphQLBody({ query, variables, operationName });
-        onChange(newBody);
-        return newBody;
-      });
+        const newBody = buildGraphQLBody({ query, variables, operationName })
+        onChange(newBody)
+        return newBody
+      })
     },
-    [onChange, setCurrentBody],
-  );
+    [onChange, setCurrentBody]
+  )
 
   useEffect(() => {
     if (parsedOperationNames == null) {
-      return;
+      return
     }
 
     if (currentBody.operationName === OPERATION_NAME_NOT_SPECIFIED) {
-      return;
+      return
     }
 
     if (currentBody.operationName && operationNames.includes(currentBody.operationName)) {
-      return;
+      return
     }
 
     // Keep the saved body aligned with the visible default, so send/copy use the selected operation.
-    const operationName = operationNames[0];
+    const operationName = operationNames[0]
     if (currentBody.operationName === operationName) {
-      return;
+      return
     }
 
     setCurrentBody(({ query, variables }) => {
-      const newBody = buildGraphQLBody({ query, variables, operationName });
-      onChange(newBody);
-      return newBody;
-    });
-  }, [currentBody.operationName, onChange, operationNames, parsedOperationNames, setCurrentBody]);
+      const newBody = buildGraphQLBody({ query, variables, operationName })
+      onChange(newBody)
+      return newBody
+    })
+  }, [currentBody.operationName, onChange, operationNames, parsedOperationNames, setCurrentBody])
 
   const actions = useMemo<EditorProps["actions"]>(
     () => [
@@ -169,12 +158,12 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
                 { type: "separator", label: t("Operation Name") },
                 {
                   label: <span className="text-text-subtle italic">{t("Not specified")}</span>,
-                  value: OPERATION_NAME_NOT_SPECIFIED,
+                  value: OPERATION_NAME_NOT_SPECIFIED
                 },
                 ...operationNames.map((operationName) => ({
                   label: operationName,
-                  value: operationName,
-                })),
+                  value: operationName
+                }))
               ] satisfies RadioDropdownItem<string>[]
             }
           >
@@ -198,8 +187,8 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
                       label: t("Clear Schema"),
                       onSelect: clear,
                       color: "danger",
-                      leftSlot: <Icon icon="trash" />,
-                    },
+                      leftSlot: <Icon icon="trash" />
+                    }
                   ]
                 : []) satisfies DropdownItem[]),
               {
@@ -212,7 +201,7 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
                     // Middle truncation: the head shrinks and ellipsizes while the
                     // tail is pinned, so the extension always survives. Full path
                     // on hover.
-                    <div className="flex min-w-0 max-w-[16rem] font-mono text-xs" title={filePath}>
+                    <div className="flex max-w-[16rem] min-w-0 font-mono text-xs" title={filePath}>
                       <span className="truncate">{fileName.slice(0, -FILE_NAME_TAIL_CHARS)}</span>
                       <span className="shrink-0">{fileName.slice(-FILE_NAME_TAIL_CHARS)}</span>
                     </div>
@@ -223,8 +212,8 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
                     : {
                         icon: "folder_symlink",
                         title: revealInFinderText,
-                        onClick: () => platform.revealItemInDir(filePath),
-                      },
+                        onClick: () => platform.revealItemInDir(filePath)
+                      }
               },
               {
                 hidden: !error,
@@ -243,11 +232,11 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
                           render: ({ hide }) => (
                             <>
                               <FormattedError>{error ?? "unknown"}</FormattedError>
-                              <div className="w-full my-4">
+                              <div className="my-4 w-full">
                                 <Button
                                   onClick={async () => {
-                                    hide();
-                                    await refetch();
+                                    hide()
+                                    await refetch()
                                   }}
                                   className="ml-auto"
                                   color="primary"
@@ -257,15 +246,15 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
                                 </Button>
                               </div>
                             </>
-                          ),
-                        });
+                          )
+                        })
                       }}
                     >
                       {t("View Error")}
                     </Button>
                   </Banner>
                 ),
-                type: "content",
+                type: "content"
               },
               {
                 // One refresh action for either source: re-read the file, or
@@ -275,20 +264,20 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
                 keepOpenOnSelect: true,
                 // Failures surface through the hook's error state either way.
                 onSelect: async () => {
-                  if (filePath != null) await reloadFromFile();
-                  else await refetch();
-                },
+                  if (filePath != null) await reloadFromFile()
+                  else await refetch()
+                }
               },
               {
                 label: filePath == null ? t("Load Schema from File…") : t("Load a Different File…"),
                 leftSlot: <Icon icon="import" />,
-                onSelect: handleLoadFromFile,
+                onSelect: handleLoadFromFile
               },
               {
                 hidden: filePath == null,
                 label: t("Stop Using File"),
                 leftSlot: <Icon icon="x" />,
-                onSelect: removeSchemaFile,
+                onSelect: removeSchemaFile
               },
               { type: "separator", label: t("Settings") },
               {
@@ -299,19 +288,15 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
                 onSelect: () => {
                   setAutoIntrospectDisabled({
                     ...autoIntrospectDisabled,
-                    [baseRequest.id]: !autoIntrospectDisabled?.[baseRequest.id],
-                  });
+                    [baseRequest.id]: !autoIntrospectDisabled?.[baseRequest.id]
+                  })
                 },
                 leftSlot: (
                   <Icon
-                    icon={
-                      autoIntrospectDisabled?.[baseRequest.id]
-                        ? "check_square_unchecked"
-                        : "check_square_checked"
-                    }
+                    icon={autoIntrospectDisabled?.[baseRequest.id] ? "check_square_unchecked" : "check_square_checked"}
                   />
-                ),
-              },
+                )
+              }
             ]}
           >
             <Button
@@ -345,11 +330,11 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
           onClick={() => {
             setGraphqlDocStateAtomValue((v) => ({
               ...v,
-              [request.id]: isDocOpen ? undefined : null,
-            }));
+              [request.id]: isDocOpen ? undefined : null
+            }))
           }}
         />
-      </div>,
+      </div>
     ],
     [
       schema,
@@ -370,12 +355,12 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
       baseRequest.id,
       setGraphqlDocStateAtomValue,
       request.id,
-      setAutoIntrospectDisabled,
-    ],
-  );
+      setAutoIntrospectDisabled
+    ]
+  )
 
   return (
-    <div className="h-full w-full grid grid-cols-1 grid-rows-[minmax(0,100%)_auto]">
+    <div className="grid h-full w-full grid-cols-1 grid-rows-[minmax(0,100%)_auto]">
       <Editor
         language="graphql"
         heightMode="auto"
@@ -388,7 +373,7 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
         stateKey={`graphql_body.${request.id}`}
         {...extraEditorProps}
       />
-      <div className="grid grid-rows-[auto_minmax(0,1fr)] grid-cols-1 min-h-20">
+      <div className="grid min-h-20 grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
         <Separator dashed className="pb-1">
           {t("Variables")}
         </Separator>
@@ -405,26 +390,22 @@ function GraphQLEditorInner({ request, onChange, baseRequest, ...extraEditorProp
         />
       </div>
     </div>
-  );
+  )
 }
 
-function buildGraphQLBody(body: {
-  query: string;
-  variables: string | undefined;
-  operationName?: string;
-}) {
+function buildGraphQLBody(body: { query: string; variables: string | undefined; operationName?: string }) {
   const result: {
-    query: string;
-    variables: string | undefined;
-    operationName?: string;
+    query: string
+    variables: string | undefined
+    operationName?: string
   } = {
     query: body.query,
-    variables: body.variables || undefined,
-  };
-
-  if (typeof body.operationName === "string") {
-    result.operationName = body.operationName;
+    variables: body.variables || undefined
   }
 
-  return result;
+  if (typeof body.operationName === "string") {
+    result.operationName = body.operationName
+  }
+
+  return result
 }

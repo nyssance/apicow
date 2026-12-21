@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const nord: Theme = {
   id: "nord",
@@ -16,17 +16,17 @@ export const nord: Theme = {
     success: "hsl(89,26%,66%)",
     notice: "hsl(40,66%,73%)",
     warning: "hsl(17,48%,64%)",
-    danger: "hsl(353,43%,56%)",
+    danger: "hsl(353,43%,56%)"
   },
   components: {
     sidebar: {
-      surface: "hsl(220,16%,22%)",
+      surface: "hsl(220,16%,22%)"
     },
     appHeader: {
-      surface: "hsl(220,14%,28%)",
-    },
-  },
-};
+      surface: "hsl(220,14%,28%)"
+    }
+  }
+}
 
 export const nordLight: Theme = {
   id: "nord-light",
@@ -44,17 +44,17 @@ export const nordLight: Theme = {
     success: "#28a745",
     notice: "#e36209",
     warning: "#e36209",
-    danger: "#cb2431",
+    danger: "#cb2431"
   },
   components: {
     sidebar: {
-      surface: "#e5e9f0",
+      surface: "#e5e9f0"
     },
     appHeader: {
-      surface: "#e5e9f0",
-    },
-  },
-};
+      surface: "#e5e9f0"
+    }
+  }
+}
 
 export const nordLightBrighter: Theme = {
   id: "nord-light-brighter",
@@ -72,14 +72,14 @@ export const nordLightBrighter: Theme = {
     success: "#28a745",
     notice: "#e36209",
     warning: "#e36209",
-    danger: "#cb2431",
+    danger: "#cb2431"
   },
   components: {
     sidebar: {
-      surface: "#f6f8fa",
+      surface: "#f6f8fa"
     },
     appHeader: {
-      surface: "#f6f8fa",
-    },
-  },
-};
+      surface: "#f6f8fa"
+    }
+  }
+}

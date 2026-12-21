@@ -1,7 +1,8 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { Color, Icon } from "@yaakapp/api";
-import * as z from "zod";
-import type { McpServerContext } from "../types.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+import type { Color, Icon } from "@yaakapp/api"
+import * as z from "zod"
+
+import type { McpServerContext } from "../types.js"
 
 const ICON_VALUES = [
   "alert_triangle",
@@ -12,8 +13,8 @@ const ICON_VALUES = [
   "info",
   "pin",
   "search",
-  "trash",
-] as const satisfies readonly Icon[];
+  "trash"
+] as const satisfies readonly Icon[]
 
 const COLOR_VALUES = [
   "primary",
@@ -22,8 +23,8 @@ const COLOR_VALUES = [
   "success",
   "notice",
   "warning",
-  "danger",
-] as const satisfies readonly Color[];
+  "danger"
+] as const satisfies readonly Color[]
 
 export function registerToastTools(server: McpServer, ctx: McpServerContext) {
   server.registerTool(
@@ -35,25 +36,25 @@ export function registerToastTools(server: McpServer, ctx: McpServerContext) {
         message: z.string().describe("The message to display"),
         icon: z.enum(ICON_VALUES).optional().describe("Icon name"),
         color: z.enum(COLOR_VALUES).optional().describe("Toast color"),
-        timeout: z.number().optional().describe("Timeout in milliseconds"),
-      },
+        timeout: z.number().optional().describe("Timeout in milliseconds")
+      }
     },
     async ({ message, icon, color, timeout }) => {
       await ctx.yaak.toast.show({
         message,
         icon,
         color,
-        timeout,
-      });
+        timeout
+      })
 
       return {
         content: [
           {
             type: "text" as const,
-            text: `✓ Toast shown: "${message}"`,
-          },
-        ],
-      };
-    },
-  );
+            text: `✓ Toast shown: "${message}"`
+          }
+        ]
+      }
+    }
+  )
 }

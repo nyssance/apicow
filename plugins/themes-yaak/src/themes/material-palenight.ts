@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const materialPalenight: Theme = {
   id: "material-palenight",
@@ -16,21 +16,21 @@ export const materialPalenight: Theme = {
     success: "#C3E88D",
     notice: "#FFCB6B",
     warning: "#F78C6C",
-    danger: "#ff5572",
+    danger: "#ff5572"
   },
   components: {
     dialog: {
-      surface: "#232635",
+      surface: "#232635"
     },
     sidebar: {
-      surface: "#292D3E",
+      surface: "#292D3E"
     },
     appHeader: {
-      surface: "#282C3D",
+      surface: "#282C3D"
     },
     responsePane: {
       surface: "#313850",
-      border: "#3a3f58",
+      border: "#3a3f58"
     },
     button: {
       primary: "#c792ea",
@@ -39,7 +39,7 @@ export const materialPalenight: Theme = {
       success: "#C3E88D",
       notice: "#FFCB6B",
       warning: "#F78C6C",
-      danger: "#ff5572",
-    },
-  },
-};
+      danger: "#ff5572"
+    }
+  }
+}

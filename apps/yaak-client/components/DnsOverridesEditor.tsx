@@ -1,82 +1,72 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { DnsOverride, Workspace } from "@yaakapp-internal/models";
-import { patchModel } from "@yaakapp-internal/models";
-import { fireAndForget } from "../lib/fireAndForget";
-import {
-  HStack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeaderCell,
-  TableRow,
-  VStack,
-} from "@yaakapp-internal/ui";
-import { useCallback, useId, useMemo } from "react";
-import { Button } from "./core/Button";
-import { Checkbox } from "./core/Checkbox";
-import { IconButton } from "./core/IconButton";
-import { PlainInput } from "./core/PlainInput";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { DnsOverride, Workspace } from "@yaakapp-internal/models"
+import { patchModel } from "@yaakapp-internal/models"
+import { HStack, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, VStack } from "@yaakapp-internal/ui"
+import { useCallback, useId, useMemo } from "react"
+
+import { fireAndForget } from "../lib/fireAndForget"
+import { Button } from "./core/Button"
+import { Checkbox } from "./core/Checkbox"
+import { IconButton } from "./core/IconButton"
+import { PlainInput } from "./core/PlainInput"
 
 interface Props {
-  workspace: Workspace;
+  workspace: Workspace
 }
 
 interface DnsOverrideWithId extends DnsOverride {
-  _id: string;
+  _id: string
 }
 
 export function DnsOverridesEditor({ workspace }: Props) {
-  const reactId = useId();
+  const reactId = useId()
 
   // Ensure each override has an internal ID for React keys
   const overridesWithIds = useMemo<DnsOverrideWithId[]>(() => {
     return workspace.settingDnsOverrides.map((override, index) => ({
       ...override,
-      _id: `${reactId}-${index}`,
-    }));
-  }, [workspace.settingDnsOverrides, reactId]);
+      _id: `${reactId}-${index}`
+    }))
+  }, [workspace.settingDnsOverrides, reactId])
 
   const handleChange = useCallback(
     (overrides: DnsOverride[]) => {
-      fireAndForget(patchModel(workspace, { settingDnsOverrides: overrides }));
+      fireAndForget(patchModel(workspace, { settingDnsOverrides: overrides }))
     },
-    [workspace],
-  );
+    [workspace]
+  )
 
   const handleAdd = useCallback(() => {
     const newOverride: DnsOverride = {
       hostname: "",
       ipv4: [""],
       ipv6: [],
-      enabled: true,
-    };
-    handleChange([...workspace.settingDnsOverrides, newOverride]);
-  }, [workspace.settingDnsOverrides, handleChange]);
+      enabled: true
+    }
+    handleChange([...workspace.settingDnsOverrides, newOverride])
+  }, [workspace.settingDnsOverrides, handleChange])
 
   const handleUpdate = useCallback(
     (index: number, update: Partial<DnsOverride>) => {
-      const updated = workspace.settingDnsOverrides.map((o, i) =>
-        i === index ? { ...o, ...update } : o,
-      );
-      handleChange(updated);
+      const updated = workspace.settingDnsOverrides.map((o, i) => (i === index ? { ...o, ...update } : o))
+      handleChange(updated)
     },
-    [workspace.settingDnsOverrides, handleChange],
-  );
+    [workspace.settingDnsOverrides, handleChange]
+  )
 
   const handleDelete = useCallback(
     (index: number) => {
-      const updated = workspace.settingDnsOverrides.filter((_, i) => i !== index);
-      handleChange(updated);
+      const updated = workspace.settingDnsOverrides.filter((_, i) => i !== index)
+      handleChange(updated)
     },
-    [workspace.settingDnsOverrides, handleChange],
-  );
+    [workspace.settingDnsOverrides, handleChange]
+  )
 
   return (
     <VStack space={3} className="pb-3">
       <div className="text-text-subtle text-sm">
         {t("Override DNS resolution for specific hostnames. This works like")}{" "}
-        <code className="text-text-subtlest bg-surface-highlight px-1 rounded-sm">/etc/hosts</code>{" "}
+        <code className="text-text-subtlest bg-surface-highlight rounded-sm px-1">/etc/hosts</code>{" "}
         {t("but only for requests made from this workspace.")}
       </div>
 
@@ -110,18 +100,18 @@ export function DnsOverridesEditor({ workspace }: Props) {
         </Button>
       </HStack>
     </VStack>
-  );
+  )
 }
 
 interface DnsOverrideRowProps {
-  override: DnsOverride;
-  onUpdate: (update: Partial<DnsOverride>) => void;
-  onDelete: () => void;
+  override: DnsOverride
+  onUpdate: (update: Partial<DnsOverride>) => void
+  onDelete: () => void
 }
 
 function DnsOverrideRow({ override, onUpdate, onDelete }: DnsOverrideRowProps) {
-  const ipv4Value = override.ipv4.join(", ");
-  const ipv6Value = override.ipv6.join(", ");
+  const ipv4Value = override.ipv4.join(", ")
+  const ipv6Value = override.ipv6.join(", ")
 
   return (
     <TableRow>
@@ -155,7 +145,7 @@ function DnsOverrideRow({ override, onUpdate, onDelete }: DnsOverrideRowProps) {
               ipv4: value
                 .split(",")
                 .map((s) => s.trim())
-                .filter(Boolean),
+                .filter(Boolean)
             })
           }
         />
@@ -172,20 +162,14 @@ function DnsOverrideRow({ override, onUpdate, onDelete }: DnsOverrideRowProps) {
               ipv6: value
                 .split(",")
                 .map((s) => s.trim())
-                .filter(Boolean),
+                .filter(Boolean)
             })
           }
         />
       </TableCell>
       <TableCell>
-        <IconButton
-          size="xs"
-          iconSize="sm"
-          icon="trash"
-          title={t("Delete override")}
-          onClick={onDelete}
-        />
+        <IconButton size="xs" iconSize="sm" icon="trash" title={t("Delete override")} onClick={onDelete} />
       </TableCell>
     </TableRow>
-  );
+  )
 }

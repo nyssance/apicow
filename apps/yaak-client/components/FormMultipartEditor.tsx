@@ -1,13 +1,14 @@
-import type { HttpRequest } from "@yaakapp-internal/models";
-import { useCallback, useMemo } from "react";
-import type { Pair, PairEditorProps } from "./core/PairEditor";
-import { PairEditor } from "./core/PairEditor";
+import type { HttpRequest } from "@yaakapp-internal/models"
+import { useCallback, useMemo } from "react"
+
+import type { Pair, PairEditorProps } from "./core/PairEditor"
+import { PairEditor } from "./core/PairEditor"
 
 type Props = {
-  forceUpdateKey: string;
-  request: HttpRequest;
-  onChange: (body: HttpRequest["body"]) => void;
-};
+  forceUpdateKey: string
+  request: HttpRequest
+  onChange: (body: HttpRequest["body"]) => void
+}
 
 export function FormMultipartEditor({ request, forceUpdateKey, onChange }: Props) {
   const pairs = useMemo<Pair[]>(
@@ -19,10 +20,10 @@ export function FormMultipartEditor({ request, forceUpdateKey, onChange }: Props
         contentType: p.contentType,
         filename: p.filename,
         isFile: !!p.file,
-        id: p.id,
+        id: p.id
       })),
-    [request.body.form],
-  );
+    [request.body.form]
+  )
 
   const handleChange = useCallback<PairEditorProps["onChange"]>(
     (pairs) =>
@@ -34,11 +35,11 @@ export function FormMultipartEditor({ request, forceUpdateKey, onChange }: Props
           filename: p.filename,
           file: p.isFile ? p.value : undefined,
           value: p.isFile ? undefined : p.value,
-          id: p.id,
-        })),
+          id: p.id
+        }))
       }),
-    [onChange],
-  );
+    [onChange]
+  )
 
   return (
     <PairEditor
@@ -53,5 +54,5 @@ export function FormMultipartEditor({ request, forceUpdateKey, onChange }: Props
       forceUpdateKey={forceUpdateKey}
       stateKey={`multipart.${request.id}`}
     />
-  );
+  )
 }

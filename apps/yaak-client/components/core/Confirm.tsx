@@ -1,42 +1,37 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { Color } from "@yaakapp-internal/plugins";
-import type { FormEvent } from "react";
-import { useId, useState } from "react";
-import { CopyIconButton } from "../CopyIconButton";
-import { DialogFooter } from "./Dialog";
-import { PlainInput } from "./PlainInput";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { Color } from "@yaakapp-internal/plugins"
+import type { FormEvent } from "react"
+import { useId, useState } from "react"
+
+import { CopyIconButton } from "../CopyIconButton"
+import { DialogFooter } from "./Dialog"
+import { PlainInput } from "./PlainInput"
 
 export interface ConfirmProps {
-  onHide: () => void;
-  onResult: (result: boolean) => void;
-  confirmText?: string;
-  requireTyping?: string;
-  color?: Color;
+  onHide: () => void
+  onResult: (result: boolean) => void
+  confirmText?: string
+  requireTyping?: string
+  color?: Color
 }
 
-export function Confirm({
-  onHide,
-  onResult,
-  confirmText,
-  requireTyping,
-  color = "primary",
-}: ConfirmProps) {
-  const [confirm, setConfirm] = useState<string>("");
-  const formId = useId();
+export function Confirm({ onHide, onResult, confirmText, requireTyping, color = "primary" }: ConfirmProps) {
+  const [confirm, setConfirm] = useState<string>("")
+  const formId = useId()
   const handleHide = () => {
-    onResult(false);
-    onHide();
-  };
+    onResult(false)
+    onHide()
+  }
 
-  const didConfirm = !requireTyping || confirm === requireTyping;
+  const didConfirm = !requireTyping || confirm === requireTyping
 
   const handleSuccess = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+    e.preventDefault()
     if (didConfirm) {
-      onResult(true);
-      onHide();
+      onResult(true)
+      onHide()
     }
-  };
+  }
 
   return (
     <form id={formId} className="flex flex-col" onSubmit={handleSuccess}>
@@ -72,10 +67,10 @@ export function Confirm({
             color,
             form: formId,
             disabled: !didConfirm,
-            autoFocus: !requireTyping,
-          },
+            autoFocus: !requireTyping
+          }
         ]}
       />
     </form>
-  );
+  )
 }

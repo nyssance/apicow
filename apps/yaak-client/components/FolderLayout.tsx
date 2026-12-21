@@ -1,58 +1,53 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { Folder, GrpcRequest, HttpRequest, WebsocketRequest } from "@yaakapp-internal/models";
-import { foldersAtom } from "@yaakapp-internal/models";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { Folder, GrpcRequest, HttpRequest, WebsocketRequest } from "@yaakapp-internal/models"
+import { foldersAtom } from "@yaakapp-internal/models"
 import {
   Heading,
   HStack,
-  Icon,
-  LoadingIcon,
   HttpResponseDurationTag,
   HttpStatusTag,
-  SizeTag,
-} from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { useAtomValue } from "jotai";
-import type { CSSProperties, ReactNode } from "react";
-import { useCallback, useMemo } from "react";
-import { allRequestsAtom } from "../hooks/useAllRequests";
-import { useFolderActions } from "../hooks/useFolderActions";
-import { useLatestHttpResponse } from "../hooks/useLatestHttpResponse";
-import { sendAnyHttpRequest } from "../hooks/useSendAnyHttpRequest";
-import { showDialog } from "../lib/dialog";
-import { resolvedModelName } from "../lib/resolvedModelName";
-import { router } from "../lib/router";
-import { Button } from "./core/Button";
-import { IconButton } from "./core/IconButton";
-import { Separator } from "./core/Separator";
-import { HttpResponsePane } from "./HttpResponsePane";
+  Icon,
+  LoadingIcon,
+  SizeTag
+} from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtomValue } from "jotai"
+import type { CSSProperties, ReactNode } from "react"
+import { useCallback, useMemo } from "react"
+
+import { allRequestsAtom } from "../hooks/useAllRequests"
+import { useFolderActions } from "../hooks/useFolderActions"
+import { useLatestHttpResponse } from "../hooks/useLatestHttpResponse"
+import { sendAnyHttpRequest } from "../hooks/useSendAnyHttpRequest"
+import { showDialog } from "../lib/dialog"
+import { resolvedModelName } from "../lib/resolvedModelName"
+import { router } from "../lib/router"
+import { Button } from "./core/Button"
+import { IconButton } from "./core/IconButton"
+import { Separator } from "./core/Separator"
+import { HttpResponsePane } from "./HttpResponsePane"
 
 interface Props {
-  folder: Folder;
-  style: CSSProperties;
+  folder: Folder
+  style: CSSProperties
 }
 
 export function FolderLayout({ folder, style }: Props) {
-  const folders = useAtomValue(foldersAtom);
-  const requests = useAtomValue(allRequestsAtom);
-  const folderActions = useFolderActions();
-  const sendAllAction = useMemo(
-    () => folderActions.find((a) => a.label === "Send All"),
-    [folderActions],
-  );
+  const folders = useAtomValue(foldersAtom)
+  const requests = useAtomValue(allRequestsAtom)
+  const folderActions = useFolderActions()
+  const sendAllAction = useMemo(() => folderActions.find((a) => a.label === "Send All"), [folderActions])
 
   const children = useMemo(() => {
-    return [
-      ...folders.filter((f) => f.folderId === folder.id),
-      ...requests.filter((r) => r.folderId === folder.id),
-    ];
-  }, [folder.id, folders, requests]);
+    return [...folders.filter((f) => f.folderId === folder.id), ...requests.filter((r) => r.folderId === folder.id)]
+  }, [folder.id, folders, requests])
 
   const handleSendAll = useCallback(() => {
-    void sendAllAction?.call(folder);
-  }, [sendAllAction, folder]);
+    void sendAllAction?.call(folder)
+  }, [sendAllAction, folder])
 
   return (
-    <div style={style} className="p-6 pt-4 overflow-y-auto @container">
+    <div style={style} className="@container overflow-y-auto p-6 pt-4">
       <HStack space={2} alignItems="center">
         <Icon icon="folder" size="xl" color="secondary" />
         <Heading level={1}>{resolvedModelName(folder)}</Heading>
@@ -70,50 +65,45 @@ export function FolderLayout({ folder, style }: Props) {
         </HStack>
       </HStack>
       <Separator className="mt-3 mb-8" />
-      <div className="grid grid-cols-1 @lg:grid-cols-2 @4xl:grid-cols-3 gap-4 min-w-0">
+      <div className="grid min-w-0 grid-cols-1 gap-4 @lg:grid-cols-2 @4xl:grid-cols-3">
         {children.map((child) => (
           <ChildCard key={child.id} child={child} />
         ))}
       </div>
     </div>
-  );
+  )
 }
 
 function ChildCard({ child }: { child: Folder | HttpRequest | GrpcRequest | WebsocketRequest }) {
-  let card: ReactNode;
+  let card: ReactNode
   if (child.model === "folder") {
-    card = <FolderCard folder={child} />;
+    card = <FolderCard folder={child} />
   } else if (child.model === "http_request") {
-    card = <HttpRequestCard request={child} />;
+    card = <HttpRequestCard request={child} />
   } else if (child.model === "grpc_request") {
-    card = <RequestCard request={child} />;
+    card = <RequestCard request={child} />
   } else if (child.model === "websocket_request") {
-    card = <RequestCard request={child} />;
+    card = <RequestCard request={child} />
   } else {
-    card = <div>{t("Unknown model")}</div>;
+    card = <div>{t("Unknown model")}</div>
   }
 
   const navigate = useCallback(async () => {
     await router.navigate({
       to: "/workspaces/$workspaceId",
       params: { workspaceId: child.workspaceId },
-      search: (prev) => ({ ...prev, request_id: child.id }),
-    });
-  }, [child.id, child.workspaceId]);
+      search: (prev) => ({ ...prev, request_id: child.id })
+    })
+  }, [child.id, child.workspaceId])
 
   return (
-    <div
-      className={classNames(
-        "rounded-lg bg-surface-highlight p-3 pt-1 border border-border",
-        "flex flex-col gap-3",
-      )}
-    >
+    <div className={classNames("bg-surface-highlight border-border rounded-lg border p-3 pt-1", "flex flex-col gap-3")}>
       <HStack space={2}>
         {child.model === "folder" && <Icon icon="folder" size="lg" />}
         <Heading className="truncate" level={2}>
           {resolvedModelName(child)}
         </Heading>
-        <HStack space={0.5} className="ml-auto -mr-1.5">
+        <HStack space={0.5} className="-mr-1.5 ml-auto">
           <IconButton
             color="custom"
             title={t("Send Request")}
@@ -129,14 +119,14 @@ function ChildCard({ child }: { child: Folder | HttpRequest | GrpcRequest | Webs
             icon="send_horizontal"
             className="opacity-70 hover:opacity-100"
             onClick={() => {
-              sendAnyHttpRequest.mutate(child.id);
+              sendAnyHttpRequest.mutate(child.id)
             }}
           />
         </HStack>
       </HStack>
       <div className="text-text-subtle">{card}</div>
     </div>
-  );
+  )
 }
 
 function FolderCard({ folder }: { folder: Folder }) {
@@ -149,45 +139,45 @@ function FolderCard({ folder }: { folder: Folder }) {
             to: "/workspaces/$workspaceId",
             params: { workspaceId: folder.workspaceId },
             search: (prev) => {
-              return { ...prev, request_id: null, folder_id: folder.id };
-            },
-          });
+              return { ...prev, request_id: null, folder_id: folder.id }
+            }
+          })
         }}
       >
         {t("Open")}
       </Button>
     </div>
-  );
+  )
 }
 
 function RequestCard({ request }: { request: HttpRequest | GrpcRequest | WebsocketRequest }) {
-  return <div>TODO {request.id}</div>;
+  return <div>TODO {request.id}</div>
 }
 
 function HttpRequestCard({ request }: { request: HttpRequest }) {
-  const latestResponse = useLatestHttpResponse(request.id);
+  const latestResponse = useLatestHttpResponse(request.id)
 
   return (
-    <div className="grid grid-rows-2 grid-cols-[minmax(0,1fr)] gap-2 overflow-hidden">
-      <code className="font-mono text-editor text-info border border-info rounded-sm px-2.5 py-0.5 truncate w-full min-w-0">
+    <div className="grid grid-cols-[minmax(0,1fr)] grid-rows-2 gap-2 overflow-hidden">
+      <code className="text-editor text-info border-info w-full min-w-0 truncate rounded-sm border px-2.5 py-0.5 font-mono">
         {request.method} {request.url}
       </code>
       {latestResponse ? (
         <button
-          className="block mr-auto"
+          className="mr-auto block"
           type="button"
           tabIndex={-1}
           onClick={(e) => {
-            e.stopPropagation();
+            e.stopPropagation()
             showDialog({
               id: "response-preview",
               title: t("Response Preview"),
               size: "md",
               className: "h-full",
               render: () => {
-                return <HttpResponsePane activeRequestId={request.id} />;
-              },
-            });
+                return <HttpResponsePane activeRequestId={request.id} />
+              }
+            })
           }}
         >
           <HStack
@@ -195,8 +185,8 @@ function HttpRequestCard({ request }: { request: HttpRequest }) {
             alignItems="center"
             className={classNames(
               "cursor-default select-none",
-              "whitespace-nowrap w-full pl-3 overflow-x-auto font-mono text-sm hide-scrollbars",
-              "font-mono text-editor border rounded-sm px-1.5 py-0.5 truncate w-full",
+              "hide-scrollbars w-full overflow-x-auto pl-3 font-mono text-sm whitespace-nowrap",
+              "text-editor w-full truncate rounded-sm border px-1.5 py-0.5 font-mono"
             )}
           >
             {latestResponse.state !== "closed" && <LoadingIcon size="sm" />}
@@ -214,5 +204,5 @@ function HttpRequestCard({ request }: { request: HttpRequest }) {
         <div>{t("No Responses")}</div>
       )}
     </div>
-  );
+  )
 }

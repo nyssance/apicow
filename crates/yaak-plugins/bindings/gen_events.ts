@@ -623,6 +623,7 @@ export type Icon =
   | "info"
   | "pin"
   | "search"
+  | "send_horizontal"
   | "trash"
   | "_unknown";
 

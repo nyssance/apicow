@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
-import type { RenderPurpose } from "@yaakapp-internal/plugins";
-import { useAtomValue } from "jotai";
-import { minPromiseMillis } from "../lib/minPromiseMillis";
-import { rpc } from "../lib/rpc";
-import { useActiveEnvironment } from "./useActiveEnvironment";
-import { activeWorkspaceIdAtom } from "./useActiveWorkspace";
+import { useQuery } from "@tanstack/react-query"
+import type { RenderPurpose } from "@yaakapp-internal/plugins"
+import { useAtomValue } from "jotai"
+
+import { minPromiseMillis } from "../lib/minPromiseMillis"
+import { rpc } from "../lib/rpc"
+import { useActiveEnvironment } from "./useActiveEnvironment"
+import { activeWorkspaceIdAtom } from "./useActiveWorkspace"
 
 export function useRenderTemplate({
   template,
@@ -12,28 +13,24 @@ export function useRenderTemplate({
   purpose,
   refreshKey,
   ignoreError,
-  preservePreviousValue,
+  preservePreviousValue
 }: {
-  template: string;
-  enabled: boolean;
-  purpose: RenderPurpose;
-  refreshKey?: string | null;
-  ignoreError?: boolean;
-  preservePreviousValue?: boolean;
+  template: string
+  enabled: boolean
+  purpose: RenderPurpose
+  refreshKey?: string | null
+  ignoreError?: boolean
+  preservePreviousValue?: boolean
 }) {
-  const workspaceId = useAtomValue(activeWorkspaceIdAtom) ?? "n/a";
-  const environmentId = useActiveEnvironment()?.id ?? null;
+  const workspaceId = useAtomValue(activeWorkspaceIdAtom) ?? "n/a"
+  const environmentId = useActiveEnvironment()?.id ?? null
   return useQuery<string>({
     refetchOnWindowFocus: false,
     enabled,
     placeholderData: preservePreviousValue ? (prev) => prev : undefined,
     queryKey: ["render_template", workspaceId, environmentId, refreshKey, purpose, ignoreError],
-    queryFn: () =>
-      minPromiseMillis(
-        renderTemplate({ template, workspaceId, environmentId, purpose, ignoreError }),
-        300,
-      ),
-  });
+    queryFn: () => minPromiseMillis(renderTemplate({ template, workspaceId, environmentId, purpose, ignoreError }), 300)
+  })
 }
 
 export async function renderTemplate({
@@ -41,31 +38,31 @@ export async function renderTemplate({
   workspaceId,
   environmentId,
   purpose,
-  ignoreError,
+  ignoreError
 }: {
-  template: string;
-  workspaceId: string;
-  environmentId: string | null;
-  purpose: RenderPurpose;
-  ignoreError?: boolean;
+  template: string
+  workspaceId: string
+  environmentId: string | null
+  purpose: RenderPurpose
+  ignoreError?: boolean
 }): Promise<string> {
   return rpc("cmd_render_template", {
     template,
     workspaceId,
     environmentId,
     purpose,
-    ignoreError,
-  });
+    ignoreError
+  })
 }
 
 export async function decryptTemplate({
   template,
   workspaceId,
-  environmentId,
+  environmentId
 }: {
-  template: string;
-  workspaceId: string;
-  environmentId: string | null;
+  template: string
+  workspaceId: string
+  environmentId: string | null
 }): Promise<string> {
-  return rpc("cmd_decrypt_template", { template, workspaceId, environmentId });
+  return rpc("cmd_decrypt_template", { template, workspaceId, environmentId })
 }

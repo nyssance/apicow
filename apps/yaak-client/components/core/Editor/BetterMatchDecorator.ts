@@ -1,4 +1,4 @@
-import { type DecorationSet, MatchDecorator, type ViewUpdate } from "@codemirror/view";
+import { type DecorationSet, MatchDecorator, type ViewUpdate } from "@codemirror/view"
 
 /**
  * This is a custom MatchDecorator that will not decorate a match if the selection is inside it
@@ -6,8 +6,8 @@ import { type DecorationSet, MatchDecorator, type ViewUpdate } from "@codemirror
 export class BetterMatchDecorator extends MatchDecorator {
   override updateDeco(update: ViewUpdate, deco: DecorationSet): DecorationSet {
     if (!update.startState.selection.eq(update.state.selection)) {
-      return super.createDeco(update.view);
+      return super.createDeco(update.view)
     }
-    return super.updateDeco(update, deco);
+    return super.updateDeco(update, deco)
   }
 }

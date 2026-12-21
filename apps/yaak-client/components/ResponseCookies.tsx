@@ -1,122 +1,123 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpResponse } from "@yaakapp-internal/models";
-import classNames from "classnames";
-import { useMemo } from "react";
-import type { JSX } from "react/jsx-runtime";
-import { useHttpResponseEvents } from "../hooks/useHttpResponseEvents";
-import { DetailsBanner } from "./core/DetailsBanner";
-import { KeyValueRow } from "./core/KeyValueRow";
-import { CountBadge, KeyValueRows } from "@yaakapp-internal/ui";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpResponse } from "@yaakapp-internal/models"
+import { CountBadge, KeyValueRows } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useMemo } from "react"
+import type { JSX } from "react/jsx-runtime"
+
+import { useHttpResponseEvents } from "../hooks/useHttpResponseEvents"
+import { DetailsBanner } from "./core/DetailsBanner"
+import { KeyValueRow } from "./core/KeyValueRow"
 
 interface Props {
-  response: HttpResponse;
+  response: HttpResponse
 }
 
 interface ParsedCookie {
-  name: string;
-  value: string;
-  domain?: string;
-  path?: string;
-  expires?: string;
-  maxAge?: string;
-  secure?: boolean;
-  httpOnly?: boolean;
-  sameSite?: string;
-  isDeleted?: boolean;
+  name: string
+  value: string
+  domain?: string
+  path?: string
+  expires?: string
+  maxAge?: string
+  secure?: boolean
+  httpOnly?: boolean
+  sameSite?: string
+  isDeleted?: boolean
 }
 
 function parseCookieHeader(cookieHeader: string): Array<{ name: string; value: string }> {
   // Parse "Cookie: name=value; name2=value2" format
   return cookieHeader.split(";").map((pair) => {
-    const [name = "", ...valueParts] = pair.split("=");
+    const [name = "", ...valueParts] = pair.split("=")
     return {
       name: name.trim(),
-      value: valueParts.join("=").trim(),
-    };
-  });
+      value: valueParts.join("=").trim()
+    }
+  })
 }
 
 function parseSetCookieHeader(setCookieHeader: string): ParsedCookie {
   // Parse "Set-Cookie: name=value; Domain=...; Path=..." format
-  const parts = setCookieHeader.split(";").map((p) => p.trim());
-  const [nameValue = "", ...attributes] = parts;
-  const [name = "", ...valueParts] = nameValue.split("=");
+  const parts = setCookieHeader.split(";").map((p) => p.trim())
+  const [nameValue = "", ...attributes] = parts
+  const [name = "", ...valueParts] = nameValue.split("=")
 
   const cookie: ParsedCookie = {
     name: name.trim(),
-    value: valueParts.join("=").trim(),
-  };
+    value: valueParts.join("=").trim()
+  }
 
   for (const attr of attributes) {
-    const [key = "", val] = attr.split("=").map((s) => s.trim());
-    const lowerKey = key.toLowerCase();
+    const [key = "", val] = attr.split("=").map((s) => s.trim())
+    const lowerKey = key.toLowerCase()
 
-    if (lowerKey === "domain") cookie.domain = val;
-    else if (lowerKey === "path") cookie.path = val;
-    else if (lowerKey === "expires") cookie.expires = val;
-    else if (lowerKey === "max-age") cookie.maxAge = val;
-    else if (lowerKey === "secure") cookie.secure = true;
-    else if (lowerKey === "httponly") cookie.httpOnly = true;
-    else if (lowerKey === "samesite") cookie.sameSite = val;
+    if (lowerKey === "domain") cookie.domain = val
+    else if (lowerKey === "path") cookie.path = val
+    else if (lowerKey === "expires") cookie.expires = val
+    else if (lowerKey === "max-age") cookie.maxAge = val
+    else if (lowerKey === "secure") cookie.secure = true
+    else if (lowerKey === "httponly") cookie.httpOnly = true
+    else if (lowerKey === "samesite") cookie.sameSite = val
   }
 
   // Detect if cookie is being deleted
   if (cookie.maxAge !== undefined) {
-    const maxAgeNum = Number.parseInt(cookie.maxAge, 10);
+    const maxAgeNum = Number.parseInt(cookie.maxAge, 10)
     if (!Number.isNaN(maxAgeNum) && maxAgeNum <= 0) {
-      cookie.isDeleted = true;
+      cookie.isDeleted = true
     }
   } else if (cookie.expires !== undefined) {
     // Check if expires date is in the past
     try {
-      const expiresDate = new Date(cookie.expires);
+      const expiresDate = new Date(cookie.expires)
       if (expiresDate.getTime() < Date.now()) {
-        cookie.isDeleted = true;
+        cookie.isDeleted = true
       }
     } catch {
       // Invalid date, ignore
     }
   }
 
-  return cookie;
+  return cookie
 }
 
 export function ResponseCookies({ response }: Props) {
-  const { data: events } = useHttpResponseEvents(response);
+  const { data: events } = useHttpResponseEvents(response)
 
   const { sentCookies, receivedCookies } = useMemo(() => {
-    if (!events) return { sentCookies: [], receivedCookies: [] };
+    if (!events) return { sentCookies: [], receivedCookies: [] }
 
     // Use Maps to deduplicate by cookie name (latest value wins)
-    const sentMap = new Map<string, { name: string; value: string }>();
-    const receivedMap = new Map<string, ParsedCookie>();
+    const sentMap = new Map<string, { name: string; value: string }>()
+    const receivedMap = new Map<string, ParsedCookie>()
 
     for (const event of events) {
-      const e = event.event;
+      const e = event.event
 
       // Cookie headers sent (header_up with name=cookie)
       if (e.type === "header_up" && e.name.toLowerCase() === "cookie") {
-        const cookies = parseCookieHeader(e.value);
+        const cookies = parseCookieHeader(e.value)
         for (const cookie of cookies) {
-          sentMap.set(cookie.name, cookie);
+          sentMap.set(cookie.name, cookie)
         }
       }
 
       // Set-Cookie headers received (header_down with name=set-cookie)
       if (e.type === "header_down" && e.name.toLowerCase() === "set-cookie") {
-        const cookie = parseSetCookieHeader(e.value);
-        receivedMap.set(cookie.name, cookie);
+        const cookie = parseSetCookieHeader(e.value)
+        receivedMap.set(cookie.name, cookie)
       }
     }
 
     return {
       sentCookies: Array.from(sentMap.values()),
-      receivedCookies: Array.from(receivedMap.values()),
-    };
-  }, [events]);
+      receivedCookies: Array.from(receivedMap.values())
+    }
+  }, [events])
 
   return (
-    <div className="overflow-auto h-full pb-4 gap-y-3 flex flex-col pr-0.5">
+    <div className="flex h-full flex-col gap-y-3 overflow-auto pr-0.5 pb-4">
       <DetailsBanner
         defaultOpen
         storageKey={`${response.requestId}.sent_cookies`}
@@ -158,19 +159,19 @@ export function ResponseCookies({ response }: Props) {
             {receivedCookies.map((cookie, i) => (
               // oxlint-disable-next-line react/no-array-index-key
               <div key={i} className="flex flex-col gap-1">
-                <div className="flex items-center gap-2 my-1">
+                <div className="my-1 flex items-center gap-2">
                   <span
                     className={classNames(
-                      "font-mono text-editor select-auto cursor-auto",
-                      cookie.isDeleted ? "line-through opacity-60 text-text-subtle" : "text-text",
+                      "text-editor cursor-auto font-mono select-auto",
+                      cookie.isDeleted ? "text-text-subtle line-through opacity-60" : "text-text"
                     )}
                   >
                     {cookie.name}
-                    <span className="text-text-subtlest select-auto cursor-auto mx-0.5">=</span>
+                    <span className="text-text-subtlest mx-0.5 cursor-auto select-auto">=</span>
                     {cookie.value}
                   </span>
                   {cookie.isDeleted && (
-                    <span className="text-xs font-sans text-danger bg-danger/10 px-1.5 py-0.5 rounded-sm">
+                    <span className="text-danger bg-danger/10 rounded-sm px-1.5 py-0.5 font-sans text-xs">
                       {t("Deleted")}
                     </span>
                   )}
@@ -211,7 +212,7 @@ export function ResponseCookies({ response }: Props) {
                       <KeyValueRow labelColor="info" label="SameSite" key="sameSite">
                         {cookie.sameSite}
                       </KeyValueRow>
-                    ),
+                    )
                   ].filter((item): item is JSX.Element => Boolean(item))}
                 </KeyValueRows>
               </div>
@@ -220,9 +221,9 @@ export function ResponseCookies({ response }: Props) {
         )}
       </DetailsBanner>
     </div>
-  );
+  )
 }
 
 function NoCookies() {
-  return <span className="text-text-subtlest text-sm italic">{t("No Cookies")}</span>;
+  return <span className="text-text-subtlest text-sm italic">{t("No Cookies")}</span>
 }

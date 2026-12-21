@@ -1,14 +1,15 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpRequest } from "@yaakapp-internal/models";
-import { useCallback, useMemo } from "react";
-import type { Pair, PairEditorProps } from "./core/PairEditor";
-import { PairOrBulkEditor } from "./core/PairOrBulkEditor";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpRequest } from "@yaakapp-internal/models"
+import { useCallback, useMemo } from "react"
+
+import type { Pair, PairEditorProps } from "./core/PairEditor"
+import { PairOrBulkEditor } from "./core/PairOrBulkEditor"
 
 type Props = {
-  forceUpdateKey: string;
-  request: HttpRequest;
-  onChange: (headers: HttpRequest["body"]) => void;
-};
+  forceUpdateKey: string
+  request: HttpRequest
+  onChange: (headers: HttpRequest["body"]) => void
+}
 
 export function FormUrlencodedEditor({ request, forceUpdateKey, onChange }: Props) {
   const pairs = useMemo<Pair[]>(
@@ -17,16 +18,15 @@ export function FormUrlencodedEditor({ request, forceUpdateKey, onChange }: Prop
         enabled: !!p.enabled,
         name: p.name || "",
         value: p.value || "",
-        id: p.id,
+        id: p.id
       })),
-    [request.body.form],
-  );
+    [request.body.form]
+  )
 
   const handleChange = useCallback<PairEditorProps["onChange"]>(
-    (pairs) =>
-      onChange({ form: pairs.map((p) => ({ enabled: p.enabled, name: p.name, value: p.value })) }),
-    [onChange],
-  );
+    (pairs) => onChange({ form: pairs.map((p) => ({ enabled: p.enabled, name: p.name, value: p.value })) }),
+    [onChange]
+  )
 
   return (
     <PairOrBulkEditor
@@ -43,5 +43,5 @@ export function FormUrlencodedEditor({ request, forceUpdateKey, onChange }: Prop
       forceUpdateKey={forceUpdateKey}
       stateKey={`urlencoded.${request.id}`}
     />
-  );
+  )
 }

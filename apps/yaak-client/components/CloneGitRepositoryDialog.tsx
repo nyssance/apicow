@@ -1,87 +1,85 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { gitClone } from "@yaakapp-internal/git";
-import { Banner, VStack } from "@yaakapp-internal/ui";
-import { useId, useState } from "react";
-import { openWorkspaceFromSyncDir } from "../commands/openWorkspaceFromSyncDir";
-import { appInfo } from "../lib/appInfo";
-import { showErrorToast } from "../lib/toast";
-import { Checkbox } from "./core/Checkbox";
-import { DialogFooter } from "./core/Dialog";
-import { IconButton } from "./core/IconButton";
-import { PlainInput } from "./core/PlainInput";
-import { promptCredentials } from "./git/credentials";
-import { platform } from "@yaakapp-internal/platform";
+import { gitClone } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
+import { Banner, VStack } from "@yaakapp-internal/ui"
+import { useId, useState } from "react"
+
+import { openWorkspaceFromSyncDir } from "../commands/openWorkspaceFromSyncDir"
+import { appInfo } from "../lib/appInfo"
+import { showErrorToast } from "../lib/toast"
+import { Checkbox } from "./core/Checkbox"
+import { DialogFooter } from "./core/Dialog"
+import { IconButton } from "./core/IconButton"
+import { PlainInput } from "./core/PlainInput"
+import { promptCredentials } from "./git/credentials"
 
 interface Props {
-  hide: () => void;
+  hide: () => void
 }
 
 // Detect path separator from an existing path (defaults to /)
 function getPathSeparator(path: string): string {
-  return path.includes("\\") ? "\\" : "/";
+  return path.includes("\\") ? "\\" : "/"
 }
 
 export function CloneGitRepositoryDialog({ hide }: Props) {
-  const [url, setUrl] = useState<string>("");
-  const [baseDirectory, setBaseDirectory] = useState<string>(appInfo.defaultProjectDir);
-  const [directoryOverride, setDirectoryOverride] = useState<string | null>(null);
-  const [hasSubdirectory, setHasSubdirectory] = useState(false);
-  const [subdirectory, setSubdirectory] = useState<string>("");
-  const [isCloning, setIsCloning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const formId = useId();
+  const [url, setUrl] = useState<string>("")
+  const [baseDirectory, setBaseDirectory] = useState<string>(appInfo.defaultProjectDir)
+  const [directoryOverride, setDirectoryOverride] = useState<string | null>(null)
+  const [hasSubdirectory, setHasSubdirectory] = useState(false)
+  const [subdirectory, setSubdirectory] = useState<string>("")
+  const [isCloning, setIsCloning] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const formId = useId()
 
-  const repoName = extractRepoName(url);
-  const sep = getPathSeparator(baseDirectory);
-  const computedDirectory = repoName ? `${baseDirectory}${sep}${repoName}` : baseDirectory;
-  const directory = directoryOverride ?? computedDirectory;
-  const workspaceDirectory =
-    hasSubdirectory && subdirectory ? `${directory}${sep}${subdirectory}` : directory;
+  const repoName = extractRepoName(url)
+  const sep = getPathSeparator(baseDirectory)
+  const computedDirectory = repoName ? `${baseDirectory}${sep}${repoName}` : baseDirectory
+  const directory = directoryOverride ?? computedDirectory
+  const workspaceDirectory = hasSubdirectory && subdirectory ? `${directory}${sep}${subdirectory}` : directory
 
   const handleSelectDirectory = async () => {
     const dir = await platform.dialog.open({
       title: t("Select Directory"),
       directory: true,
-      multiple: false,
-    });
+      multiple: false
+    })
     if (dir != null) {
-      setBaseDirectory(dir);
-      setDirectoryOverride(null);
+      setBaseDirectory(dir)
+      setDirectoryOverride(null)
     }
-  };
+  }
 
   const handleClone = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!url || !directory) return;
+    e.preventDefault()
+    if (!url || !directory) return
 
-    setIsCloning(true);
-    setError(null);
+    setIsCloning(true)
+    setError(null)
 
     try {
-      const result = await gitClone(url, directory, promptCredentials);
+      const result = await gitClone(url, directory, promptCredentials)
 
       if (result.type === "needs_credentials") {
-        setError(
-          result.error ?? "Authentication failed. Please check your credentials and try again.",
-        );
-        return;
+        setError(result.error ?? "Authentication failed. Please check your credentials and try again.")
+        return
       }
 
       // Open the workspace from the cloned directory (or subdirectory)
-      await openWorkspaceFromSyncDir.mutateAsync(workspaceDirectory);
+      await openWorkspaceFromSyncDir.mutateAsync(workspaceDirectory)
 
-      hide();
+      hide()
     } catch (err) {
-      setError(String(err));
+      setError(String(err))
       showErrorToast({
         id: "git-clone-error",
         title: t("Clone Failed"),
-        message: String(err),
-      });
+        message: String(err)
+      })
     } finally {
-      setIsCloning(false);
+      setIsCloning(false)
     }
-  };
+  }
 
   return (
     <VStack as="form" id={formId} space={3} alignItems="start" onSubmit={handleClone}>
@@ -107,7 +105,7 @@ export function CloneGitRepositoryDialog({ hide }: Props) {
         rightSlot={
           <IconButton
             size="xs"
-            className="mr-0.5 h-auto! my-0.5"
+            className="my-0.5 mr-0.5 h-auto!"
             icon="folder"
             title={t("Browse")}
             onClick={handleSelectDirectory}
@@ -138,12 +136,12 @@ export function CloneGitRepositoryDialog({ hide }: Props) {
             color: "primary",
             form: formId,
             disabled: !url || !directory || isCloning,
-            isLoading: isCloning,
-          },
+            isLoading: isCloning
+          }
         ]}
       />
     </VStack>
-  );
+  )
 }
 
 function extractRepoName(url: string): string {
@@ -151,14 +149,14 @@ function extractRepoName(url: string): string {
   // https://github.com/user/repo.git
   // git@github.com:user/repo.git
   // https://github.com/user/repo
-  const match = url.match(/\/([^/]+?)(\.git)?$/);
+  const match = url.match(/\/([^/]+?)(\.git)?$/)
   if (match?.[1]) {
-    return match[1];
+    return match[1]
   }
   // Fallback for SSH-style URLs
-  const sshMatch = url.match(/:([^/]+?)(\.git)?$/);
+  const sshMatch = url.match(/:([^/]+?)(\.git)?$/)
   if (sshMatch?.[1]) {
-    return sshMatch[1];
+    return sshMatch[1]
   }
-  return "";
+  return ""
 }

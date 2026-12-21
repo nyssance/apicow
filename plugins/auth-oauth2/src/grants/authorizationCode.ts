@@ -1,25 +1,27 @@
-import { createHash, randomBytes } from "node:crypto";
-import type { Context } from "@yaakapp/api";
-import { getRedirectUrlViaExternalBrowser } from "../callbackServer";
-import type { CustomParams } from "../customParams";
-import { applyQueryParams, NO_CUSTOM_PARAMS } from "../customParams";
-import { fetchAccessToken } from "../fetchAccessToken";
-import { getOrRefreshAccessToken } from "../getOrRefreshAccessToken";
-import type { AccessToken, TokenStoreArgs } from "../store";
-import { getDataDirKey, storeToken } from "../store";
-import { extractCode } from "../util";
+import { createHash, randomBytes } from "node:crypto"
 
-export const PKCE_SHA256 = "S256";
-export const PKCE_PLAIN = "plain";
-export const DEFAULT_PKCE_METHOD = PKCE_SHA256;
+import type { Context } from "@yaakapp/api"
 
-export type CallbackType = "localhost" | "hosted";
+import { getRedirectUrlViaExternalBrowser } from "../callbackServer"
+import type { CustomParams } from "../customParams"
+import { applyQueryParams, NO_CUSTOM_PARAMS } from "../customParams"
+import { fetchAccessToken } from "../fetchAccessToken"
+import { getOrRefreshAccessToken } from "../getOrRefreshAccessToken"
+import type { AccessToken, TokenStoreArgs } from "../store"
+import { getDataDirKey, storeToken } from "../store"
+import { extractCode } from "../util"
+
+export const PKCE_SHA256 = "S256"
+export const PKCE_PLAIN = "plain"
+export const DEFAULT_PKCE_METHOD = PKCE_SHA256
+
+export type CallbackType = "localhost" | "hosted"
 
 export interface ExternalBrowserOptions {
-  useExternalBrowser: boolean;
-  callbackType: CallbackType;
+  useExternalBrowser: boolean
+  callbackType: CallbackType
   /** Port for localhost callback (only used when callbackType is 'localhost') */
-  callbackPort?: number;
+  callbackPort?: number
 }
 
 export async function getAuthorizationCode(
@@ -38,32 +40,32 @@ export async function getAuthorizationCode(
     pkce,
     tokenName,
     externalBrowser,
-    customParams = NO_CUSTOM_PARAMS,
+    customParams = NO_CUSTOM_PARAMS
   }: {
-    authorizationUrl: string;
-    accessTokenUrl: string;
-    clientId: string;
-    clientSecret: string;
-    redirectUri: string | null;
-    scope: string | null;
-    state: string | null;
-    audience: string | null;
-    credentialsInBody: boolean;
+    authorizationUrl: string
+    accessTokenUrl: string
+    clientId: string
+    clientSecret: string
+    redirectUri: string | null
+    scope: string | null
+    state: string | null
+    audience: string | null
+    credentialsInBody: boolean
     pkce: {
-      challengeMethod: string;
-      codeVerifier: string;
-    } | null;
-    tokenName: "access_token" | "id_token";
-    externalBrowser?: ExternalBrowserOptions;
-    customParams?: CustomParams;
-  },
+      challengeMethod: string
+      codeVerifier: string
+    } | null
+    tokenName: "access_token" | "id_token"
+    externalBrowser?: ExternalBrowserOptions
+    customParams?: CustomParams
+  }
 ): Promise<AccessToken> {
   const tokenArgs: TokenStoreArgs = {
     contextId,
     clientId,
     accessTokenUrl,
-    authorizationUrl: authorizationUrlRaw,
-  };
+    authorizationUrl: authorizationUrlRaw
+  }
 
   const token = await getOrRefreshAccessToken(ctx, tokenArgs, {
     accessTokenUrl,
@@ -72,70 +74,60 @@ export async function getAuthorizationCode(
     clientSecret,
     credentialsInBody,
     tokenName,
-    custom: customParams.refresh,
-  });
+    custom: customParams.refresh
+  })
   if (token != null) {
-    return token;
+    return token
   }
 
-  let authorizationUrl: URL;
+  let authorizationUrl: URL
   try {
-    authorizationUrl = new URL(`${authorizationUrlRaw ?? ""}`);
+    authorizationUrl = new URL(`${authorizationUrlRaw ?? ""}`)
   } catch {
-    throw new Error(`Invalid authorization URL "${authorizationUrlRaw}"`);
+    throw new Error(`Invalid authorization URL "${authorizationUrlRaw}"`)
   }
-  authorizationUrl.searchParams.set("response_type", "code");
-  authorizationUrl.searchParams.set("client_id", clientId);
-  if (scope) authorizationUrl.searchParams.set("scope", scope);
-  if (state) authorizationUrl.searchParams.set("state", state);
-  if (audience) authorizationUrl.searchParams.set("audience", audience);
+  authorizationUrl.searchParams.set("response_type", "code")
+  authorizationUrl.searchParams.set("client_id", clientId)
+  if (scope) authorizationUrl.searchParams.set("scope", scope)
+  if (state) authorizationUrl.searchParams.set("state", state)
+  if (audience) authorizationUrl.searchParams.set("audience", audience)
   if (pkce) {
-    authorizationUrl.searchParams.set(
-      "code_challenge",
-      pkceCodeChallenge(pkce.codeVerifier, pkce.challengeMethod),
-    );
-    authorizationUrl.searchParams.set("code_challenge_method", pkce.challengeMethod);
+    authorizationUrl.searchParams.set("code_challenge", pkceCodeChallenge(pkce.codeVerifier, pkce.challengeMethod))
+    authorizationUrl.searchParams.set("code_challenge_method", pkce.challengeMethod)
   }
 
   // Applied before redirect_uri, which belongs to the callback flow rather than
   // to the user: overriding it would send the code somewhere nothing listens
-  applyQueryParams(authorizationUrl, customParams.authorizationQuery);
+  applyQueryParams(authorizationUrl, customParams.authorizationQuery)
 
-  const expectedState =
-    authorizationUrl.searchParams.get("state") || randomBytes(32).toString("base64url");
-  authorizationUrl.searchParams.set("state", expectedState);
+  const expectedState = authorizationUrl.searchParams.get("state") || randomBytes(32).toString("base64url")
+  authorizationUrl.searchParams.set("state", expectedState)
 
-  let code: string;
-  let actualRedirectUri: string | null = redirectUri;
+  let code: string
+  let actualRedirectUri: string | null = redirectUri
 
   // Use external browser flow if enabled
   if (externalBrowser?.useExternalBrowser) {
     const result = await getRedirectUrlViaExternalBrowser(ctx, authorizationUrl, {
       callbackType: externalBrowser.callbackType,
-      callbackPort: externalBrowser.callbackPort,
-    });
+      callbackPort: externalBrowser.callbackPort
+    })
     // Pass null to skip redirect URI matching — the callback came from our own local server
-    const extractedCode = extractCode(result.callbackUrl, null, expectedState);
+    const extractedCode = extractCode(result.callbackUrl, null, expectedState)
     if (!extractedCode) {
-      throw new Error("No authorization code found in callback URL");
+      throw new Error("No authorization code found in callback URL")
     }
-    code = extractedCode;
-    actualRedirectUri = result.redirectUri;
+    code = extractedCode
+    actualRedirectUri = result.redirectUri
   } else {
     // Use embedded browser flow (original behavior)
     if (redirectUri) {
-      authorizationUrl.searchParams.set("redirect_uri", redirectUri);
+      authorizationUrl.searchParams.set("redirect_uri", redirectUri)
     }
-    code = await getCodeViaEmbeddedBrowser(
-      ctx,
-      contextId,
-      authorizationUrl,
-      redirectUri,
-      expectedState,
-    );
+    code = await getCodeViaEmbeddedBrowser(ctx, contextId, authorizationUrl, redirectUri, expectedState)
   }
 
-  console.log("[oauth2] Code found");
+  console.log("[oauth2] Code found")
   const response = await fetchAccessToken(ctx, {
     grantType: "authorization_code",
     accessTokenUrl,
@@ -147,12 +139,12 @@ export async function getAuthorizationCode(
     params: [
       { name: "code", value: code },
       ...(pkce ? [{ name: "code_verifier", value: pkce.codeVerifier }] : []),
-      ...(actualRedirectUri ? [{ name: "redirect_uri", value: actualRedirectUri }] : []),
+      ...(actualRedirectUri ? [{ name: "redirect_uri", value: actualRedirectUri }] : [])
     ],
-    custom: customParams.token,
-  });
+    custom: customParams.token
+  })
 
-  return storeToken(ctx, tokenArgs, response, tokenName);
+  return storeToken(ctx, tokenArgs, response, tokenName)
 }
 
 /**
@@ -164,20 +156,20 @@ async function getCodeViaEmbeddedBrowser(
   contextId: string,
   authorizationUrl: URL,
   redirectUri: string | null,
-  expectedState: string,
+  expectedState: string
 ): Promise<string> {
-  const dataDirKey = await getDataDirKey(ctx, contextId);
-  const authorizationUrlStr = authorizationUrl.toString();
-  console.log("[oauth2] Authorizing via embedded browser", authorizationUrlStr);
+  const dataDirKey = await getDataDirKey(ctx, contextId)
+  const authorizationUrlStr = authorizationUrl.toString()
+  console.log("[oauth2] Authorizing via embedded browser", authorizationUrlStr)
 
   return new Promise<string>((resolve, reject) => {
-    let closeWindow: (() => void) | undefined;
-    let closeRequested = false;
+    let closeWindow: (() => void) | undefined
+    let closeRequested = false
     const close = () => {
-      closeRequested = true;
-      closeWindow?.();
-    };
-    let foundCode = false;
+      closeRequested = true
+      closeWindow?.()
+    }
+    let foundCode = false
     void ctx.window
       .openUrl({
         dataDirKey,
@@ -185,51 +177,51 @@ async function getCodeViaEmbeddedBrowser(
         label: "oauth-authorization-url",
         async onClose() {
           if (!foundCode) {
-            reject(new Error("Authorization window closed"));
+            reject(new Error("Authorization window closed"))
           }
         },
         async onNavigate({ url: urlStr }) {
-          let code: string | null;
+          let code: string | null
           try {
-            code = extractCode(urlStr, redirectUri, expectedState);
+            code = extractCode(urlStr, redirectUri, expectedState)
           } catch (err) {
-            reject(err);
-            close();
-            return;
+            reject(err)
+            close()
+            return
           }
 
           if (!code) {
-            return;
+            return
           }
 
-          foundCode = true;
-          close();
-          resolve(code);
-        },
+          foundCode = true
+          close()
+          resolve(code)
+        }
       })
       .then((handle) => {
         closeWindow = () => {
-          handle.close();
-        };
-        if (closeRequested) close();
-      }, reject);
-  });
+          handle.close()
+        }
+        if (closeRequested) close()
+      }, reject)
+  })
 }
 
 export function genPkceCodeVerifier() {
-  return encodeForPkce(randomBytes(32));
+  return encodeForPkce(randomBytes(32))
 }
 
 function pkceCodeChallenge(verifier: string, method: string) {
   if (method === "plain") {
-    return verifier;
+    return verifier
   }
 
-  const hash = encodeForPkce(createHash("sha256").update(verifier).digest());
+  const hash = encodeForPkce(createHash("sha256").update(verifier).digest())
   return hash
     .replace(/=/g, "") // Remove padding '='
     .replace(/\+/g, "-") // Replace '+' with '-'
-    .replace(/\//g, "_"); // Replace '/' with '_'
+    .replace(/\//g, "_") // Replace '/' with '_'
 }
 
 function encodeForPkce(bytes: Buffer) {
@@ -237,5 +229,5 @@ function encodeForPkce(bytes: Buffer) {
     .toString("base64")
     .replace(/=/g, "") // Remove padding '='
     .replace(/\+/g, "-") // Replace '+' with '-'
-    .replace(/\//g, "_"); // Replace '/' with '_'
+    .replace(/\//g, "_") // Replace '/' with '_'
 }

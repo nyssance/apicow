@@ -1,36 +1,37 @@
-import classNames from "classnames";
-import Papa from "papaparse";
-import { useMemo } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "../Table";
+import classNames from "classnames"
+import Papa from "papaparse"
+import { useMemo } from "react"
+
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "../Table"
 
 interface Props {
-  text: string | null;
-  className?: string;
+  text: string | null
+  className?: string
 }
 
 export function CsvViewer({ text, className }: Props) {
   return (
-    <div className="overflow-auto h-full">
+    <div className="h-full overflow-auto">
       <CsvViewerInner text={text} className={className} />
     </div>
-  );
+  )
 }
 
 export function CsvViewerInner({ text, className }: { text: string | null; className?: string }) {
   const parsed = useMemo(() => {
-    if (text == null) return null;
-    return Papa.parse<string[]>(text, { skipEmptyLines: true });
-  }, [text]);
+    if (text == null) return null
+    return Papa.parse<string[]>(text, { skipEmptyLines: true })
+  }, [text])
 
-  if (parsed === null) return null;
+  if (parsed === null) return null
 
-  const header = parsed.data[0] ?? [];
-  const rows = parsed.data.slice(1);
-  const columnCount = parsed.data.reduce((count, row) => Math.max(count, row.length), 0);
-  const columnIndexes = Array.from({ length: columnCount }, (_, index) => index);
+  const header = parsed.data[0] ?? []
+  const rows = parsed.data.slice(1)
+  const columnCount = parsed.data.reduce((count, row) => Math.max(count, row.length), 0)
+  const columnIndexes = Array.from({ length: columnCount }, (_, index) => index)
 
   return (
-    <div className="overflow-auto h-full">
+    <div className="h-full overflow-auto">
       <Table className={classNames(className, "text-sm")}>
         <TableHead>
           <TableRow>
@@ -52,5 +53,5 @@ export function CsvViewerInner({ text, className }: { text: string | null; class
         </TableBody>
       </Table>
     </div>
-  );
+  )
 }

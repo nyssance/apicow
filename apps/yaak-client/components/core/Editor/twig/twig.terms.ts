@@ -5,4 +5,4 @@ export const Template = 1,
   TagContent = 4,
   TagString = 5,
   TagClose = 6,
-  Text = 7;
+  Text = 7

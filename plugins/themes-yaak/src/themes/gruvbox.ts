@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const gruvbox: Theme = {
   id: "gruvbox",
@@ -16,6 +16,6 @@ export const gruvbox: Theme = {
     success: "hsl(61,66%,44%)",
     notice: "hsl(42,95%,58%)",
     warning: "hsl(27,99%,55%)",
-    danger: "hsl(6,96%,59%)",
-  },
-};
+    danger: "hsl(6,96%,59%)"
+  }
+}

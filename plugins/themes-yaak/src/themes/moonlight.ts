@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const moonlight: Theme = {
   id: "moonlight",
@@ -15,14 +15,14 @@ export const moonlight: Theme = {
     success: "hsl(174,66%,54%)",
     notice: "hsl(35,100%,73%)",
     warning: "hsl(17,100%,71%)",
-    danger: "hsl(356,100%,73%)",
+    danger: "hsl(356,100%,73%)"
   },
   components: {
     appHeader: {
-      surface: "hsl(233,23%,15%)",
+      surface: "hsl(233,23%,15%)"
     },
     sidebar: {
-      surface: "hsl(233,23%,15%)",
-    },
-  },
-};
+      surface: "hsl(233,23%,15%)"
+    }
+  }
+}

@@ -1,5 +1,5 @@
-import type { Color } from "@yaakapp-internal/plugins";
-import classNames from "classnames";
+import type { Color } from "@yaakapp-internal/plugins"
+import classNames from "classnames"
 import {
   AlarmClockIcon,
   AlertTriangleIcon,
@@ -91,8 +91,8 @@ import {
   HomeIcon,
   ImportIcon,
   InfoIcon,
-  KeyRoundIcon,
   KeyboardIcon,
+  KeyRoundIcon,
   ListXIcon,
   LockIcon,
   LockOpenIcon,
@@ -141,10 +141,10 @@ import {
   WrenchIcon,
   XIcon,
   ZapIcon,
-  ZapOffIcon,
-} from "lucide-react";
-import type { CSSProperties, HTMLAttributes } from "react";
-import { memo } from "react";
+  ZapOffIcon
+} from "lucide-react"
+import type { CSSProperties, HTMLAttributes } from "react"
+import { memo } from "react"
 
 const icons = {
   alarm_clock: AlarmClockIcon,
@@ -290,17 +290,17 @@ const icons = {
   zap_off: ZapOffIcon,
   _unknown: ShieldAlertIcon,
 
-  empty: (props: HTMLAttributes<HTMLSpanElement>) => <div {...props} />,
-};
+  empty: (props: HTMLAttributes<HTMLSpanElement>) => <div {...props} />
+}
 
 export interface IconProps {
-  icon: keyof typeof icons;
-  className?: string;
-  style?: CSSProperties;
-  size?: "2xs" | "xs" | "sm" | "md" | "lg" | "xl";
-  spin?: boolean;
-  title?: string;
-  color?: Color | "custom" | "default";
+  icon: keyof typeof icons
+  className?: string
+  style?: CSSProperties
+  size?: "2xs" | "xs" | "sm" | "md" | "lg" | "xl"
+  spin?: boolean
+  title?: string
+  color?: Color | "custom" | "default"
 }
 
 export const Icon = memo(function Icon({
@@ -310,9 +310,9 @@ export const Icon = memo(function Icon({
   size = "md",
   style,
   className,
-  title,
+  title
 }: IconProps) {
-  const Component = icons[icon] ?? icons._unknown;
+  const Component = icons[icon] ?? icons._unknown
   return (
     <Component
       style={style}
@@ -335,8 +335,8 @@ export const Icon = memo(function Icon({
         color === "info" && "text-info",
         color === "success" && "text-success",
         color === "primary" && "text-primary",
-        color === "secondary" && "text-secondary",
+        color === "secondary" && "text-secondary"
       )}
     />
-  );
-});
+  )
+})

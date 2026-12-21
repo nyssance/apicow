@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const synthwave84: Theme = {
   id: "synthwave-84",
@@ -16,20 +16,20 @@ export const synthwave84: Theme = {
     success: "hsl(83, 100%, 60%)",
     notice: "hsl(57, 100%, 60%)",
     warning: "hsl(30, 100%, 60%)",
-    danger: "hsl(340, 100%, 65%)",
+    danger: "hsl(340, 100%, 65%)"
   },
   components: {
     sidebar: {
       surface: "hsl(253, 42%, 18%)",
-      border: "hsl(253, 40%, 22%)",
+      border: "hsl(253, 40%, 22%)"
     },
     appHeader: {
       surface: "hsl(253, 45%, 11%)",
-      border: "hsl(253, 40%, 18%)",
+      border: "hsl(253, 40%, 18%)"
     },
     responsePane: {
       surface: "hsl(253, 42%, 18%)",
-      border: "hsl(253, 40%, 22%)",
+      border: "hsl(253, 40%, 22%)"
     },
     button: {
       primary: "hsl(320, 100%, 68%)",
@@ -38,7 +38,7 @@ export const synthwave84: Theme = {
       success: "hsl(83, 100%, 53%)",
       notice: "hsl(57, 100%, 53%)",
       warning: "hsl(30, 100%, 53%)",
-      danger: "hsl(340, 100%, 58%)",
+      danger: "hsl(340, 100%, 58%)"
     },
     editor: {
       primary: "hsl(177, 100%, 55%)",
@@ -47,7 +47,7 @@ export const synthwave84: Theme = {
       success: "hsl(83, 100%, 60%)",
       notice: "hsl(57, 100%, 60%)",
       warning: "hsl(30, 100%, 60%)",
-      danger: "hsl(340, 100%, 65%)",
-    },
-  },
-};
+      danger: "hsl(340, 100%, 65%)"
+    }
+  }
+}

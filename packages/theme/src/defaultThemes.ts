@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp-internal/plugins";
+import type { Theme } from "@yaakapp-internal/plugins"
 
 export const defaultDarkTheme: Theme = {
   id: "yaak-dark",
@@ -17,7 +17,7 @@ export const defaultDarkTheme: Theme = {
     success: "hsl(150,99%,44%)",
     notice: "hsl(48,80%,63%)",
     warning: "hsl(28,100%,61%)",
-    danger: "hsl(342,90%,68%)",
+    danger: "hsl(342,90%,68%)"
   },
   components: {
     button: {
@@ -27,25 +27,25 @@ export const defaultDarkTheme: Theme = {
       success: "hsl(150,99%,37.4%)",
       notice: "hsl(48,80%,50.4%)",
       warning: "hsl(28,100%,54.9%)",
-      danger: "hsl(342,90%,61.2%)",
+      danger: "hsl(342,90%,61.2%)"
     },
     dialog: {
-      border: "hsl(244,23%,24%)",
+      border: "hsl(244,23%,24%)"
     },
     sidebar: {
       surface: "hsl(243,23%,16%)",
-      border: "hsl(244,23%,22%)",
+      border: "hsl(244,23%,22%)"
     },
     responsePane: {
       surface: "hsl(243,23%,16%)",
-      border: "hsl(246,23%,23%)",
+      border: "hsl(246,23%,23%)"
     },
     appHeader: {
       surface: "hsl(244,23%,12%)",
-      border: "hsl(244,23%,21%)",
-    },
-  },
-};
+      border: "hsl(244,23%,21%)"
+    }
+  }
+}
 
 export const defaultLightTheme: Theme = {
   id: "yaak-light",
@@ -64,13 +64,13 @@ export const defaultLightTheme: Theme = {
     success: "hsl(139,66%,34%)",
     notice: "hsl(45,100%,34%)",
     warning: "hsl(30,100%,36%)",
-    danger: "hsl(335,75%,48%)",
+    danger: "hsl(335,75%,48%)"
   },
   components: {
     sidebar: {
       surface: "hsl(220,20%,98%)",
       border: "hsl(217,22%,88%)",
-      surfaceHighlight: "hsl(217,25%,94%)",
-    },
-  },
-};
+      surfaceHighlight: "hsl(217,25%,94%)"
+    }
+  }
+}

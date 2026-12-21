@@ -32,10 +32,10 @@ const reasons: Record<number, string> = {
   501: "Not Implemented",
   502: "Bad Gateway",
   503: "Service Unavailable",
-  504: "Gateway Timeout",
-};
+  504: "Gateway Timeout"
+}
 
 /** The engine records the status code only, so the reason is the standard one */
 export function statusReason(status: number): string | null {
-  return reasons[status] ?? null;
+  return reasons[status] ?? null
 }

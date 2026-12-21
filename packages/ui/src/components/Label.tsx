@@ -1,6 +1,7 @@
-import classNames from "classnames";
-import type { HTMLAttributes, ReactNode } from "react";
-import { IconTooltip } from "./IconTooltip";
+import classNames from "classnames"
+import type { HTMLAttributes, ReactNode } from "react"
+
+import { IconTooltip } from "./IconTooltip"
 
 export function Label({
   htmlFor,
@@ -13,13 +14,13 @@ export function Label({
   help,
   ...props
 }: HTMLAttributes<HTMLLabelElement> & {
-  htmlFor: string | null;
-  required?: boolean;
-  tags?: string[];
-  visuallyHidden?: boolean;
-  rightSlot?: ReactNode;
-  children: ReactNode;
-  help?: ReactNode;
+  htmlFor: string | null
+  required?: boolean
+  tags?: string[]
+  visuallyHidden?: boolean
+  rightSlot?: ReactNode
+  children: ReactNode
+  help?: ReactNode
 }) {
   return (
     <label
@@ -28,7 +29,7 @@ export function Label({
         className,
         visuallyHidden && "sr-only",
         "shrink-0 text-sm",
-        "text-text-subtle whitespace-nowrap flex items-center gap-1 mb-0.5",
+        "text-text-subtle mb-0.5 flex items-center gap-1 whitespace-nowrap"
       )}
       {...props}
     >
@@ -38,12 +39,12 @@ export function Label({
       </span>
       {tags.map((tag, i) => (
         // oxlint-disable-next-line react/no-array-index-key
-        <span key={i} className="text-xs text-text-subtlest">
+        <span key={i} className="text-text-subtlest text-xs">
           ({tag})
         </span>
       ))}
       {help && <IconTooltip tabIndex={-1} content={help} />}
       {rightSlot && <div className="ml-auto">{rightSlot}</div>}
     </label>
-  );
+  )
 }

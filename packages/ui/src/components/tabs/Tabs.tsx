@@ -1,4 +1,4 @@
-import type { DragEndEvent, DragMoveEvent, DragStartEvent } from "@dnd-kit/core";
+import type { DragEndEvent, DragMoveEvent, DragStartEvent } from "@dnd-kit/core"
 import {
   closestCenter,
   DndContext,
@@ -7,75 +7,67 @@ import {
   useDraggable,
   useDroppable,
   useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import classNames from "classnames";
-import type { ComponentType, ReactNode, Ref } from "react";
-import {
-  forwardRef,
-  memo,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { useInMemoryStoredValue, type UseStoredValue } from "../../hooks/useStoredValue";
-import { computeSideForDragMove } from "../../lib/dnd";
-import type { ButtonProps } from "../Button";
-import { Button } from "../Button";
-import { DropMarker } from "../DropMarker";
+  useSensors
+} from "@dnd-kit/core"
+import classNames from "classnames"
+import type { ComponentType, ReactNode, Ref } from "react"
+import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
+
+import { useInMemoryStoredValue, type UseStoredValue } from "../../hooks/useStoredValue"
+import { computeSideForDragMove } from "../../lib/dnd"
+import type { ButtonProps } from "../Button"
+import { Button } from "../Button"
+import { DropMarker } from "../DropMarker"
 
 export interface TabButtonRenderProps {
-  buttonProps: Partial<ButtonProps>;
-  isActive: boolean;
+  buttonProps: Partial<ButtonProps>
+  isActive: boolean
 }
 
 export type TabItem =
   | {
-      value: string;
-      label: string;
-      hidden?: boolean;
-      leftSlot?: ReactNode;
-      rightSlot?: ReactNode;
+      value: string
+      label: string
+      hidden?: boolean
+      leftSlot?: ReactNode
+      rightSlot?: ReactNode
     }
   | {
-      value: string;
+      value: string
       /** Renders the tab's button, for a tab that is more than a label */
-      renderButton: (props: TabButtonRenderProps) => ReactNode;
-      leftSlot?: ReactNode;
-      rightSlot?: ReactNode;
-    };
+      renderButton: (props: TabButtonRenderProps) => ReactNode
+      leftSlot?: ReactNode
+      rightSlot?: ReactNode
+    }
 
 export interface TabsStorage {
-  order: string[];
-  activeTabs: Record<string, string>;
+  order: string[]
+  activeTabs: Record<string, string>
 }
 
 export interface TabsRef {
   /** Programmatically set the active tab */
-  setActiveTab: (value: string) => void;
+  setActiveTab: (value: string) => void
 }
 
 export interface TabsProps {
-  label: string;
+  label: string
   /** Default tab value. If not provided, defaults to first tab. */
-  defaultValue?: string;
+  defaultValue?: string
   /** Called when active tab changes */
-  onChangeValue?: (value: string) => void;
-  tabs: TabItem[];
-  tabListClassName?: string;
-  className?: string;
-  children: ReactNode;
-  addBorders?: boolean;
-  layout?: "horizontal" | "vertical";
+  onChangeValue?: (value: string) => void
+  tabs: TabItem[]
+  tabListClassName?: string
+  className?: string
+  children: ReactNode
+  addBorders?: boolean
+  layout?: "horizontal" | "vertical"
   /** Storage key for persisting tab order and active tab. When provided, enables drag-to-reorder and active tab persistence. */
-  storageKey?: string | string[];
+  storageKey?: string | string[]
   /** Key to identify which context this tab belongs to (e.g., request ID). Used for per-context active tab persistence. */
-  activeTabKey?: string;
+  activeTabKey?: string
   /** Where the order and active tab under `storageKey` are kept */
-  useStoredValue?: UseStoredValue;
+  useStoredValue?: UseStoredValue
 }
 
 export const Tabs = forwardRef<TabsRef, TabsProps>(function Tabs(
@@ -91,225 +83,221 @@ export const Tabs = forwardRef<TabsRef, TabsProps>(function Tabs(
     layout = "vertical",
     storageKey,
     activeTabKey,
-    useStoredValue = useInMemoryStoredValue,
+    useStoredValue = useInMemoryStoredValue
   }: TabsProps,
-  forwardedRef: Ref<TabsRef>,
+  forwardedRef: Ref<TabsRef>
 ) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const reorderable = !!storageKey;
+  const ref = useRef<HTMLDivElement | null>(null)
+  const reorderable = !!storageKey
 
   // Use key-value storage for persistence if storageKey is provided
   // Handle migration from old format (string[]) to new format (TabsStorage)
   const [rawStorage, setStorage] = useStoredValue<TabsStorage | string[]>(storageKey ?? null, {
     order: [],
-    activeTabs: {},
-  });
+    activeTabs: {}
+  })
 
   // Migrate old format (string[]) to new format (TabsStorage)
   const storage: TabsStorage = Array.isArray(rawStorage)
     ? { order: rawStorage, activeTabs: {} }
-    : (rawStorage ?? { order: [], activeTabs: {} });
+    : (rawStorage ?? { order: [], activeTabs: {} })
 
-  const savedOrder = storage.order;
+  const savedOrder = storage.order
 
   // Get the active tab value - prefer storage (if activeTabKey), then defaultValue, then first tab
-  const storedActiveTab = activeTabKey ? storage?.activeTabs?.[activeTabKey] : undefined;
-  const [internalValue, setInternalValue] = useState<string | undefined>(undefined);
-  const value = storedActiveTab ?? internalValue ?? defaultValue ?? originalTabs[0]?.value;
+  const storedActiveTab = activeTabKey ? storage?.activeTabs?.[activeTabKey] : undefined
+  const [internalValue, setInternalValue] = useState<string | undefined>(undefined)
+  const value = storedActiveTab ?? internalValue ?? defaultValue ?? originalTabs[0]?.value
 
   // Helper to normalize storage (handle migration from old format)
   const normalizeStorage = useCallback(
-    (s: TabsStorage | string[]): TabsStorage =>
-      Array.isArray(s) ? { order: s, activeTabs: {} } : s,
-    [],
-  );
+    (s: TabsStorage | string[]): TabsStorage => (Array.isArray(s) ? { order: s, activeTabs: {} } : s),
+    []
+  )
 
   // Handle tab change - update internal state, storage if we have a key, and call prop callback
   const onChangeValue = useCallback(
     async (newValue: string) => {
-      setInternalValue(newValue);
+      setInternalValue(newValue)
       if (storageKey && activeTabKey) {
         await setStorage((s) => {
-          const normalized = normalizeStorage(s);
+          const normalized = normalizeStorage(s)
           return {
             ...normalized,
-            activeTabs: { ...normalized.activeTabs, [activeTabKey]: newValue },
-          };
-        });
+            activeTabs: { ...normalized.activeTabs, [activeTabKey]: newValue }
+          }
+        })
       }
-      onChangeValueProp?.(newValue);
+      onChangeValueProp?.(newValue)
     },
-    [storageKey, activeTabKey, setStorage, onChangeValueProp, normalizeStorage],
-  );
+    [storageKey, activeTabKey, setStorage, onChangeValueProp, normalizeStorage]
+  )
 
   // Expose imperative methods via ref
   useImperativeHandle(
     forwardedRef,
     () => ({
       setActiveTab: (value: string) => {
-        onChangeValue(value).catch(console.error);
-      },
+        onChangeValue(value).catch(console.error)
+      }
     }),
-    [onChangeValue],
-  );
+    [onChangeValue]
+  )
 
   // Helper to save order
   const setSavedOrder = useCallback(
     async (order: string[]) => {
       await setStorage((s) => {
-        const normalized = normalizeStorage(s);
-        return { ...normalized, order };
-      });
+        const normalized = normalizeStorage(s)
+        return { ...normalized, order }
+      })
     },
-    [setStorage, normalizeStorage],
-  );
+    [setStorage, normalizeStorage]
+  )
 
   // State for ordered tabs
-  const [orderedTabs, setOrderedTabs] = useState<TabItem[]>(originalTabs);
-  const [isDragging, setIsDragging] = useState<TabItem | null>(null);
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [orderedTabs, setOrderedTabs] = useState<TabItem[]>(originalTabs)
+  const [isDragging, setIsDragging] = useState<TabItem | null>(null)
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
 
   // Reorder tabs based on saved order when tabs or savedOrder changes
   useEffect(() => {
     if (!storageKey || savedOrder == null || savedOrder.length === 0) {
-      setOrderedTabs(originalTabs);
-      return;
+      setOrderedTabs(originalTabs)
+      return
     }
 
     // Create a map of tab values to tab items
-    const tabMap = new Map(originalTabs.map((tab) => [tab.value, tab]));
+    const tabMap = new Map(originalTabs.map((tab) => [tab.value, tab]))
 
     // Reorder based on saved order, adding any new tabs at the end
-    const reordered: TabItem[] = [];
-    const seenValues = new Set<string>();
+    const reordered: TabItem[] = []
+    const seenValues = new Set<string>()
 
     // Add tabs in saved order
     for (const value of savedOrder) {
-      const tab = tabMap.get(value);
+      const tab = tabMap.get(value)
       if (tab) {
-        reordered.push(tab);
-        seenValues.add(value);
+        reordered.push(tab)
+        seenValues.add(value)
       }
     }
 
     // Add any new tabs that weren't in the saved order
     for (const tab of originalTabs) {
       if (!seenValues.has(tab.value)) {
-        reordered.push(tab);
+        reordered.push(tab)
       }
     }
 
-    setOrderedTabs(reordered);
-  }, [originalTabs, savedOrder, storageKey]);
+    setOrderedTabs(reordered)
+  }, [originalTabs, savedOrder, storageKey])
 
-  const tabs = storageKey ? orderedTabs : originalTabs;
+  const tabs = storageKey ? orderedTabs : originalTabs
 
   // Update tabs when value changes
   useEffect(() => {
-    const tabs = ref.current?.querySelectorAll<HTMLDivElement>("[data-tab]");
+    const tabs = ref.current?.querySelectorAll<HTMLDivElement>("[data-tab]")
     for (const tab of tabs ?? []) {
-      const v = tab.getAttribute("data-tab");
-      const parent = tab.closest(".tabs-container");
+      const v = tab.getAttribute("data-tab")
+      const parent = tab.closest(".tabs-container")
       if (parent !== ref.current) {
         // Tab is part of a nested tab container, so ignore it
       } else if (v === value) {
-        tab.setAttribute("data-state", "active");
-        tab.setAttribute("aria-hidden", "false");
-        tab.style.display = "block";
+        tab.setAttribute("data-state", "active")
+        tab.setAttribute("aria-hidden", "false")
+        tab.style.display = "block"
       } else {
-        tab.setAttribute("data-state", "inactive");
-        tab.setAttribute("aria-hidden", "true");
-        tab.style.display = "none";
+        tab.setAttribute("data-state", "inactive")
+        tab.setAttribute("aria-hidden", "true")
+        tab.style.display = "none"
       }
     }
-  }, [value]);
+  }, [value])
 
   // Drag and drop handlers
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
 
   const onDragStart = useCallback(
     (e: DragStartEvent) => {
-      const tab = tabs.find((t) => t.value === e.active.id);
-      setIsDragging(tab ?? null);
+      const tab = tabs.find((t) => t.value === e.active.id)
+      setIsDragging(tab ?? null)
     },
-    [tabs],
-  );
+    [tabs]
+  )
 
   const onDragMove = useCallback(
     (e: DragMoveEvent) => {
-      const overId = e.over?.id as string | undefined;
-      if (!overId) return setHoveredIndex(null);
+      const overId = e.over?.id as string | undefined
+      if (!overId) return setHoveredIndex(null)
 
-      const overTab = tabs.find((t) => t.value === overId);
-      if (overTab == null) return setHoveredIndex(null);
+      const overTab = tabs.find((t) => t.value === overId)
+      if (overTab == null) return setHoveredIndex(null)
 
       // For vertical layout, tabs are arranged horizontally (side-by-side)
-      const orientation = layout === "vertical" ? "horizontal" : "vertical";
-      const side = computeSideForDragMove(overTab.value, e, orientation);
+      const orientation = layout === "vertical" ? "horizontal" : "vertical"
+      const side = computeSideForDragMove(overTab.value, e, orientation)
 
       // If computeSideForDragMove returns null (shouldn't happen but be safe), default to null
-      if (side === null) return setHoveredIndex(null);
+      if (side === null) return setHoveredIndex(null)
 
-      const overIndex = tabs.findIndex((t) => t.value === overId);
-      const hoveredIndex = overIndex + (side === "before" ? 0 : 1);
+      const overIndex = tabs.findIndex((t) => t.value === overId)
+      const hoveredIndex = overIndex + (side === "before" ? 0 : 1)
 
-      setHoveredIndex(hoveredIndex);
+      setHoveredIndex(hoveredIndex)
     },
-    [tabs, layout],
-  );
+    [tabs, layout]
+  )
 
   const onDragCancel = useCallback(() => {
-    setIsDragging(null);
-    setHoveredIndex(null);
-  }, []);
+    setIsDragging(null)
+    setHoveredIndex(null)
+  }, [])
 
   const onDragEnd = useCallback(
     (e: DragEndEvent) => {
-      setIsDragging(null);
-      setHoveredIndex(null);
+      setIsDragging(null)
+      setHoveredIndex(null)
 
-      const activeId = e.active.id as string | undefined;
-      const overId = e.over?.id as string | undefined;
-      if (!activeId || !overId || activeId === overId) return;
+      const activeId = e.active.id as string | undefined
+      const overId = e.over?.id as string | undefined
+      if (!activeId || !overId || activeId === overId) return
 
-      const from = tabs.findIndex((t) => t.value === activeId);
-      const baseTo = tabs.findIndex((t) => t.value === overId);
-      const to = hoveredIndex ?? (baseTo === -1 ? from : baseTo);
+      const from = tabs.findIndex((t) => t.value === activeId)
+      const baseTo = tabs.findIndex((t) => t.value === overId)
+      const to = hoveredIndex ?? (baseTo === -1 ? from : baseTo)
 
       if (from !== -1 && to !== -1 && from !== to) {
-        const newTabs = [...tabs];
-        const [moved] = newTabs.splice(from, 1);
-        if (moved === undefined) return;
-        newTabs.splice(to > from ? to - 1 : to, 0, moved);
+        const newTabs = [...tabs]
+        const [moved] = newTabs.splice(from, 1)
+        if (moved === undefined) return
+        newTabs.splice(to > from ? to - 1 : to, 0, moved)
 
-        setOrderedTabs(newTabs);
+        setOrderedTabs(newTabs)
 
         // Save order to storage
-        setSavedOrder(newTabs.map((t) => t.value)).catch(console.error);
+        setSavedOrder(newTabs.map((t) => t.value)).catch(console.error)
       }
     },
-    [tabs, hoveredIndex, setSavedOrder],
-  );
+    [tabs, hoveredIndex, setSavedOrder]
+  )
 
   const tabButtons = useMemo(() => {
-    const items: ReactNode[] = [];
+    const items: ReactNode[] = []
     tabs.forEach((t, i) => {
       if ("hidden" in t && t.hidden) {
-        return;
+        return
       }
 
-      const isActive = t.value === value;
-      const showDropMarkerBefore = hoveredIndex === i;
+      const isActive = t.value === value
+      const showDropMarkerBefore = hoveredIndex === i
 
       if (showDropMarkerBefore) {
         items.push(
-          <div
-            key={`marker-${t.value}`}
-            className={classNames("relative", layout === "vertical" ? "w-0" : "h-0")}
-          >
+          <div key={`marker-${t.value}`} className={classNames("relative", layout === "vertical" ? "w-0" : "h-0")}>
             <DropMarker orientation={layout === "vertical" ? "vertical" : "horizontal"} />
-          </div>,
-        );
+          </div>
+        )
       }
 
       items.push(
@@ -322,11 +310,11 @@ export const Tabs = forwardRef<TabsRef, TabsProps>(function Tabs(
           reorderable={reorderable}
           isDragging={isDragging?.value === t.value}
           onChangeValue={onChangeValue}
-        />,
-      );
-    });
-    return items;
-  }, [tabs, value, addBorders, layout, reorderable, isDragging, onChangeValue, hoveredIndex]);
+        />
+      )
+    })
+    return items
+  }, [tabs, value, addBorders, layout, reorderable, isDragging, onChangeValue, hoveredIndex])
 
   const tabList = (
     <div
@@ -334,19 +322,19 @@ export const Tabs = forwardRef<TabsRef, TabsProps>(function Tabs(
       aria-label={label}
       className={classNames(
         tabListClassName,
-        addBorders && layout === "horizontal" && "pl-3 -ml-1",
-        addBorders && layout === "vertical" && "ml-0 mb-2",
-        "flex items-center hide-scrollbars",
+        addBorders && layout === "horizontal" && "-ml-1 pl-3",
+        addBorders && layout === "vertical" && "mb-2 ml-0",
+        "hide-scrollbars flex items-center",
         layout === "horizontal" && "h-full overflow-auto p-2",
-        layout === "vertical" && "overflow-x-auto overflow-y-visible ",
+        layout === "vertical" && "overflow-x-auto overflow-y-visible",
         // Give space for button focus states within overflow boundary.
-        !addBorders && layout === "vertical" && "py-1 pl-3 -ml-5 pr-1",
+        !addBorders && layout === "vertical" && "-ml-5 py-1 pr-1 pl-3"
       )}
     >
       <div
         className={classNames(
-          layout === "horizontal" && "flex flex-col w-full pb-3 mb-auto",
-          layout === "vertical" && "flex flex-row shrink-0 w-full",
+          layout === "horizontal" && "mb-auto flex w-full flex-col pb-3",
+          layout === "vertical" && "flex w-full shrink-0 flex-row"
         )}
       >
         {tabButtons}
@@ -357,7 +345,7 @@ export const Tabs = forwardRef<TabsRef, TabsProps>(function Tabs(
         )}
       </div>
     </div>
-  );
+  )
 
   return (
     <div
@@ -365,9 +353,9 @@ export const Tabs = forwardRef<TabsRef, TabsProps>(function Tabs(
       className={classNames(
         className,
         "tabs-container",
-        "h-full grid",
-        layout === "horizontal" && "grid-rows-1 grid-cols-[auto_minmax(0,1fr)]",
-        layout === "vertical" && "grid-rows-[auto_minmax(0,1fr)] grid-cols-1",
+        "grid h-full",
+        layout === "horizontal" && "grid-cols-[auto_minmax(0,1fr)] grid-rows-1",
+        layout === "vertical" && "grid-cols-1 grid-rows-[auto_minmax(0,1fr)]"
       )}
     >
       {reorderable ? (
@@ -401,18 +389,18 @@ export const Tabs = forwardRef<TabsRef, TabsProps>(function Tabs(
       )}
       {children}
     </div>
-  );
-});
+  )
+})
 
 interface TabButtonProps {
-  tab: TabItem;
-  isActive: boolean;
-  addBorders?: boolean;
-  layout: "horizontal" | "vertical";
-  reorderable: boolean;
-  isDragging: boolean;
-  onChangeValue?: (value: string) => void;
-  overlay?: boolean;
+  tab: TabItem
+  isActive: boolean
+  addBorders?: boolean
+  layout: "horizontal" | "vertical"
+  reorderable: boolean
+  isDragging: boolean
+  onChangeValue?: (value: string) => void
+  overlay?: boolean
 }
 
 function TabButton({
@@ -423,32 +411,32 @@ function TabButton({
   reorderable,
   isDragging,
   onChangeValue,
-  overlay = false,
+  overlay = false
 }: TabButtonProps) {
   const {
     attributes,
     listeners,
-    setNodeRef: setDraggableRef,
+    setNodeRef: setDraggableRef
   } = useDraggable({
     id: tab.value,
     disabled: !reorderable,
     // The button inside handles focus
-    attributes: { tabIndex: -1 },
-  });
+    attributes: { tabIndex: -1 }
+  })
   const { setNodeRef: setDroppableRef } = useDroppable({
     id: tab.value,
-    disabled: !reorderable,
-  });
+    disabled: !reorderable
+  })
 
   const handleSetWrapperRef = useCallback(
     (n: HTMLDivElement | null) => {
       if (reorderable) {
-        setDraggableRef(n);
-        setDroppableRef(n);
+        setDraggableRef(n)
+        setDroppableRef(n)
       }
     },
-    [reorderable, setDraggableRef, setDroppableRef],
-  );
+    [reorderable, setDraggableRef, setDroppableRef]
+  )
 
   const btnProps: Partial<ButtonProps> = {
     color: "custom",
@@ -456,16 +444,16 @@ function TabButton({
     onClick: isActive
       ? undefined
       : (e: React.MouseEvent) => {
-          e.preventDefault(); // Prevent dropdown from opening on first click
-          onChangeValue?.(tab.value);
+          e.preventDefault() // Prevent dropdown from opening on first click
+          onChangeValue?.(tab.value)
         },
     className: classNames(
       "flex items-center rounded-sm whitespace-nowrap",
-      "px-2! ml-px",
+      "ml-px px-2!",
       "outline-hidden",
       "ring-none",
       "focus-visible-or-class:outline-2",
-      addBorders && "border focus-visible:bg-surface-highlight",
+      addBorders && "focus-visible:bg-surface-highlight border",
       isActive ? "text-text" : "text-text-subtle",
       isActive && addBorders
         ? "border-surface-active bg-surface-active"
@@ -474,9 +462,9 @@ function TabButton({
           : "border-transparent",
       layout === "horizontal" && "min-w-40",
       isDragging && "opacity-50",
-      overlay && "opacity-80",
-    ),
-  };
+      overlay && "opacity-80"
+    )
+  }
 
   const buttonContent =
     "renderButton" in tab ? (
@@ -485,10 +473,10 @@ function TabButton({
       <Button leftSlot={tab.leftSlot} rightSlot={tab.rightSlot} {...btnProps}>
         {"label" in tab && tab.label ? tab.label : tab.value}
       </Button>
-    );
+    )
 
   // Apply drag handlers to wrapper, not button
-  const wrapperProps = reorderable && !overlay ? { ...attributes, ...listeners } : {};
+  const wrapperProps = reorderable && !overlay ? { ...attributes, ...listeners } : {}
 
   return (
     <div
@@ -498,31 +486,22 @@ function TabButton({
     >
       {buttonContent}
     </div>
-  );
+  )
 }
 
 export interface TabContentProps {
-  value: string;
-  children: ReactNode;
-  className?: string;
+  value: string
+  children: ReactNode
+  className?: string
   /** Catches errors thrown while rendering the tab, so they stay inside it */
-  ErrorBoundary?: ComponentType<{ name: string; children: ReactNode }>;
+  ErrorBoundary?: ComponentType<{ name: string; children: ReactNode }>
 }
 
-export const TabContent = memo(function TabContent({
-  value,
-  children,
-  className,
-  ErrorBoundary,
-}: TabContentProps) {
+export const TabContent = memo(function TabContent({ value, children, className, ErrorBoundary }: TabContentProps) {
   const content = (
-    <div
-      tabIndex={-1}
-      data-tab={value}
-      className={classNames(className, "tab-content", "hidden w-full h-full pt-2")}
-    >
+    <div tabIndex={-1} data-tab={value} className={classNames(className, "tab-content", "hidden h-full w-full pt-2")}>
       {children}
     </div>
-  );
-  return ErrorBoundary ? <ErrorBoundary name={`Tab ${value}`}>{content}</ErrorBoundary> : content;
-});
+  )
+  return ErrorBoundary ? <ErrorBoundary name={`Tab ${value}`}>{content}</ErrorBoundary> : content
+})

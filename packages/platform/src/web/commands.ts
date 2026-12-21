@@ -17,28 +17,29 @@
  * up here as a type error rather than as a runtime surprise.
  */
 
-import type { RpcSchema } from "@yaakapp-internal/rpc-schema";
-import type { CapabilityName, RpcPayload } from "../types";
-import type { WorkerConnection } from "./connection";
-import { unsupported } from "./errors";
-import { sendHttpRequest } from "./send";
+import type { RpcSchema } from "@yaakapp-internal/rpc-schema"
 
-export type AppCmd = keyof RpcSchema;
+import type { CapabilityName, RpcPayload } from "../types"
+import type { WorkerConnection } from "./connection"
+import { unsupported } from "./errors"
+import { sendHttpRequest } from "./send"
 
-type Handler = (payload: RpcPayload, db: WorkerConnection) => Promise<unknown>;
+export type AppCmd = keyof RpcSchema
+
+type Handler = (payload: RpcPayload, db: WorkerConnection) => Promise<unknown>
 
 /** Placeholder shown wherever the desktop would show a real filesystem path. */
-const NO_PATH = "";
+const NO_PATH = ""
 
 function str(payload: RpcPayload, key: string): string | null {
-  const value = payload[key];
-  return typeof value === "string" && value !== "" ? value : null;
+  const value = payload[key]
+  return typeof value === "string" && value !== "" ? value : null
 }
 
 /** Like `str`, but for fields where an empty string is a legitimate value. */
 function text(payload: RpcPayload, key: string): string {
-  const value = payload[key];
-  return typeof value === "string" ? value : "";
+  const value = payload[key]
+  return typeof value === "string" ? value : ""
 }
 
 /**
@@ -59,10 +60,8 @@ const HANDLERS: Partial<Record<AppCmd, Handler>> = {
   models_delete: (payload, db) => db.rpc("models_delete", payload),
   models_duplicate: (payload, db) => db.rpc("models_duplicate", payload),
   models_get_settings: (payload, db) => db.rpc("models_get_settings", payload),
-  models_get_graphql_introspection: (payload, db) =>
-    db.rpc("models_get_graphql_introspection", payload),
-  models_upsert_graphql_introspection: (payload, db) =>
-    db.rpc("models_upsert_graphql_introspection", payload),
+  models_get_graphql_introspection: (payload, db) => db.rpc("models_get_graphql_introspection", payload),
+  models_upsert_graphql_introspection: (payload, db) => db.rpc("models_upsert_graphql_introspection", payload),
   models_grpc_events: (payload, db) => db.rpc("models_grpc_events", payload),
   models_websocket_events: (payload, db) => db.rpc("models_websocket_events", payload),
   cmd_get_workspace_meta: (payload, db) => db.rpc("cmd_get_workspace_meta", payload),
@@ -74,14 +73,9 @@ const HANDLERS: Partial<Record<AppCmd, Handler>> = {
   // The tab renders and stores; a stateless server puts the bytes on the wire.
   // See send.ts for the whole shape of it.
   cmd_send_http_request: (payload, db) => {
-    const requestId = str(payload, "requestId");
-    if (requestId == null) throw new Error("cmd_send_http_request needs a requestId");
-    return sendHttpRequest(
-      db,
-      requestId,
-      str(payload, "environmentId"),
-      str(payload, "cookieJarId"),
-    );
+    const requestId = str(payload, "requestId")
+    if (requestId == null) throw new Error("cmd_send_http_request needs a requestId")
+    return sendHttpRequest(db, requestId, str(payload, "environmentId"), str(payload, "cookieJarId"))
   },
 
   /* -------------------------------- app ---------------------------------- */
@@ -100,51 +94,51 @@ const HANDLERS: Partial<Record<AppCmd, Handler>> = {
       vendoredPluginDir: NO_PATH,
       defaultProjectDir: NO_PATH,
       featureUpdater: false,
-      featureLicense: false,
-    };
+      featureLicense: false
+    }
   },
 
   // The theme package ships its own defaults, so an empty list is a complete
   // answer rather than a degraded one — themes beyond those come from plugins.
   async cmd_get_themes() {
-    return [];
+    return []
   },
 
   async cmd_default_headers() {
     // Mirrors `default_headers()` in crates/yaak-models/src/queries/workspaces.rs
     return [
       { enabled: true, name: "User-Agent", value: "yaak", id: null },
-      { enabled: true, name: "Accept", value: "*/*", id: null },
-    ];
+      { enabled: true, name: "Accept", value: "*/*", id: null }
+    ]
   },
 
   async cmd_plugin_init_errors() {
-    return [];
+    return []
   },
 
   async cmd_check_for_updates() {
-    return false;
+    return false
   },
 
   async cmd_dismiss_notification() {
-    return null;
+    return null
   },
 
   // Plugin-contributed menus. Empty is honest: no plugin runtime, no actions.
   async cmd_http_request_actions() {
-    return [];
+    return []
   },
   async cmd_websocket_request_actions() {
-    return [];
+    return []
   },
   async cmd_grpc_request_actions() {
-    return [];
+    return []
   },
   async cmd_workspace_actions() {
-    return [];
+    return []
   },
   async cmd_folder_actions() {
-    return [];
+    return []
   },
 
   /**
@@ -159,24 +153,24 @@ const HANDLERS: Partial<Record<AppCmd, Handler>> = {
    * user could insert but nothing could evaluate would be worse than none.
    */
   async cmd_get_http_authentication_summaries() {
-    return HTTP_AUTHENTICATION_SUMMARIES;
+    return HTTP_AUTHENTICATION_SUMMARIES
   },
   async cmd_template_function_summaries() {
-    return [{ pluginRefId: "web", functions: [] }];
+    return [{ pluginRefId: "web", functions: [] }]
   },
 
   async cmd_get_http_authentication_config() {
-    return { args: [], pluginRefId: "web" };
+    return { args: [], pluginRefId: "web" }
   },
 
   async cmd_format_json(payload) {
-    const source = text(payload, "text");
+    const source = text(payload, "text")
     try {
-      return JSON.stringify(JSON.parse(source), null, 2);
+      return JSON.stringify(JSON.parse(source), null, 2)
     } catch {
       // Formatting invalid JSON is a no-op, not an error: the editor calls this
       // while the user is still typing.
-      return source;
+      return source
     }
   },
 
@@ -187,38 +181,38 @@ const HANDLERS: Partial<Record<AppCmd, Handler>> = {
    * user typed rather than a wrong value.
    */
   async cmd_render_template(payload) {
-    return text(payload, "template");
+    return text(payload, "template")
   },
 
   /* ------------------------------- bodies -------------------------------- */
 
   async cmd_http_response_body(payload, db) {
-    const responseId = str(payload, "responseId");
-    if (responseId == null) return { content: "" };
+    const responseId = str(payload, "responseId")
+    if (responseId == null) return { content: "" }
 
     if (str(payload, "filter") != null) {
       return {
         content: "",
-        error: "Response filters are not available in the browser yet",
-      };
+        error: "Response filters are not available in the browser yet"
+      }
     }
 
-    const bytes = await db.blobGet(responseId);
-    return { content: bytes == null ? "" : new TextDecoder().decode(bytes) };
+    const bytes = await db.blobGet(responseId)
+    return { content: bytes == null ? "" : new TextDecoder().decode(bytes) }
   },
 
   // Bodies live in this database, not on a disk, so there is no path to give.
   async cmd_http_response_body_path() {
-    return null;
+    return null
   },
 
   async cmd_http_request_body(payload, db) {
-    const responseId = str(payload, "responseId");
-    if (responseId == null) return null;
+    const responseId = str(payload, "responseId")
+    if (responseId == null) return null
     // Keyed the way the desktop keys it: the request bytes belong to the
     // response that recorded them.
-    const bytes = await db.blobGet(`${responseId}.request`);
-    return bytes == null ? null : Array.from(bytes);
+    const bytes = await db.blobGet(`${responseId}.request`)
+    return bytes == null ? null : Array.from(bytes)
   },
 
   // The rows the sender wrote for that response, same table as the desktop.
@@ -235,9 +229,9 @@ const HANDLERS: Partial<Record<AppCmd, Handler>> = {
   cmd_create_example_workspace: (payload, db) => db.rpc("cmd_create_example_workspace", payload),
 
   async cmd_get_sse_events() {
-    return [];
-  },
-};
+    return []
+  }
+}
 
 /**
  * The auth methods Yaak ships as plugins today (plugins/auth-*). Listed so the
@@ -253,8 +247,8 @@ const HTTP_AUTHENTICATION_SUMMARIES = [
   { name: "jwt", label: "JWT Bearer", shortLabel: "JWT" },
   { name: "ntlm", label: "NTLM", shortLabel: "NTLM" },
   { name: "oauth1", label: "OAuth 1.0", shortLabel: "OAuth 1" },
-  { name: "oauth2", label: "OAuth 2.0", shortLabel: "OAuth 2" },
-];
+  { name: "oauth2", label: "OAuth 2.0", shortLabel: "OAuth 2" }
+]
 
 /**
  * Commands this host declines, each with the reason a user would need.
@@ -278,16 +272,10 @@ const DECLINED: Partial<Record<AppCmd, [reason: string, capability: CapabilityNa
   cmd_ws_connect: ["WebSocket requests aren't available in the browser yet", "websocket"],
   cmd_ws_send: ["WebSocket requests aren't available in the browser yet", "websocket"],
   cmd_ws_close: ["WebSocket requests aren't available in the browser yet", "websocket"],
-  cmd_ws_delete_connections: [
-    "WebSocket requests aren't available in the browser yet",
-    "websocket",
-  ],
+  cmd_ws_delete_connections: ["WebSocket requests aren't available in the browser yet", "websocket"],
 
   // Anything that needs files the page can't reach.
-  cmd_import_data: [
-    "Importing from a file needs a filesystem, which a browser tab has no",
-    "localFiles",
-  ],
+  cmd_import_data: ["Importing from a file needs a filesystem, which a browser tab has no", "localFiles"],
   cmd_commit_import: ["Importing needs a plugin, which this host doesn't run", null],
   cmd_list_import_sources: ["Importing isn't available in the browser yet", null],
   cmd_import_sources_for_origin: ["Importing isn't available in the browser yet", null],
@@ -319,14 +307,8 @@ const DECLINED: Partial<Record<AppCmd, [reason: string, capability: CapabilityNa
   cmd_plugins_uninstall: ["Plugins aren't available in the browser yet", "plugins"],
   cmd_plugins_updates: ["Plugins aren't available in the browser yet", "plugins"],
   cmd_plugins_update_all: ["Plugins aren't available in the browser yet", "plugins"],
-  cmd_template_function_config: [
-    "Template functions come from plugins, which this host doesn't run",
-    "plugins",
-  ],
-  cmd_template_tokens_to_string: [
-    "Template functions come from plugins, which this host doesn't run",
-    "plugins",
-  ],
+  cmd_template_function_config: ["Template functions come from plugins, which this host doesn't run", "plugins"],
+  cmd_template_tokens_to_string: ["Template functions come from plugins, which this host doesn't run", "plugins"],
   cmd_call_http_request_action: ["Plugins aren't available in the browser yet", "plugins"],
   cmd_call_websocket_request_action: ["Plugins aren't available in the browser yet", "plugins"],
   cmd_call_grpc_request_action: ["Plugins aren't available in the browser yet", "plugins"],
@@ -334,8 +316,8 @@ const DECLINED: Partial<Record<AppCmd, [reason: string, capability: CapabilityNa
   cmd_call_folder_action: ["Plugins aren't available in the browser yet", "plugins"],
   cmd_call_http_authentication_action: ["Plugins aren't available in the browser yet", "plugins"],
 
-  cmd_send_feedback: ["Feedback goes through the desktop app for now", null],
-};
+  cmd_send_feedback: ["Feedback goes through the desktop app for now", null]
+}
 
 /**
  * The support table, for documentation and for the console.
@@ -344,30 +326,26 @@ const DECLINED: Partial<Record<AppCmd, [reason: string, capability: CapabilityNa
  * cannot drift from what the host actually does.
  */
 export function commandSupport(): {
-  implemented: string[];
-  declined: { cmd: string; reason: string; capability: CapabilityName | null }[];
+  implemented: string[]
+  declined: { cmd: string; reason: string; capability: CapabilityName | null }[]
 } {
   return {
     implemented: Object.keys(HANDLERS).sort(),
     declined: Object.entries(DECLINED)
       .map(([cmd, [reason, capability]]) => ({ cmd, reason, capability }))
-      .sort((a, b) => a.cmd.localeCompare(b.cmd)),
-  };
+      .sort((a, b) => a.cmd.localeCompare(b.cmd))
+  }
 }
 
-export async function runCommand(
-  cmd: string,
-  payload: RpcPayload,
-  db: WorkerConnection,
-): Promise<unknown> {
-  const handler = HANDLERS[cmd as AppCmd];
-  if (handler != null) return handler(payload, db);
+export async function runCommand(cmd: string, payload: RpcPayload, db: WorkerConnection): Promise<unknown> {
+  const handler = HANDLERS[cmd as AppCmd]
+  if (handler != null) return handler(payload, db)
 
-  const declined = DECLINED[cmd as AppCmd];
-  if (declined != null) throw unsupported(cmd, declined[0], declined[1]);
+  const declined = DECLINED[cmd as AppCmd]
+  if (declined != null) throw unsupported(cmd, declined[0], declined[1])
 
   // Git and sync land here, along with anything added to the schema since. The
   // message names the command because an unlisted one is a gap in this file,
   // and whoever hits it should be able to see which.
-  throw unsupported(cmd, `\`${cmd}\` isn't available when Yaak runs in a browser`);
+  throw unsupported(cmd, `\`${cmd}\` isn't available when Yaak runs in a browser`)
 }

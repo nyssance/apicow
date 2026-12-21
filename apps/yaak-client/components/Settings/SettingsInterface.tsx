@@ -1,15 +1,16 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { platform } from "@yaakapp-internal/platform";
-import { useFonts } from "@yaakapp-internal/fonts";
-import type { EditorKeymap, Settings } from "@yaakapp-internal/models";
-import { patchModel, settingsAtom } from "@yaakapp-internal/models";
-import { clamp, Heading, VStack } from "@yaakapp-internal/ui";
-import { useAtomValue } from "jotai";
-import { useState } from "react";
-import { activeWorkspaceAtom } from "../../hooks/useActiveWorkspace";
-import { rpc } from "../../lib/rpc";
-import { Button } from "../core/Button";
-import { Checkbox } from "../core/Checkbox";
+import { useFonts } from "@yaakapp-internal/fonts"
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { EditorKeymap, Settings } from "@yaakapp-internal/models"
+import { patchModel, settingsAtom } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
+import { clamp, Heading, VStack } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+import { useState } from "react"
+
+import { activeWorkspaceAtom } from "../../hooks/useActiveWorkspace"
+import { rpc } from "../../lib/rpc"
+import { Button } from "../core/Button"
+import { Checkbox } from "../core/Checkbox"
 import {
   ModelSettingRowBoolean,
   ModelSettingRowSelect,
@@ -17,29 +18,29 @@ import {
   SettingRowSelect,
   SettingSelectControl,
   SettingsList,
-  SettingsSection,
-} from "../core/SettingRow";
+  SettingsSection
+} from "../core/SettingRow"
 
-const NULL_FONT_VALUE = "__NULL_FONT__";
+const NULL_FONT_VALUE = "__NULL_FONT__"
 
-const fontSizeOptions = [
-  8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-].map((n) => ({ label: `${n}`, value: `${n}` }));
+const fontSizeOptions = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30].map(
+  (n) => ({ label: `${n}`, value: `${n}` })
+)
 
 const keymaps: { value: EditorKeymap; label: string }[] = [
   { value: "default", label: t("Default") },
   { value: "vim", label: "Vim" },
   { value: "vscode", label: "VSCode" },
-  { value: "emacs", label: "Emacs" },
-];
+  { value: "emacs", label: "Emacs" }
+]
 
 export function SettingsInterface() {
-  const workspace = useAtomValue(activeWorkspaceAtom);
-  const settings = useAtomValue(settingsAtom);
-  const fonts = useFonts();
+  const workspace = useAtomValue(activeWorkspaceAtom)
+  const settings = useAtomValue(settingsAtom)
+  const fonts = useFonts()
 
   if (settings == null || workspace == null) {
-    return null;
+    return null
   }
 
   return (
@@ -62,14 +63,14 @@ export function SettingsInterface() {
                   : "ask"
             }
             onChange={async (v) => {
-              if (v === "current") await patchModel(settings, { openWorkspaceNewWindow: false });
-              else if (v === "new") await patchModel(settings, { openWorkspaceNewWindow: true });
-              else await patchModel(settings, { openWorkspaceNewWindow: null });
+              if (v === "current") await patchModel(settings, { openWorkspaceNewWindow: false })
+              else if (v === "new") await patchModel(settings, { openWorkspaceNewWindow: true })
+              else await patchModel(settings, { openWorkspaceNewWindow: null })
             }}
             options={[
               { label: t("Always ask"), value: "ask" },
               { label: t("Open in current window"), value: "current" },
-              { label: t("Open in new window"), value: "new" },
+              { label: t("Open in new window"), value: "new" }
             ]}
           />
         </SettingsSection>
@@ -90,11 +91,11 @@ export function SettingsInterface() {
                 options={[
                   { label: t("System default"), value: NULL_FONT_VALUE },
                   ...fonts.data.uiFonts.map((f) => ({ label: f, value: f })),
-                  ...fonts.data.editorFonts.map((f) => ({ label: f, value: f })),
+                  ...fonts.data.editorFonts.map((f) => ({ label: f, value: f }))
                 ]}
                 onChange={async (v) => {
-                  const interfaceFont = v === NULL_FONT_VALUE ? null : v;
-                  await patchModel(settings, { interfaceFont });
+                  const interfaceFont = v === NULL_FONT_VALUE ? null : v
+                  await patchModel(settings, { interfaceFont })
                 }}
               />
             )}
@@ -123,11 +124,11 @@ export function SettingsInterface() {
                 defaultValue={NULL_FONT_VALUE}
                 options={[
                   { label: t("System default"), value: NULL_FONT_VALUE },
-                  ...fonts.data.editorFonts.map((f) => ({ label: f, value: f })),
+                  ...fonts.data.editorFonts.map((f) => ({ label: f, value: f }))
                 ]}
                 onChange={async (v) => {
-                  const editorFont = v === NULL_FONT_VALUE ? null : v;
-                  await patchModel(settings, { editorFont });
+                  const editorFont = v === NULL_FONT_VALUE ? null : v
+                  await patchModel(settings, { editorFont })
                 }}
               />
             )}
@@ -140,7 +141,7 @@ export function SettingsInterface() {
               options={fontSizeOptions}
               onChange={(v) =>
                 patchModel(settings, {
-                  editorFontSize: clamp(Number.parseInt(v, 10) || 14, 8, 30),
+                  editorFontSize: clamp(Number.parseInt(v, 10) || 14, 8, 30)
                 })
               }
             />
@@ -176,19 +177,17 @@ export function SettingsInterface() {
               model={settings}
               modelKey="hideWindowControls"
               title={t("Hide window controls")}
-              description={t(
-                "Hide the close, maximize, and minimize controls on Windows or Linux.",
-              )}
+              description={t("Hide the close, maximize, and minimize controls on Windows or Linux.")}
             />
           )}
         </SettingsSection>
       </SettingsList>
     </VStack>
-  );
+  )
 }
 
 function NativeTitlebarSetting({ settings }: { settings: Settings }) {
-  const [nativeTitlebar, setNativeTitlebar] = useState(settings.useNativeTitlebar);
+  const [nativeTitlebar, setNativeTitlebar] = useState(settings.useNativeTitlebar)
 
   return (
     <SettingRow
@@ -208,13 +207,13 @@ function NativeTitlebarSetting({ settings }: { settings: Settings }) {
           color="primary"
           size="xs"
           onClick={async () => {
-            await patchModel(settings, { useNativeTitlebar: nativeTitlebar });
-            await rpc("cmd_restart");
+            await patchModel(settings, { useNativeTitlebar: nativeTitlebar })
+            await rpc("cmd_restart")
           }}
         >
           {t("Apply and Restart")}
         </Button>
       )}
     </SettingRow>
-  );
+  )
 }

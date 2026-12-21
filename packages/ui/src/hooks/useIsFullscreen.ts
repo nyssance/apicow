@@ -1,11 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import { platform } from "@yaakapp-internal/platform";
-import { useWindowSize } from "react-use";
-import { useDebouncedValue } from "./useDebouncedValue";
+import { useQuery } from "@tanstack/react-query"
+import { platform } from "@yaakapp-internal/platform"
+import { useWindowSize } from "react-use"
+
+import { useDebouncedValue } from "./useDebouncedValue"
 
 export function useIsFullscreen() {
-  const windowSize = useWindowSize();
-  const debouncedWindowWidth = useDebouncedValue(windowSize.width);
+  const windowSize = useWindowSize()
+  const debouncedWindowWidth = useDebouncedValue(windowSize.width)
 
   // NOTE: Fullscreen state isn't updated right after resize event on Mac (needs to wait for animation) so
   // we'll wait for a bit using the debounced window size. Hopefully Tauri eventually adds a way to listen
@@ -15,8 +16,8 @@ export function useIsFullscreen() {
     useQuery({
       queryKey: ["is_fullscreen", debouncedWindowWidth],
       queryFn: async () => {
-        return platform.window.isFullscreen();
-      },
+        return platform.window.isFullscreen()
+      }
     }).data ?? false
-  );
+  )
 }

@@ -1,10 +1,10 @@
-import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { QueryCache, QueryClient } from "@tanstack/react-query"
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (err, query) => {
-      console.log("Query client error", { err, query });
-    },
+      console.log("Query client error", { err, query })
+    }
   }),
   defaultOptions: {
     queries: {
@@ -12,7 +12,7 @@ export const queryClient = new QueryClient({
       networkMode: "always",
       refetchOnWindowFocus: true,
       refetchOnReconnect: false,
-      refetchOnMount: false, // Don't refetch when a hook mounts
-    },
-  },
-});
+      refetchOnMount: false // Don't refetch when a hook mounts
+    }
+  }
+})

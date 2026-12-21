@@ -1,27 +1,28 @@
-import { HStack } from "./Stacks";
-import classNames from "classnames";
-import type { HotkeyAction } from "../hooks/useHotKey";
-import { useFormattedHotkey } from "../hooks/useHotKey";
+import classNames from "classnames"
+
+import type { HotkeyAction } from "../hooks/useHotKey"
+import { useFormattedHotkey } from "../hooks/useHotKey"
+import { HStack } from "./Stacks"
 
 interface Props {
-  action: HotkeyAction | null;
-  className?: string;
-  variant?: "text" | "with-bg";
+  action: HotkeyAction | null
+  className?: string
+  variant?: "text" | "with-bg"
 }
 
 export function Hotkey({ action, className, variant }: Props) {
-  const labelParts = useFormattedHotkey(action);
+  const labelParts = useFormattedHotkey(action)
   if (labelParts === null) {
-    return null;
+    return null
   }
 
-  return <HotkeyRaw labelParts={labelParts} className={className} variant={variant} />;
+  return <HotkeyRaw labelParts={labelParts} className={className} variant={variant} />
 }
 
 interface HotkeyRawProps {
-  labelParts: string[];
-  className?: string;
-  variant?: "text" | "with-bg";
+  labelParts: string[]
+  className?: string
+  variant?: "text" | "with-bg"
 }
 
 export function HotkeyRaw({ labelParts, className, variant }: HotkeyRawProps) {
@@ -29,9 +30,8 @@ export function HotkeyRaw({ labelParts, className, variant }: HotkeyRawProps) {
     <HStack
       className={classNames(
         className,
-        variant === "with-bg" &&
-          "rounded-sm bg-surface-highlight px-1 border border-border text-text-subtle",
-        variant === "text" && "text-text-subtlest",
+        variant === "with-bg" && "bg-surface-highlight border-border text-text-subtle rounded-sm border px-1",
+        variant === "text" && "text-text-subtlest"
       )}
     >
       {labelParts.map((char, index) => (
@@ -41,5 +41,5 @@ export function HotkeyRaw({ labelParts, className, variant }: HotkeyRawProps) {
         </div>
       ))}
     </HStack>
-  );
+  )
 }

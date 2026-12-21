@@ -1,12 +1,13 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { AnyModel } from "@yaakapp-internal/models";
-import { patchModel } from "@yaakapp-internal/models";
-import { InlineCode } from "@yaakapp-internal/ui";
-import { showPrompt } from "./prompt";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { AnyModel } from "@yaakapp-internal/models"
+import { patchModel } from "@yaakapp-internal/models"
+import { InlineCode } from "@yaakapp-internal/ui"
+
+import { showPrompt } from "./prompt"
 
 export async function renameModelWithPrompt(model: Extract<AnyModel, { name: string }> | null) {
   if (model == null) {
-    throw new Error("Tried to rename null model");
+    throw new Error("Tried to rename null model")
   }
 
   const name = await showPrompt({
@@ -25,10 +26,10 @@ export async function renameModelWithPrompt(model: Extract<AnyModel, { name: str
     label: t("Name"),
     placeholder: t("New Name"),
     defaultValue: model.name,
-    confirmText: t("Save"),
-  });
+    confirmText: t("Save")
+  })
 
-  if (name == null) return;
+  if (name == null) return
 
-  await patchModel(model, { name });
+  await patchModel(model, { name })
 }

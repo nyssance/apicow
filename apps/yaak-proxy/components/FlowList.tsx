@@ -1,36 +1,37 @@
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { formatSize } from "@yaakapp-internal/lib/formatSize";
-import type { Flow } from "@yaakapp-internal/proxy-lib";
-import { formatMillis, HttpMethodTagRaw, HttpStatusTagRaw, Icon } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { useAtom, useAtomValue } from "jotai";
-import type { CSSProperties, KeyboardEvent } from "react";
-import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
-import { selectedFlowIdAtom } from "../lib/atoms";
-import { shortContentType } from "../lib/body";
-import { countNewFlows } from "../lib/follow";
-import { flowsAtom } from "../lib/store";
+import { useVirtualizer } from "@tanstack/react-virtual"
+import { formatSize } from "@yaakapp-internal/lib/formatSize"
+import type { Flow } from "@yaakapp-internal/proxy-lib"
+import { formatMillis, HttpMethodTagRaw, HttpStatusTagRaw, Icon } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtom, useAtomValue } from "jotai"
+import type { CSSProperties, KeyboardEvent } from "react"
+import { memo, useCallback, useLayoutEffect, useRef, useState } from "react"
 
-const ROW_HEIGHT = 24;
-const BOTTOM_PADDING = 6;
+import { selectedFlowIdAtom } from "../lib/atoms"
+import { shortContentType } from "../lib/body"
+import { countNewFlows } from "../lib/follow"
+import { flowsAtom } from "../lib/store"
+
+const ROW_HEIGHT = 24
+const BOTTOM_PADDING = 6
 
 interface Props {
-  flows: Flow[];
-  sideBySide: boolean;
-  style?: CSSProperties;
-  className?: string;
+  flows: Flow[]
+  sideBySide: boolean
+  style?: CSSProperties
+  className?: string
 }
 
 /** Follows new traffic until a flow is selected or the list is scrolled, then holds */
 export function FlowList({ flows, sideBySide, style, className }: Props) {
-  const [selectedId, setSelectedId] = useAtom(selectedFlowIdAtom);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const ignoreScroll = useRef(false);
-  const [following, setFollowing] = useState(true);
-  const [heldAt, setHeldAt] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useAtom(selectedFlowIdAtom)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const ignoreScroll = useRef(false)
+  const [following, setFollowing] = useState(true)
+  const [heldAt, setHeldAt] = useState<string | null>(null)
   // The newest flow across all traffic, not just this list, so a filter change keeps the hold
-  const allFlows = useAtomValue(flowsAtom);
-  const newestStartedAt = allFlows[allFlows.length - 1]?.startedAt ?? null;
+  const allFlows = useAtomValue(flowsAtom)
+  const newestStartedAt = allFlows[allFlows.length - 1]?.startedAt ?? null
 
   const virtualizer = useVirtualizer({
     count: flows.length,
@@ -38,96 +39,93 @@ export function FlowList({ flows, sideBySide, style, className }: Props) {
     estimateSize: () => ROW_HEIGHT,
     getItemKey: (index) => flows[index]?.id ?? index,
     paddingEnd: BOTTOM_PADDING,
-    overscan: 40,
-  });
+    overscan: 40
+  })
 
   const setScrollTop = useCallback((top: number) => {
-    const el = scrollRef.current;
-    if (el == null) return;
-    const max = el.scrollHeight - el.clientHeight;
-    const next = Math.max(0, Math.min(top, max));
-    if (Math.abs(el.scrollTop - next) < 1) return;
-    ignoreScroll.current = true;
-    el.scrollTop = next;
-  }, []);
+    const el = scrollRef.current
+    if (el == null) return
+    const max = el.scrollHeight - el.clientHeight
+    const next = Math.max(0, Math.min(top, max))
+    if (Math.abs(el.scrollTop - next) < 1) return
+    ignoreScroll.current = true
+    el.scrollTop = next
+  }, [])
 
   const hold = useCallback(() => {
-    if (!following) return;
-    setFollowing(false);
-    setHeldAt(newestStartedAt);
-  }, [following, newestStartedAt]);
+    if (!following) return
+    setFollowing(false)
+    setHeldAt(newestStartedAt)
+  }, [following, newestStartedAt])
 
   const follow = useCallback(() => {
-    setFollowing(true);
-    setHeldAt(null);
-    setScrollTop(Number.MAX_SAFE_INTEGER);
-  }, [setScrollTop]);
+    setFollowing(true)
+    setHeldAt(null)
+    setScrollTop(Number.MAX_SAFE_INTEGER)
+  }, [setScrollTop])
 
   useLayoutEffect(() => {
-    if (following) setScrollTop(Number.MAX_SAFE_INTEGER);
-  }, [following, flows.length, setScrollTop]);
+    if (following) setScrollTop(Number.MAX_SAFE_INTEGER)
+  }, [following, flows.length, setScrollTop])
 
   const handleScroll = useCallback(() => {
     if (ignoreScroll.current) {
-      ignoreScroll.current = false;
-      return;
+      ignoreScroll.current = false
+      return
     }
-    const el = scrollRef.current;
-    if (el == null) return;
-    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 2;
+    const el = scrollRef.current
+    if (el == null) return
+    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 2
     if (atEnd) {
-      setFollowing(true);
-      setHeldAt(null);
+      setFollowing(true)
+      setHeldAt(null)
     } else {
-      hold();
+      hold()
     }
-  }, [hold]);
+  }, [hold])
 
   const select = useCallback(
     (index: number) => {
-      const flow = flows[index];
-      if (flow == null) return;
-      setSelectedId(flow.id);
-      hold();
-      const el = scrollRef.current;
-      if (el == null) return;
-      const top = index * ROW_HEIGHT;
-      if (top < el.scrollTop) setScrollTop(top);
+      const flow = flows[index]
+      if (flow == null) return
+      setSelectedId(flow.id)
+      hold()
+      const el = scrollRef.current
+      if (el == null) return
+      const top = index * ROW_HEIGHT
+      if (top < el.scrollTop) setScrollTop(top)
       else if (top + ROW_HEIGHT > el.scrollTop + el.clientHeight) {
-        setScrollTop(top + ROW_HEIGHT - el.clientHeight);
+        setScrollTop(top + ROW_HEIGHT - el.clientHeight)
       }
     },
-    [flows, hold, setSelectedId, setScrollTop],
-  );
+    [flows, hold, setSelectedId, setScrollTop]
+  )
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-      e.preventDefault();
-      const index = flows.findIndex((f) => f.id === selectedId);
-      if (index === -1) select(e.key === "ArrowDown" ? 0 : flows.length - 1);
-      else select(e.key === "ArrowDown" ? index + 1 : index - 1);
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return
+      e.preventDefault()
+      const index = flows.findIndex((f) => f.id === selectedId)
+      if (index === -1) select(e.key === "ArrowDown" ? 0 : flows.length - 1)
+      else select(e.key === "ArrowDown" ? index + 1 : index - 1)
     },
-    [flows, select, selectedId],
-  );
+    [flows, select, selectedId]
+  )
 
-  const newCount = following ? 0 : countNewFlows(flows, heldAt);
+  const newCount = following ? 0 : countNewFlows(flows, heldAt)
 
   const columns = sideBySide
     ? "grid-cols-[0.9rem_2.6rem_minmax(0,2fr)_minmax(0,3fr)_2.4rem_3.6rem]"
-    : "grid-cols-[0.9rem_2.6rem_13rem_minmax(0,1fr)_2.4rem_5rem_4.5rem_3.8rem]";
+    : "grid-cols-[0.9rem_2.6rem_13rem_minmax(0,1fr)_2.4rem_5rem_4.5rem_3.8rem]"
 
   return (
-    <div
-      style={style}
-      className={classNames(className, "grid grid-rows-[auto_minmax(0,1fr)] min-h-0 text-sm")}
-    >
+    <div style={style} className={classNames(className, "grid min-h-0 grid-rows-[auto_minmax(0,1fr)] text-sm")}>
       <div
         className={classNames(
           columns,
-          "grid items-center gap-x-3 h-[26px] px-1.5 mx-1.5",
-          "text-text-subtlest border-b border-surface-highlight",
+          "mx-1.5 grid h-[26px] items-center gap-x-3 px-1.5",
+          "text-text-subtlest border-surface-highlight border-b"
         )}
       >
         <span />
@@ -150,12 +148,12 @@ export function FlowList({ flows, sideBySide, style, className }: Props) {
           className="group/flows h-full overflow-y-auto px-1.5 outline-hidden"
         >
           {flows.length === 0 ? (
-            <p className="text-text-subtlest text-sm px-3 py-3">No traffic yet</p>
+            <p className="text-text-subtlest px-3 py-3 text-sm">No traffic yet</p>
           ) : (
             <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
               {virtualizer.getVirtualItems().map((item) => {
-                const flow = flows[item.index];
-                if (flow == null) return null;
+                const flow = flows[item.index]
+                if (flow == null) return null
                 return (
                   <FlowRow
                     key={flow.id}
@@ -167,7 +165,7 @@ export function FlowList({ flows, sideBySide, style, className }: Props) {
                     selected={flow.id === selectedId}
                     onSelect={select}
                   />
-                );
+                )
               })}
             </div>
           )}
@@ -178,9 +176,9 @@ export function FlowList({ flows, sideBySide, style, className }: Props) {
             onClick={follow}
             className={classNames(
               "absolute bottom-3 left-1/2 -translate-x-1/2",
-              "flex items-center gap-1.5 h-6 px-3 rounded-full",
-              "bg-surface border border-border shadow-lg text-text text-xs",
-              "hover:bg-surface-highlight",
+              "flex h-6 items-center gap-1.5 rounded-full px-3",
+              "bg-surface border-border text-text border text-xs shadow-lg",
+              "hover:bg-surface-highlight"
             )}
           >
             <Icon icon="arrow_down_to_line" size="sm" color="primary" />
@@ -189,33 +187,25 @@ export function FlowList({ flows, sideBySide, style, className }: Props) {
         )}
       </div>
     </div>
-  );
+  )
 }
 
 interface RowProps {
-  flow: Flow;
-  index: number;
-  start: number;
-  columns: string;
-  sideBySide: boolean;
-  selected: boolean;
-  onSelect: (index: number) => void;
+  flow: Flow
+  index: number
+  start: number
+  columns: string
+  sideBySide: boolean
+  selected: boolean
+  onSelect: (index: number) => void
 }
 
-const FlowRow = memo(function FlowRow({
-  flow,
-  index,
-  start,
-  columns,
-  sideBySide,
-  selected,
-  onSelect,
-}: RowProps) {
-  const { host, path, query } = splitUrl(flow.url);
-  const failed = flow.error != null;
+const FlowRow = memo(function FlowRow({ flow, index, start, columns, sideBySide, selected, onSelect }: RowProps) {
+  const { host, path, query } = splitUrl(flow.url)
+  const failed = flow.error != null
   // Failed before any response; an error after the headers is a body cut short mid-way.
-  const noResponse = failed && flow.status == null;
-  const type = shortContentType(flow.contentType);
+  const noResponse = failed && flow.status == null
+  const type = shortContentType(flow.contentType)
 
   return (
     <div
@@ -225,11 +215,11 @@ const FlowRow = memo(function FlowRow({
       style={{ height: ROW_HEIGHT, transform: `translateY(${start}px)` }}
       className={classNames(
         columns,
-        "absolute top-0 inset-x-0 grid items-center gap-x-3 px-1.5 rounded-md whitespace-nowrap",
-        "[&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:min-w-0",
+        "absolute inset-x-0 top-0 grid items-center gap-x-3 rounded-md px-1.5 whitespace-nowrap",
+        "[&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis",
         selected
           ? "text-text bg-surface-highlight group-focus-within/flows:bg-surface-active"
-          : index % 2 === 1 && "bg-surface-highlight/30",
+          : index % 2 === 1 && "bg-surface-highlight/30"
       )}
     >
       <span className="flex items-center justify-center">
@@ -252,36 +242,27 @@ const FlowRow = memo(function FlowRow({
             {flow.error}
           </span>
         ) : (
-          <span className="text-text-subtle">
-            {type ?? <span className="text-text-subtlest">--</span>}
-          </span>
+          <span className="text-text-subtle">{type ?? <span className="text-text-subtlest">--</span>}</span>
         ))}
       {!sideBySide && (
         <span
-          className={classNames(
-            "font-mono text-right",
-            flow.responseTruncated ? "text-notice" : "text-text-subtle",
-          )}
+          className={classNames("text-right font-mono", flow.responseTruncated ? "text-notice" : "text-text-subtle")}
         >
-          {noResponse ? (
-            <span className="text-text-subtlest">--</span>
-          ) : (
-            formatSize(flow.responseSize)
-          )}
+          {noResponse ? <span className="text-text-subtlest">--</span> : formatSize(flow.responseSize)}
         </span>
       )}
-      <span className="font-mono text-right text-text-subtle">
+      <span className="text-text-subtle text-right font-mono">
         {flow.elapsedMs == null ? "--" : formatMillis(flow.elapsedMs)}
       </span>
     </div>
-  );
-});
+  )
+})
 
 function splitUrl(url: string): { host: string; path: string; query: string } {
   try {
-    const u = new URL(url);
-    return { host: u.host, path: u.pathname, query: u.search };
+    const u = new URL(url)
+    return { host: u.host, path: u.pathname, query: u.search }
   } catch {
-    return { host: "", path: url, query: "" };
+    return { host: "", path: url, query: "" }
   }
 }

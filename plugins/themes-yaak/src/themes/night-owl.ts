@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const nightOwl: Theme = {
   id: "night-owl",
@@ -17,23 +17,23 @@ export const nightOwl: Theme = {
     success: "hsl(145, 100%, 43%)",
     notice: "hsl(62, 61%, 71%)",
     warning: "hsl(4, 90%, 58%)",
-    danger: "hsl(4, 90%, 58%)",
+    danger: "hsl(4, 90%, 58%)"
   },
   components: {
     dialog: {
-      surface: "hsl(207, 95%, 6%)",
+      surface: "hsl(207, 95%, 6%)"
     },
     sidebar: {
       surface: "hsl(207, 95%, 8%)",
-      border: "hsl(207, 50%, 14%)",
+      border: "hsl(207, 50%, 14%)"
     },
     appHeader: {
       surface: "hsl(207, 95%, 5%)",
-      border: "hsl(207, 50%, 12%)",
+      border: "hsl(207, 50%, 12%)"
     },
     responsePane: {
       surface: "hsl(207, 70%, 10%)",
-      border: "hsl(207, 50%, 14%)",
+      border: "hsl(207, 50%, 14%)"
     },
     button: {
       primary: "hsl(261, 51%, 45%)",
@@ -42,10 +42,10 @@ export const nightOwl: Theme = {
       success: "hsl(145, 100%, 38%)",
       notice: "hsl(62, 61%, 64%)",
       warning: "hsl(4, 90%, 52%)",
-      danger: "hsl(4, 90%, 52%)",
-    },
-  },
-};
+      danger: "hsl(4, 90%, 52%)"
+    }
+  }
+}
 
 export const lightOwl: Theme = {
   id: "light-owl",
@@ -63,16 +63,16 @@ export const lightOwl: Theme = {
     success: "hsl(145, 70%, 35%)",
     notice: "hsl(36, 95%, 40%)",
     warning: "hsl(0, 55%, 55%)",
-    danger: "hsl(0, 55%, 50%)",
+    danger: "hsl(0, 55%, 50%)"
   },
   components: {
     sidebar: {
       surface: "hsl(210, 20%, 96%)",
-      border: "hsl(210, 15%, 90%)",
+      border: "hsl(210, 15%, 90%)"
     },
     appHeader: {
       surface: "hsl(210, 20%, 94%)",
-      border: "hsl(210, 15%, 88%)",
-    },
-  },
-};
+      border: "hsl(210, 15%, 88%)"
+    }
+  }
+}

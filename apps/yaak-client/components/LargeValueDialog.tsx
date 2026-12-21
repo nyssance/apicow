@@ -1,30 +1,29 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { formatSize } from "@yaakapp-internal/lib/formatSize";
+import { formatSize } from "@yaakapp-internal/lib/formatSize"
+import { t } from "@yaakapp-internal/lib/i18n"
 import {
+  AudioViewer,
   Banner,
   Button,
   HStack,
-  LoadingIcon,
-  AudioViewer,
   ImageViewer,
+  LoadingIcon,
   SvgViewer,
-  VideoViewer,
-} from "@yaakapp-internal/ui";
-import type { ReactNode } from "react";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import type { SniffedValue } from "./core/Editor/sniffValue";
-import { showDialog } from "../lib/dialog";
-import { decodeValue, largeValueActions } from "../lib/largeValue";
-import { Dropdown } from "./core/Dropdown";
+  VideoViewer
+} from "@yaakapp-internal/ui"
+import type { ReactNode } from "react"
+import { lazy, Suspense, useEffect, useMemo, useState } from "react"
 
-const PdfViewer = lazy(() =>
-  import("./responseViewers/PdfViewer").then((m) => ({ default: m.PdfViewer })),
-);
+import { showDialog } from "../lib/dialog"
+import { decodeValue, largeValueActions } from "../lib/largeValue"
+import { Dropdown } from "./core/Dropdown"
+import type { SniffedValue } from "./core/Editor/sniffValue"
+
+const PdfViewer = lazy(() => import("./responseViewers/PdfViewer").then((m) => ({ default: m.PdfViewer })))
 
 interface Props {
   /** The whole value, exactly as it reads in the document */
-  text: string;
-  sniffed: SniffedValue | null;
+  text: string
+  sniffed: SniffedValue | null
 }
 
 /**
@@ -34,8 +33,8 @@ interface Props {
  * explicit click, behind a spinner, rather than during layout.
  */
 export function LargeValueDialog({ text, sniffed }: Props) {
-  const viewer = sniffed == null ? null : viewerFor(sniffed.mime);
-  const decoded = useDecoded(text, viewer == null ? null : sniffed);
+  const viewer = sniffed == null ? null : viewerFor(sniffed.mime)
+  const decoded = useDecoded(text, viewer == null ? null : sniffed)
 
   // Nothing recognised it, so there is nothing to decode it into
   if (sniffed == null || viewer == null) {
@@ -43,12 +42,11 @@ export function LargeValueDialog({ text, sniffed }: Props) {
       <PagedText text={text}>
         {sniffed != null && (
           <Banner color="info" className="mb-3">
-            {sniffed.label}{" "}
-            {t("content cannot be previewed, so it is shown as it appears in the response.")}
+            {sniffed.label} {t("content cannot be previewed, so it is shown as it appears in the response.")}
           </Banner>
         )}
       </PagedText>
-    );
+    )
   }
 
   if (decoded == null) {
@@ -56,7 +54,7 @@ export function LargeValueDialog({ text, sniffed }: Props) {
       <HStack className="h-full" alignItems="center" justifyContent="center">
         <LoadingIcon />
       </HStack>
-    );
+    )
   }
 
   if ("error" in decoded) {
@@ -68,32 +66,32 @@ export function LargeValueDialog({ text, sniffed }: Props) {
           {decoded.error}
         </Banner>
       </PagedText>
-    );
+    )
   }
 
-  const { bytes } = decoded;
+  const { bytes } = decoded
 
   switch (viewer) {
     case "svg":
-      return <DecodedSvg bytes={bytes} />;
+      return <DecodedSvg bytes={bytes} />
     case "image":
       return (
-        <div className="h-full overflow-auto flex items-center justify-center">
+        <div className="flex h-full items-center justify-center overflow-auto">
           <ImageViewer data={toArrayBuffer(bytes)} mimeType={sniffed.mime} />
         </div>
-      );
+      )
     case "audio":
-      return <AudioViewer data={bytes} mimeType={sniffed.mime} />;
+      return <AudioViewer data={bytes} mimeType={sniffed.mime} />
     case "video":
-      return <VideoViewer data={bytes} mimeType={sniffed.mime} />;
+      return <VideoViewer data={bytes} mimeType={sniffed.mime} />
     case "pdf":
       return (
         <Suspense fallback={<LoadingIcon />}>
           <PdfViewer data={bytes} />
         </Suspense>
-      );
+      )
     case "text":
-      return <DecodedText bytes={bytes} />;
+      return <DecodedText bytes={bytes} />
   }
 }
 
@@ -102,13 +100,13 @@ export function LargeValueDialog({ text, sniffed }: Props) {
  * blob URLs off the string, so a fresh one each time would rebuild them for nothing.
  */
 function DecodedSvg({ bytes }: { bytes: Uint8Array }) {
-  const text = useMemo(() => new TextDecoder().decode(bytes), [bytes]);
-  return <SvgViewer text={text} />;
+  const text = useMemo(() => new TextDecoder().decode(bytes), [bytes])
+  return <SvgViewer text={text} />
 }
 
 function DecodedText({ bytes }: { bytes: Uint8Array }) {
-  const text = useMemo(() => new TextDecoder().decode(bytes), [bytes]);
-  return <PagedText text={text} />;
+  const text = useMemo(() => new TextDecoder().decode(bytes), [bytes])
+  return <PagedText text={text} />
 }
 
 /**
@@ -124,10 +122,10 @@ function LargeValueActions({ text, sniffed }: Props) {
         value: () => text,
         sniffed,
         // The tag copies only what it hides; in here, what you see is the whole value
-        copyText: () => text,
+        copyText: () => text
       }),
-    [text, sniffed],
-  );
+    [text, sniffed]
+  )
 
   return (
     <Dropdown items={items}>
@@ -135,23 +133,23 @@ function LargeValueActions({ text, sniffed }: Props) {
         {t("Actions")}
       </Button>
     </Dropdown>
-  );
+  )
 }
 
-type Viewer = "image" | "svg" | "audio" | "video" | "pdf" | "text";
+type Viewer = "image" | "svg" | "audio" | "video" | "pdf" | "text"
 
 /** Which viewer a media type calls for, or null if none of them can show it. */
 function viewerFor(mime: string): Viewer | null {
-  if (mime.startsWith("image/svg")) return "svg";
-  if (mime.startsWith("image/")) return "image";
-  if (mime.startsWith("audio/")) return "audio";
-  if (mime.startsWith("video/")) return "video";
-  if (mime === "application/pdf") return "pdf";
-  if (mime.startsWith("text/") || /\b(json|xml|javascript|csv)\b/.test(mime)) return "text";
-  return null;
+  if (mime.startsWith("image/svg")) return "svg"
+  if (mime.startsWith("image/")) return "image"
+  if (mime.startsWith("audio/")) return "audio"
+  if (mime.startsWith("video/")) return "video"
+  if (mime === "application/pdf") return "pdf"
+  if (mime.startsWith("text/") || /\b(json|xml|javascript|csv)\b/.test(mime)) return "text"
+  return null
 }
 
-type Decoded = { bytes: Uint8Array } | { error: string };
+type Decoded = { bytes: Uint8Array } | { error: string }
 
 /**
  * The value's bytes, once they exist.
@@ -160,42 +158,42 @@ type Decoded = { bytes: Uint8Array } | { error: string };
  * during render — the dialog paints with a spinner first, instead of opening late.
  */
 function useDecoded(text: string, sniffed: SniffedValue | null): Decoded | null {
-  const [decoded, setDecoded] = useState<Decoded | null>(null);
+  const [decoded, setDecoded] = useState<Decoded | null>(null)
 
   useEffect(() => {
-    if (sniffed == null) return;
+    if (sniffed == null) return
 
-    setDecoded(null);
-    let cancelled = false;
+    setDecoded(null)
+    let cancelled = false
     const timer = setTimeout(() => {
-      let result: Decoded;
+      let result: Decoded
       try {
-        result = { bytes: decodeValue(text, sniffed) };
+        result = { bytes: decodeValue(text, sniffed) }
       } catch (err) {
-        result = { error: err instanceof Error ? err.message : String(err) };
+        result = { error: err instanceof Error ? err.message : String(err) }
       }
-      if (!cancelled) setDecoded(result);
-    });
+      if (!cancelled) setDecoded(result)
+    })
 
     return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [text, sniffed]);
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [text, sniffed])
 
-  return decoded;
+  return decoded
 }
 
 /** A copy, since a `Uint8Array` may be a view onto a larger buffer */
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
-  return bytes.slice().buffer;
+  return bytes.slice().buffer
 }
 
 /** Characters shown at once. A page this size lays out instantly once its lines are short. */
-const PAGE_CHARS = 50_000;
+const PAGE_CHARS = 50_000
 
 /** Where a line is broken. The long-line cost this whole feature avoids is per line. */
-const WRAP_CHARS = 120;
+const WRAP_CHARS = 120
 
 /**
  * The raw text, in pages of short lines.
@@ -205,29 +203,24 @@ const WRAP_CHARS = 120;
  * hard-wrapped instead: no line is ever long, and no page is ever big.
  */
 function PagedText({ text, children }: { text: string; children?: ReactNode }) {
-  const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(text.length / PAGE_CHARS));
-  const from = page * PAGE_CHARS;
-  const to = Math.min(from + PAGE_CHARS, text.length);
-  const body = useMemo(() => wrap(text.slice(from, to)), [text, from, to]);
+  const [page, setPage] = useState(0)
+  const pages = Math.max(1, Math.ceil(text.length / PAGE_CHARS))
+  const from = page * PAGE_CHARS
+  const to = Math.min(from + PAGE_CHARS, text.length)
+  const body = useMemo(() => wrap(text.slice(from, to)), [text, from, to])
 
   return (
-    <div className="h-full grid grid-rows-[auto_minmax(0,1fr)_auto] gap-3">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-3">
       <div>{children}</div>
-      <pre className="overflow-auto font-mono text-sm text-text-subtle select-text">{body}</pre>
-      <HStack space={2} alignItems="center" className="text-sm text-text-subtle">
+      <pre className="text-text-subtle overflow-auto font-mono text-sm select-text">{body}</pre>
+      <HStack space={2} alignItems="center" className="text-text-subtle text-sm">
         <span>
           {(to - from).toLocaleString()} {" " + t("of") + " "}
           {text.length.toLocaleString()} {t("characters")}
         </span>
         {pages > 1 && (
           <HStack space={2} alignItems="center" className="ml-auto">
-            <Button
-              size="xs"
-              variant="border"
-              disabled={page === 0}
-              onClick={() => setPage((p) => p - 1)}
-            >
+            <Button size="xs" variant="border" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
               {t("Previous")}
             </Button>
             <span>
@@ -235,34 +228,29 @@ function PagedText({ text, children }: { text: string; children?: ReactNode }) {
               {page + 1} {" " + t("of") + " "}
               {pages.toLocaleString()}
             </span>
-            <Button
-              size="xs"
-              variant="border"
-              disabled={page >= pages - 1}
-              onClick={() => setPage((p) => p + 1)}
-            >
+            <Button size="xs" variant="border" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>
               {t("Next")}
             </Button>
           </HStack>
         )}
       </HStack>
     </div>
-  );
+  )
 }
 
 /** Breaks every line at {@link WRAP_CHARS}, leaving the ones already shorter alone. */
 function wrap(text: string): string {
-  const lines: string[] = [];
+  const lines: string[] = []
   for (const line of text.split("\n")) {
     if (line.length <= WRAP_CHARS) {
-      lines.push(line);
-      continue;
+      lines.push(line)
+      continue
     }
     for (let i = 0; i < line.length; i += WRAP_CHARS) {
-      lines.push(line.slice(i, i + WRAP_CHARS));
+      lines.push(line.slice(i, i + WRAP_CHARS))
     }
   }
-  return lines.join("\n");
+  return lines.join("\n")
 }
 
 export function showLargeValueDialog({ text, sniffed }: Props) {
@@ -280,6 +268,6 @@ export function showLargeValueDialog({ text, sniffed }: Props) {
         <LargeValueActions text={text} sniffed={sniffed} />
       </HStack>
     ),
-    render: () => <LargeValueDialog text={text} sniffed={sniffed} />,
-  });
+    render: () => <LargeValueDialog text={text} sniffed={sniffed} />
+  })
 }

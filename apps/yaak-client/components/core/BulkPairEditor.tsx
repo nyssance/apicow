@@ -1,9 +1,10 @@
-import { useCallback, useMemo } from "react";
-import { Editor } from "./Editor/LazyEditor";
-import type { Pair, PairEditorProps, PairWithId } from "./PairEditor";
-import { generateId } from "@yaakapp-internal/lib/generateId";
+import { generateId } from "@yaakapp-internal/lib/generateId"
+import { useCallback, useMemo } from "react"
 
-type Props = PairEditorProps;
+import { Editor } from "./Editor/LazyEditor"
+import type { Pair, PairEditorProps, PairWithId } from "./PairEditor"
+
+type Props = PairEditorProps
 
 export function BulkPairEditor({
   pairs,
@@ -12,16 +13,16 @@ export function BulkPairEditor({
   valuePlaceholder,
   forceUpdateKey,
   forcedEnvironmentId,
-  stateKey,
+  stateKey
 }: Props) {
-  const pairsText = useMemo(() => formatBulkPairs(pairs), [pairs]);
+  const pairsText = useMemo(() => formatBulkPairs(pairs), [pairs])
 
   const handleChange = useCallback(
     (text: string) => {
-      onChange(parseBulkPairs(text));
+      onChange(parseBulkPairs(text))
     },
-    [onChange],
-  );
+    [onChange]
+  )
 
   return (
     <Editor
@@ -35,14 +36,14 @@ export function BulkPairEditor({
       language="pairs"
       onChange={handleChange}
     />
-  );
+  )
 }
 
 export function formatBulkPairs(pairs: Pair[]): string {
   return pairs
     .filter((p) => !(p.name.trim() === "" && p.value.trim() === ""))
     .map(formatBulkPairLine)
-    .join("\n");
+    .join("\n")
 }
 
 export function parseBulkPairs(text: string): PairWithId[] {
@@ -50,7 +51,7 @@ export function parseBulkPairs(text: string): PairWithId[] {
     .split("\n")
     .filter((l: string) => l.trim())
     .map(parseBulkPairLine)
-    .filter((p) => p != null);
+    .filter((p) => p != null)
 }
 
 /**
@@ -58,17 +59,17 @@ export function parseBulkPairs(text: string): PairWithId[] {
  * `# name: value`, so the enabled state survives a round trip through {@link parseBulkPairLine}.
  */
 export function formatBulkPairLine(pair: Pair) {
-  const value = pair.value.replaceAll("\n", "\\n");
-  const line = `${pair.name}: ${value}`;
-  return pair.enabled === false ? `# ${line}` : line;
+  const value = pair.value.replaceAll("\n", "\\n")
+  const line = `${pair.name}: ${value}`
+  return pair.enabled === false ? `# ${line}` : line
 }
 
-const PAIR_REGEX = /^([^:]+):\s+(.*)$/;
+const PAIR_REGEX = /^([^:]+):\s+(.*)$/
 // Commented-out pairs may also end at the colon, so a hand-typed `# name:` isn't dropped
-const COMMENTED_PAIR_REGEX = /^([^:]+):(?:\s+(.*))?$/;
+const COMMENTED_PAIR_REGEX = /^([^:]+):(?:\s+(.*))?$/
 // A # only marks a comment when followed by whitespace (or nothing), so `#foo: bar` stays an
 // enabled pair named `#foo`
-const COMMENT_PREFIX_REGEX = /^\s*#(?:\s+|$)/;
+const COMMENT_PREFIX_REGEX = /^\s*#(?:\s+|$)/
 
 /**
  * Parse a `name: value` line into an enabled pair. A line starting with `# ` is a disabled pair
@@ -76,23 +77,23 @@ const COMMENT_PREFIX_REGEX = /^\s*#(?:\s+|$)/;
  * returned so it can be dropped.
  */
 export function parseBulkPairLine(line: string): PairWithId | null {
-  const commentPrefix = line.match(COMMENT_PREFIX_REGEX);
+  const commentPrefix = line.match(COMMENT_PREFIX_REGEX)
   if (commentPrefix != null) {
-    const uncommented = line.slice(commentPrefix[0].length);
-    const match = uncommented.match(COMMENTED_PAIR_REGEX);
-    if (match == null) return null;
-    return { ...pairFromMatch(uncommented, match), enabled: false };
+    const uncommented = line.slice(commentPrefix[0].length)
+    const match = uncommented.match(COMMENTED_PAIR_REGEX)
+    if (match == null) return null
+    return { ...pairFromMatch(uncommented, match), enabled: false }
   }
 
-  return pairFromMatch(line, line.match(PAIR_REGEX));
+  return pairFromMatch(line, line.match(PAIR_REGEX))
 }
 
 function pairFromMatch(line: string, match: RegExpMatchArray | null): PairWithId {
-  const [, name, value] = match ?? [];
+  const [, name, value] = match ?? []
   return {
     enabled: true,
     name: (name ?? line).trim(),
     value: (value ?? "").replaceAll("\\n", "\n").trim(),
-    id: generateId(),
-  };
+    id: generateId()
+  }
 }

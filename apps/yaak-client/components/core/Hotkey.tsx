@@ -1,1 +1,1 @@
-export { Hotkey, HotkeyRaw } from "@yaakapp-internal/ui";
+export { Hotkey, HotkeyRaw } from "@yaakapp-internal/ui"

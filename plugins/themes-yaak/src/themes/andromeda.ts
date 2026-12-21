@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const andromeda: Theme = {
   id: "andromeda",
@@ -16,23 +16,23 @@ export const andromeda: Theme = {
     success: "hsl(85, 60%, 55%)",
     notice: "hsl(38, 100%, 65%)",
     warning: "hsl(25, 95%, 60%)",
-    danger: "hsl(358, 80%, 60%)",
+    danger: "hsl(358, 80%, 60%)"
   },
   components: {
     dialog: {
-      surface: "hsl(251, 25%, 12%)",
+      surface: "hsl(251, 25%, 12%)"
     },
     sidebar: {
       surface: "hsl(251, 23%, 13%)",
-      border: "hsl(251, 20%, 18%)",
+      border: "hsl(251, 20%, 18%)"
     },
     appHeader: {
       surface: "hsl(251, 25%, 11%)",
-      border: "hsl(251, 20%, 16%)",
+      border: "hsl(251, 20%, 16%)"
     },
     responsePane: {
       surface: "hsl(251, 23%, 13%)",
-      border: "hsl(251, 20%, 18%)",
+      border: "hsl(251, 20%, 18%)"
     },
     button: {
       primary: "hsl(293, 75%, 61%)",
@@ -41,7 +41,7 @@ export const andromeda: Theme = {
       success: "hsl(85, 60%, 48%)",
       notice: "hsl(38, 100%, 58%)",
       warning: "hsl(25, 95%, 53%)",
-      danger: "hsl(358, 80%, 53%)",
-    },
-  },
-};
+      danger: "hsl(358, 80%, 53%)"
+    }
+  }
+}

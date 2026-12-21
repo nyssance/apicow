@@ -1,17 +1,18 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { ClientCertificate } from "@yaakapp-internal/models";
-import { patchModel, settingsAtom } from "@yaakapp-internal/models";
-import { Heading, HStack, InlineCode, VStack } from "@yaakapp-internal/ui";
-import { useAtomValue } from "jotai";
-import { useRef } from "react";
-import { showConfirmDelete } from "../../lib/confirm";
-import { Button } from "../core/Button";
-import { Checkbox } from "../core/Checkbox";
-import { DetailsBanner } from "../core/DetailsBanner";
-import { IconButton } from "../core/IconButton";
-import { PlainInput } from "../core/PlainInput";
-import { Separator } from "../core/Separator";
-import { SelectFile } from "../SelectFile";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { ClientCertificate } from "@yaakapp-internal/models"
+import { patchModel, settingsAtom } from "@yaakapp-internal/models"
+import { Heading, HStack, InlineCode, VStack } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+import { useRef } from "react"
+
+import { showConfirmDelete } from "../../lib/confirm"
+import { Button } from "../core/Button"
+import { Checkbox } from "../core/Checkbox"
+import { DetailsBanner } from "../core/DetailsBanner"
+import { IconButton } from "../core/IconButton"
+import { PlainInput } from "../core/PlainInput"
+import { Separator } from "../core/Separator"
+import { SelectFile } from "../SelectFile"
 
 function createEmptyCertificate(): ClientCertificate {
   return {
@@ -21,34 +22,30 @@ function createEmptyCertificate(): ClientCertificate {
     keyFile: null,
     pfxFile: null,
     passphrase: null,
-    enabled: true,
-  };
+    enabled: true
+  }
 }
 
 interface CertificateEditorProps {
-  certificate: ClientCertificate;
-  index: number;
-  onUpdate: (index: number, cert: ClientCertificate) => void;
-  onRemove: (index: number) => void;
+  certificate: ClientCertificate
+  index: number
+  onUpdate: (index: number, cert: ClientCertificate) => void
+  onRemove: (index: number) => void
 }
 
 function CertificateEditor({ certificate, index, onUpdate, onRemove }: CertificateEditorProps) {
-  const updateField = <K extends keyof ClientCertificate>(
-    field: K,
-    value: ClientCertificate[K],
-  ) => {
-    onUpdate(index, { ...certificate, [field]: value });
-  };
+  const updateField = <K extends keyof ClientCertificate>(field: K, value: ClientCertificate[K]) => {
+    onUpdate(index, { ...certificate, [field]: value })
+  }
 
-  const hasPfx = Boolean(certificate.pfxFile && certificate.pfxFile.length > 0);
+  const hasPfx = Boolean(certificate.pfxFile && certificate.pfxFile.length > 0)
   const hasCrtKey = Boolean(
-    (certificate.crtFile && certificate.crtFile.length > 0) ||
-    (certificate.keyFile && certificate.keyFile.length > 0),
-  );
+    (certificate.crtFile && certificate.crtFile.length > 0) || (certificate.keyFile && certificate.keyFile.length > 0)
+  )
 
   // Determine certificate type for display
-  const certType = hasPfx ? "PFX" : hasCrtKey ? "CERT" : null;
-  const defaultOpen = useRef<boolean>(!certificate.host);
+  const certType = hasPfx ? "PFX" : hasCrtKey ? "CERT" : null
+  const defaultOpen = useRef<boolean>(!certificate.host)
 
   return (
     <DetailsBanner
@@ -70,9 +67,7 @@ function CertificateEditor({ certificate, index, onUpdate, onRemove }: Certifica
                 {certificate.port != null && `:${certificate.port}`}
               </InlineCode>
             ) : (
-              <span className="italic text-sm text-text-subtlest">
-                {t("Configure Certificate")}
-              </span>
+              <span className="text-text-subtlest text-sm italic">{t("Configure Certificate")}</span>
             )}
             {certType && <InlineCode>{certType}</InlineCode>}
           </HStack>
@@ -90,14 +85,14 @@ function CertificateEditor({ certificate, index, onUpdate, onRemove }: Certifica
         <HStack space={2} alignItems="end">
           <PlainInput
             leftSlot={
-              <div className="bg-surface-highlight flex items-center text-editor font-mono px-2 text-text-subtle mr-1">
+              <div className="bg-surface-highlight text-editor text-text-subtle mr-1 flex items-center px-2 font-mono">
                 https://
               </div>
             }
             validate={(value) => {
-              if (!value) return false;
-              if (!/^[a-zA-Z0-9_.-]+$/.test(value)) return false;
-              return true;
+              if (!value) return false
+              if (!/^[a-zA-Z0-9_.-]+$/.test(value)) return false
+              return true
             }}
             label={t("Host")}
             placeholder="example.com"
@@ -110,13 +105,13 @@ function CertificateEditor({ certificate, index, onUpdate, onRemove }: Certifica
             label={t("Port")}
             hideLabel
             validate={(value) => {
-              if (!value) return true;
-              if (Number.isNaN(parseInt(value, 10))) return false;
-              return true;
+              if (!value) return true
+              if (Number.isNaN(parseInt(value, 10))) return false
+              return true
             }}
             placeholder="443"
             leftSlot={
-              <div className="bg-surface-highlight flex items-center text-editor font-mono px-2 text-text-subtle mr-1">
+              <div className="bg-surface-highlight text-editor text-text-subtle mr-1 flex items-center px-2 font-mono">
                 :
               </div>
             }
@@ -168,34 +163,34 @@ function CertificateEditor({ certificate, index, onUpdate, onRemove }: Certifica
         />
       </VStack>
     </DetailsBanner>
-  );
+  )
 }
 
 export function SettingsCertificates() {
-  const settings = useAtomValue(settingsAtom);
-  const certificates = settings.clientCertificates ?? [];
+  const settings = useAtomValue(settingsAtom)
+  const certificates = settings.clientCertificates ?? []
 
   const updateCertificates = async (newCertificates: ClientCertificate[]) => {
-    await patchModel(settings, { clientCertificates: newCertificates });
-  };
+    await patchModel(settings, { clientCertificates: newCertificates })
+  }
 
   const handleAdd = async () => {
-    const newCert = createEmptyCertificate();
-    await updateCertificates([...certificates, newCert]);
-  };
+    const newCert = createEmptyCertificate()
+    await updateCertificates([...certificates, newCert])
+  }
 
   const handleUpdate = async (index: number, cert: ClientCertificate) => {
-    const newCertificates = [...certificates];
-    newCertificates[index] = cert;
-    await updateCertificates(newCertificates);
-  };
+    const newCertificates = [...certificates]
+    newCertificates[index] = cert
+    await updateCertificates(newCertificates)
+  }
 
   const handleRemove = async (index: number) => {
-    const cert = certificates[index];
-    if (cert == null) return;
+    const cert = certificates[index]
+    if (cert == null) return
 
-    const host = cert.host || "this certificate";
-    const port = cert.port != null ? `:${cert.port}` : "";
+    const host = cert.host || "this certificate"
+    const port = cert.port != null ? `:${cert.port}` : ""
 
     const confirmed = await showConfirmDelete({
       id: "confirm-remove-certificate",
@@ -209,15 +204,15 @@ export function SettingsCertificates() {
           </InlineCode>
           ?
         </>
-      ),
-    });
+      )
+    })
 
-    if (!confirmed) return;
+    if (!confirmed) return
 
-    const newCertificates = certificates.filter((_, i) => i !== index);
+    const newCertificates = certificates.filter((_, i) => i !== index)
 
-    await updateCertificates(newCertificates);
-  };
+    await updateCertificates(newCertificates)
+  }
 
   return (
     <VStack space={3}>
@@ -225,9 +220,7 @@ export function SettingsCertificates() {
         <HStack justifyContent="between" alignItems="start">
           <div>
             <Heading>{t("Client Certificates")}</Heading>
-            <p className="text-text-subtle">
-              {t("Add and manage TLS certificates on a per domain basis")}
-            </p>
+            <p className="text-text-subtle">{t("Add and manage TLS certificates on a per domain basis")}</p>
           </div>
           <Button variant="border" size="sm" color="secondary" onClick={handleAdd}>
             {t("Add Certificate")}
@@ -250,5 +243,5 @@ export function SettingsCertificates() {
         </VStack>
       )}
     </VStack>
-  );
+  )
 }

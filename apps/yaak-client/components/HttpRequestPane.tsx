@@ -1,23 +1,24 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpRequest } from "@yaakapp-internal/models";
-import { getModel, patchModel, patchModelDebounced } from "@yaakapp-internal/models";
-import type { GenericCompletionOption } from "@yaakapp-internal/plugins";
-import classNames from "classnames";
-import { atom, useAtomValue } from "jotai";
-import type { CSSProperties } from "react";
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
-import { importCurl, looksLikeCurl } from "../commands/importCurl";
-import { allRequestUrlsAtom } from "../hooks/useAllRequests";
-import { useAuthTab } from "../hooks/useAuthTab";
-import { useCancelHttpResponse } from "../hooks/useCancelHttpResponse";
-import { useHeadersTab } from "../hooks/useHeadersTab";
-import { useInheritedHeaders } from "../hooks/useInheritedHeaders";
-import { usePinnedHttpResponse } from "../hooks/usePinnedHttpResponse";
-import { useRequestEditor, useRequestEditorEvent } from "../hooks/useRequestEditor";
-import { useRequestUpdateKey } from "../hooks/useRequestUpdateKey";
-import { useSendAnyHttpRequest } from "../hooks/useSendAnyHttpRequest";
-import { derivePathPlaceholderPairs, renamePathPlaceholder } from "../lib/pathPlaceholders";
-import { convertRequestBody } from "../lib/requestBodyConversion";
+import { generateId } from "@yaakapp-internal/lib/generateId"
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpRequest } from "@yaakapp-internal/models"
+import { getModel, patchModel, patchModelDebounced } from "@yaakapp-internal/models"
+import type { GenericCompletionOption } from "@yaakapp-internal/plugins"
+import { CountBadge, InlineCode, languageFromContentType } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { atom, useAtomValue } from "jotai"
+import type { CSSProperties } from "react"
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react"
+
+import { importCurl, looksLikeCurl } from "../commands/importCurl"
+import { allRequestUrlsAtom } from "../hooks/useAllRequests"
+import { useAuthTab } from "../hooks/useAuthTab"
+import { useCancelHttpResponse } from "../hooks/useCancelHttpResponse"
+import { useHeadersTab } from "../hooks/useHeadersTab"
+import { useInheritedHeaders } from "../hooks/useInheritedHeaders"
+import { usePinnedHttpResponse } from "../hooks/usePinnedHttpResponse"
+import { useRequestEditor, useRequestEditorEvent } from "../hooks/useRequestEditor"
+import { useRequestUpdateKey } from "../hooks/useRequestUpdateKey"
+import { useSendAnyHttpRequest } from "../hooks/useSendAnyHttpRequest"
 import {
   BODY_TYPE_BINARY,
   BODY_TYPE_FORM_MULTIPART,
@@ -27,104 +28,102 @@ import {
   BODY_TYPE_NONE,
   BODY_TYPE_OTHER,
   BODY_TYPE_XML,
-  getContentTypeFromHeaders,
-} from "../lib/model_util";
-import { prepareImportQuerystring } from "../lib/prepareImportQuerystring";
-import { resolvedModelName } from "../lib/resolvedModelName";
-import { showToast } from "../lib/toast";
-import { BinaryFileEditor } from "./BinaryFileEditor";
-import { ConfirmLargeRequestBody } from "./ConfirmLargeRequestBody";
-import type { GenericCompletionConfig } from "./core/Editor/genericCompletion";
-import { getUrlCompletionConfig } from "./core/Editor/url/completion";
-import { Editor } from "./core/Editor/LazyEditor";
-import { InlineCode, languageFromContentType, CountBadge } from "@yaakapp-internal/ui";
-import { PlainInput } from "./core/PlainInput";
-import type { TabItem, TabsRef } from "./core/Tabs/Tabs";
-import { setActiveTab, TabContent, Tabs } from "./core/Tabs/Tabs";
-import { EmptyStateText } from "./EmptyStateText";
-import { FormMultipartEditor } from "./FormMultipartEditor";
-import { FormUrlencodedEditor } from "./FormUrlencodedEditor";
-import { HeadersEditor } from "./HeadersEditor";
-import { HttpAuthenticationEditor } from "./HttpAuthenticationEditor";
-import { JsonBodyEditor } from "./JsonBodyEditor";
-import { MarkdownEditor } from "./MarkdownEditor";
-import { RequestMethodDropdown } from "./RequestMethodDropdown";
-import { countOverriddenSettings, ModelSettingsEditor } from "./ModelSettingsEditor";
-import { UrlBar } from "./UrlBar";
-import { UrlParametersEditor } from "./UrlParameterEditor";
-import { generateId } from "@yaakapp-internal/lib/generateId";
+  getContentTypeFromHeaders
+} from "../lib/model_util"
+import { derivePathPlaceholderPairs, renamePathPlaceholder } from "../lib/pathPlaceholders"
+import { prepareImportQuerystring } from "../lib/prepareImportQuerystring"
+import { convertRequestBody } from "../lib/requestBodyConversion"
+import { resolvedModelName } from "../lib/resolvedModelName"
+import { showToast } from "../lib/toast"
+import { BinaryFileEditor } from "./BinaryFileEditor"
+import { ConfirmLargeRequestBody } from "./ConfirmLargeRequestBody"
+import type { GenericCompletionConfig } from "./core/Editor/genericCompletion"
+import { Editor } from "./core/Editor/LazyEditor"
+import { getUrlCompletionConfig } from "./core/Editor/url/completion"
+import { PlainInput } from "./core/PlainInput"
+import type { TabItem, TabsRef } from "./core/Tabs/Tabs"
+import { setActiveTab, TabContent, Tabs } from "./core/Tabs/Tabs"
+import { EmptyStateText } from "./EmptyStateText"
+import { FormMultipartEditor } from "./FormMultipartEditor"
+import { FormUrlencodedEditor } from "./FormUrlencodedEditor"
+import { HeadersEditor } from "./HeadersEditor"
+import { HttpAuthenticationEditor } from "./HttpAuthenticationEditor"
+import { JsonBodyEditor } from "./JsonBodyEditor"
+import { MarkdownEditor } from "./MarkdownEditor"
+import { countOverriddenSettings, ModelSettingsEditor } from "./ModelSettingsEditor"
+import { RequestMethodDropdown } from "./RequestMethodDropdown"
+import { UrlBar } from "./UrlBar"
+import { UrlParametersEditor } from "./UrlParameterEditor"
 
-const GraphQLEditor = lazy(() =>
-  import("./graphql/GraphQLEditor").then((m) => ({ default: m.GraphQLEditor })),
-);
+const GraphQLEditor = lazy(() => import("./graphql/GraphQLEditor").then((m) => ({ default: m.GraphQLEditor })))
 
 interface Props {
-  style: CSSProperties;
-  fullHeight: boolean;
-  className?: string;
-  activeRequest: HttpRequest;
+  style: CSSProperties
+  fullHeight: boolean
+  className?: string
+  activeRequest: HttpRequest
 }
 
-const TAB_BODY = "body";
-const TAB_PARAMS = "params";
-const TAB_HEADERS = "headers";
-const TAB_AUTH = "auth";
-const TAB_SETTINGS = "settings";
-const TAB_DESCRIPTION = "description";
-const TABS_STORAGE_KEY = "http_request_tabs";
+const TAB_BODY = "body"
+const TAB_PARAMS = "params"
+const TAB_HEADERS = "headers"
+const TAB_AUTH = "auth"
+const TAB_SETTINGS = "settings"
+const TAB_DESCRIPTION = "description"
+const TABS_STORAGE_KEY = "http_request_tabs"
 
 // Derived from the identity-stable URL list so this only recomputes when a URL
 // actually changes. The active request's own URL is included, but exact matches
 // are filtered out at completion time by genericCompletion.
 const requestUrlOptionsAtom = atom((get): GenericCompletionOption[] =>
-  get(allRequestUrlsAtom).map((url) => ({ type: "constant", label: url })),
-);
+  get(allRequestUrlsAtom).map((url) => ({ type: "constant", label: url }))
+)
 
 export function HttpRequestPane({ style, fullHeight, className, activeRequest }: Props) {
-  const activeRequestId = activeRequest.id;
-  const tabsRef = useRef<TabsRef>(null);
-  const [forceUpdateHeaderEditorKey, setForceUpdateHeaderEditorKey] = useState<number>(0);
-  const forceUpdateKey = useRequestUpdateKey(activeRequest.id ?? null);
-  const [{ urlKey }, { forceUrlRefresh, forceParamsRefresh }] = useRequestEditor();
-  const contentType = getContentTypeFromHeaders(activeRequest.headers);
-  const authTab = useAuthTab(TAB_AUTH, activeRequest);
-  const headersTab = useHeadersTab(TAB_HEADERS, activeRequest);
-  const inheritedHeaders = useInheritedHeaders(activeRequest);
-  const numSettingsOverrides = countOverriddenSettings(activeRequest);
+  const activeRequestId = activeRequest.id
+  const tabsRef = useRef<TabsRef>(null)
+  const [forceUpdateHeaderEditorKey, setForceUpdateHeaderEditorKey] = useState<number>(0)
+  const forceUpdateKey = useRequestUpdateKey(activeRequest.id ?? null)
+  const [{ urlKey }, { forceUrlRefresh, forceParamsRefresh }] = useRequestEditor()
+  const contentType = getContentTypeFromHeaders(activeRequest.headers)
+  const authTab = useAuthTab(TAB_AUTH, activeRequest)
+  const headersTab = useHeadersTab(TAB_HEADERS, activeRequest)
+  const inheritedHeaders = useInheritedHeaders(activeRequest)
+  const numSettingsOverrides = countOverriddenSettings(activeRequest)
 
   // Listen for event to focus the params tab (e.g., when clicking a :param in the URL)
   useRequestEditorEvent(
     "request_pane.focus_tab",
     () => {
-      tabsRef.current?.setActiveTab(TAB_PARAMS);
+      tabsRef.current?.setActiveTab(TAB_PARAMS)
     },
-    [],
-  );
+    []
+  )
 
   const handleContentTypeChange = useCallback(
     async (contentType: string | null, patch: Partial<Omit<HttpRequest, "headers">> = {}) => {
       if (activeRequest == null) {
-        console.error("Failed to get active request to update", activeRequest);
-        return;
+        console.error("Failed to get active request to update", activeRequest)
+        return
       }
 
-      const headers = activeRequest.headers.filter((h) => h.name.toLowerCase() !== "content-type");
+      const headers = activeRequest.headers.filter((h) => h.name.toLowerCase() !== "content-type")
 
       if (contentType != null) {
         headers.push({
           name: "Content-Type",
           value: contentType,
           enabled: true,
-          id: generateId(),
-        });
+          id: generateId()
+        })
       }
-      await patchModel(activeRequest, { ...patch, headers });
+      await patchModel(activeRequest, { ...patch, headers })
 
       // Force update header editor so any changed headers are reflected
-      setTimeout(() => setForceUpdateHeaderEditorKey((u) => u + 1), 100);
+      setTimeout(() => setForceUpdateHeaderEditorKey((u) => u + 1), 100)
     },
-    [activeRequest],
-  );
+    [activeRequest]
+  )
 
   // Renaming a path placeholder has to rewrite the URL and rename the parameter together, or the
   // value detaches from the placeholder.
@@ -133,38 +132,28 @@ export function HttpRequestPane({ style, fullHeight, className, activeRequest }:
   //  patch its parameter list back over newer edits.
   const handleRenamePathPlaceholder = useCallback(
     (oldName: string, newName: string) => {
-      const request = getModel("http_request", activeRequestId);
-      if (request == null) return false;
+      const request = getModel("http_request", activeRequestId)
+      if (request == null) return false
 
-      const patch = renamePathPlaceholder(request, oldName, newName);
-      if (patch == null) return false; // Unusable name, so the editor reverts the field
-      void patchModel(request, patch);
-      return true;
+      const patch = renamePathPlaceholder(request, oldName, newName)
+      if (patch == null) return false // Unusable name, so the editor reverts the field
+      void patchModel(request, patch)
+      return true
     },
-    [activeRequestId],
-  );
+    [activeRequestId]
+  )
 
   const { urlParameterPairs, urlParametersKey } = useMemo(
-    () =>
-      derivePathPlaceholderPairs(
-        activeRequest.url,
-        activeRequest.urlParameters,
-        handleRenamePathPlaceholder,
-      ),
-    [activeRequest.url, activeRequest.urlParameters, handleRenamePathPlaceholder],
-  );
+    () => derivePathPlaceholderPairs(activeRequest.url, activeRequest.urlParameters, handleRenamePathPlaceholder),
+    [activeRequest.url, activeRequest.urlParameters, handleRenamePathPlaceholder]
+  )
 
-  let numParams = 0;
-  if (
-    activeRequest.bodyType === BODY_TYPE_FORM_URLENCODED ||
-    activeRequest.bodyType === BODY_TYPE_FORM_MULTIPART
-  ) {
-    numParams = Array.isArray(activeRequest.body?.form)
-      ? activeRequest.body.form.filter((p) => p.name).length
-      : 0;
+  let numParams = 0
+  if (activeRequest.bodyType === BODY_TYPE_FORM_URLENCODED || activeRequest.bodyType === BODY_TYPE_FORM_MULTIPART) {
+    numParams = Array.isArray(activeRequest.body?.form) ? activeRequest.body.form.filter((p) => p.name).length : 0
   }
 
-  const hasDescription = activeRequest.description.trim().length > 0;
+  const hasDescription = activeRequest.description.trim().length > 0
 
   const tabs = useMemo<TabItem[]>(
     () => [
@@ -184,17 +173,17 @@ export function HttpRequestPane({ style, fullHeight, className, activeRequest }:
             {
               label: t("Other"),
               value: BODY_TYPE_OTHER,
-              shortLabel: nameOfContentTypeOr(contentType, "Other"),
+              shortLabel: nameOfContentTypeOr(contentType, "Other")
             },
             { type: "separator", label: t("Other") },
             { label: t("Binary File"), value: BODY_TYPE_BINARY },
-            { label: t("No Body"), shortLabel: t("Body"), value: BODY_TYPE_NONE },
+            { label: t("No Body"), shortLabel: t("Body"), value: BODY_TYPE_NONE }
           ],
           onChange: async (bodyType) => {
-            if (bodyType === activeRequest.bodyType) return;
+            if (bodyType === activeRequest.bodyType) return
 
             const showMethodToast = (newMethod: string) => {
-              if (activeRequest.method.toLowerCase() === newMethod.toLowerCase()) return;
+              if (activeRequest.method.toLowerCase() === newMethod.toLowerCase()) return
               showToast({
                 id: "switched-method",
                 message: (
@@ -202,21 +191,21 @@ export function HttpRequestPane({ style, fullHeight, className, activeRequest }:
                     {t("Request method switched to")}
                     <InlineCode>POST</InlineCode>
                   </>
-                ),
-              });
-            };
+                )
+              })
+            }
 
             const patch: Partial<HttpRequest> = {
               bodyType,
               body: convertRequestBody({
                 body: activeRequest.body,
                 fromBodyType: activeRequest.bodyType,
-                toBodyType: bodyType,
-              }),
-            };
-            let newContentType: string | null | undefined;
+                toBodyType: bodyType
+              })
+            }
+            let newContentType: string | null | undefined
             if (bodyType === BODY_TYPE_NONE) {
-              newContentType = null;
+              newContentType = null
             } else if (
               bodyType === BODY_TYPE_FORM_URLENCODED ||
               bodyType === BODY_TYPE_FORM_MULTIPART ||
@@ -225,45 +214,44 @@ export function HttpRequestPane({ style, fullHeight, className, activeRequest }:
               bodyType === BODY_TYPE_XML
             ) {
               const isDefaultishRequest =
-                activeRequest.bodyType === BODY_TYPE_NONE &&
-                activeRequest.method.toLowerCase() === "get";
-              const requiresPost = bodyType === BODY_TYPE_FORM_MULTIPART;
+                activeRequest.bodyType === BODY_TYPE_NONE && activeRequest.method.toLowerCase() === "get"
+              const requiresPost = bodyType === BODY_TYPE_FORM_MULTIPART
               if (isDefaultishRequest || requiresPost) {
-                patch.method = "POST";
-                showMethodToast(patch.method);
+                patch.method = "POST"
+                showMethodToast(patch.method)
               }
-              newContentType = bodyType === BODY_TYPE_OTHER ? "text/plain" : bodyType;
+              newContentType = bodyType === BODY_TYPE_OTHER ? "text/plain" : bodyType
             } else if (bodyType === BODY_TYPE_GRAPHQL) {
-              patch.method = "POST";
-              newContentType = "application/json";
-              showMethodToast(patch.method);
+              patch.method = "POST"
+              newContentType = "application/json"
+              showMethodToast(patch.method)
             }
 
             if (newContentType !== undefined) {
-              await handleContentTypeChange(newContentType, patch);
+              await handleContentTypeChange(newContentType, patch)
             } else {
-              await patchModel(activeRequest, patch);
+              await patchModel(activeRequest, patch)
             }
-          },
-        },
+          }
+        }
       },
       {
         value: TAB_PARAMS,
         rightSlot: <CountBadge count={urlParameterPairs.length} />,
-        label: t("Params"),
+        label: t("Params")
       },
       ...headersTab,
       ...authTab,
       {
         value: TAB_SETTINGS,
         label: t("Settings"),
-        rightSlot: <CountBadge count={numSettingsOverrides} />,
+        rightSlot: <CountBadge count={numSettingsOverrides} />
       },
       {
         value: TAB_DESCRIPTION,
         label: t("Info"),
-        rightSlot: hasDescription && <CountBadge count={true} />,
-      },
+        rightSlot: hasDescription && <CountBadge count={true} />
+      }
     ],
     [
       activeRequest,
@@ -274,74 +262,65 @@ export function HttpRequestPane({ style, fullHeight, className, activeRequest }:
       headersTab,
       numParams,
       numSettingsOverrides,
-      urlParameterPairs.length,
-    ],
-  );
+      urlParameterPairs.length
+    ]
+  )
 
-  const { mutate: sendRequest } = useSendAnyHttpRequest();
-  const { activeResponse } = usePinnedHttpResponse(activeRequestId);
-  const { mutate: cancelResponse } = useCancelHttpResponse(activeResponse?.id ?? null);
-  const updateKey = useRequestUpdateKey(activeRequestId);
+  const { mutate: sendRequest } = useSendAnyHttpRequest()
+  const { activeResponse } = usePinnedHttpResponse(activeRequestId)
+  const { mutate: cancelResponse } = useCancelHttpResponse(activeResponse?.id ?? null)
+  const updateKey = useRequestUpdateKey(activeRequestId)
 
   const handleBodyChange = useCallback(
     (body: HttpRequest["body"]) => patchModelDebounced(activeRequest, { body }),
-    [activeRequest],
-  );
+    [activeRequest]
+  )
 
   const handleBodyTextChange = useCallback(
     (text: string) => patchModelDebounced(activeRequest, { body: { ...activeRequest.body, text } }),
-    [activeRequest],
-  );
+    [activeRequest]
+  )
 
-  const autocompleteUrls = useAtomValue(requestUrlOptionsAtom);
+  const autocompleteUrls = useAtomValue(requestUrlOptionsAtom)
 
   const autocomplete: GenericCompletionConfig = useMemo(
     () => getUrlCompletionConfig(autocompleteUrls),
-    [autocompleteUrls],
-  );
+    [autocompleteUrls]
+  )
 
   const handlePaste = useCallback(
     async (e: ClipboardEvent, text: string) => {
       if (looksLikeCurl(text)) {
-        importCurl.mutate({ overwriteRequestId: activeRequestId, command: text });
+        importCurl.mutate({ overwriteRequestId: activeRequestId, command: text })
       } else {
-        const patch = prepareImportQuerystring(text);
+        const patch = prepareImportQuerystring(text)
         if (patch != null) {
-          e.preventDefault(); // Prevent input onChange
+          e.preventDefault() // Prevent input onChange
 
-          await patchModel(activeRequest, patch);
+          await patchModel(activeRequest, patch)
           await setActiveTab({
             storageKey: TABS_STORAGE_KEY,
             activeTabKey: activeRequestId,
-            value: TAB_PARAMS,
-          });
+            value: TAB_PARAMS
+          })
 
           // Wait for request to update, then refresh the UI
           // TODO: Somehow make this deterministic
           setTimeout(() => {
-            forceUrlRefresh();
-            forceParamsRefresh();
-          }, 100);
+            forceUrlRefresh()
+            forceParamsRefresh()
+          }, 100)
         }
       }
     },
-    [activeRequest, activeRequestId, forceParamsRefresh, forceUrlRefresh],
-  );
-  const handleSend = useCallback(
-    () => sendRequest(activeRequest.id ?? null),
-    [activeRequest.id, sendRequest],
-  );
+    [activeRequest, activeRequestId, forceParamsRefresh, forceUrlRefresh]
+  )
+  const handleSend = useCallback(() => sendRequest(activeRequest.id ?? null), [activeRequest.id, sendRequest])
 
-  const handleUrlChange = useCallback(
-    (url: string) => patchModelDebounced(activeRequest, { url }),
-    [activeRequest],
-  );
+  const handleUrlChange = useCallback((url: string) => patchModelDebounced(activeRequest, { url }), [activeRequest])
 
   return (
-    <div
-      style={style}
-      className={classNames(className, "h-full grid grid-rows-[auto_minmax(0,1fr)] grid-cols-1")}
-    >
+    <div style={style} className={classNames(className, "grid h-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)]")}>
       {activeRequest && (
         <>
           <UrlBar
@@ -460,13 +439,13 @@ export function HttpRequestPane({ style, fullHeight, className, activeRequest }:
               </ConfirmLargeRequestBody>
             </TabContent>
             <TabContent value={TAB_DESCRIPTION}>
-              <div className="grid grid-rows-[auto_minmax(0,1fr)] h-full">
+              <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
                 <PlainInput
                   label={t("Request Name")}
                   hideLabel
                   forceUpdateKey={updateKey}
                   defaultValue={activeRequest.name}
-                  className="font-sans text-xl! px-0!"
+                  className="px-0! font-sans text-xl!"
                   containerClassName="border-0"
                   placeholder={resolvedModelName(activeRequest)}
                   onChange={(name) => patchModel(activeRequest, { name })}
@@ -485,13 +464,13 @@ export function HttpRequestPane({ style, fullHeight, className, activeRequest }:
         </>
       )}
     </div>
-  );
+  )
 }
 
 function nameOfContentTypeOr(contentType: string | null, fallback: string) {
-  const language = languageFromContentType(contentType);
+  const language = languageFromContentType(contentType)
   if (language === "markdown") {
-    return "Markdown";
+    return "Markdown"
   }
-  return fallback;
+  return fallback
 }

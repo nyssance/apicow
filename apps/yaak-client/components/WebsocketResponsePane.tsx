@@ -1,58 +1,48 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { WebsocketEvent, WebsocketRequest } from "@yaakapp-internal/models";
-import {
-  HStack,
-  Icon,
-  LoadingIcon,
-  VStack,
-  useStateWithDeps,
-  languageFromContentType,
-} from "@yaakapp-internal/ui";
-import { hexy } from "hexy";
-import { useAtomValue } from "jotai";
-import { useMemo, useState } from "react";
-import { useFormatText } from "../hooks/useFormatText";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { WebsocketEvent, WebsocketRequest } from "@yaakapp-internal/models"
+import { HStack, Icon, languageFromContentType, LoadingIcon, useStateWithDeps, VStack } from "@yaakapp-internal/ui"
+import { hexy } from "hexy"
+import { useAtomValue } from "jotai"
+import { useMemo, useState } from "react"
+
+import { useFormatText } from "../hooks/useFormatText"
 import {
   activeWebsocketConnectionAtom,
   activeWebsocketConnectionsAtom,
   setPinnedWebsocketConnectionId,
-  useWebsocketEvents,
-} from "../hooks/usePinnedWebsocketConnection";
-import { Button } from "./core/Button";
-import { Editor } from "./core/Editor/LazyEditor";
-import { type EventDetailAction, EventDetailHeader, EventViewer } from "./core/EventViewer";
-import { EventViewerRow } from "./core/EventViewerRow";
-import { HotkeyList } from "./core/HotkeyList";
-import { WebsocketStatusTag } from "./core/WebsocketStatusTag";
-import { EmptyStateText } from "./EmptyStateText";
-import { ErrorBoundary } from "./ErrorBoundary";
-import { RecentWebsocketConnectionsDropdown } from "./RecentWebsocketConnectionsDropdown";
+  useWebsocketEvents
+} from "../hooks/usePinnedWebsocketConnection"
+import { Button } from "./core/Button"
+import { Editor } from "./core/Editor/LazyEditor"
+import { type EventDetailAction, EventDetailHeader, EventViewer } from "./core/EventViewer"
+import { EventViewerRow } from "./core/EventViewerRow"
+import { HotkeyList } from "./core/HotkeyList"
+import { WebsocketStatusTag } from "./core/WebsocketStatusTag"
+import { EmptyStateText } from "./EmptyStateText"
+import { ErrorBoundary } from "./ErrorBoundary"
+import { RecentWebsocketConnectionsDropdown } from "./RecentWebsocketConnectionsDropdown"
 
 interface Props {
-  activeRequest: WebsocketRequest;
+  activeRequest: WebsocketRequest
 }
 
 export function WebsocketResponsePane({ activeRequest }: Props) {
-  const [showLarge, setShowLarge] = useStateWithDeps<boolean>(false, [activeRequest.id]);
-  const [showingLarge, setShowingLarge] = useState<boolean>(false);
-  const [hexDumps, setHexDumps] = useState<Record<number, boolean>>({});
+  const [showLarge, setShowLarge] = useStateWithDeps<boolean>(false, [activeRequest.id])
+  const [showingLarge, setShowingLarge] = useState<boolean>(false)
+  const [hexDumps, setHexDumps] = useState<Record<number, boolean>>({})
 
-  const activeConnection = useAtomValue(activeWebsocketConnectionAtom);
-  const connections = useAtomValue(activeWebsocketConnectionsAtom);
-  const events = useWebsocketEvents(activeConnection?.id ?? null);
+  const activeConnection = useAtomValue(activeWebsocketConnectionAtom)
+  const connections = useAtomValue(activeWebsocketConnectionsAtom)
+  const events = useWebsocketEvents(activeConnection?.id ?? null)
 
   if (activeConnection == null) {
-    return (
-      <HotkeyList hotkeys={["request.send", "model.create", "sidebar.focus", "url_bar.focus"]} />
-    );
+    return <HotkeyList hotkeys={["request.send", "model.create", "sidebar.focus", "url_bar.focus"]} />
   }
 
   const header = (
-    <HStack className="pl-3 mb-1 font-mono text-sm text-text-subtle">
+    <HStack className="text-text-subtle mb-1 pl-3 font-mono text-sm">
       <HStack space={2}>
-        {activeConnection.state !== "closed" && (
-          <LoadingIcon size="sm" className="text-text-subtlest" />
-        )}
+        {activeConnection.state !== "closed" && <LoadingIcon size="sm" className="text-text-subtlest" />}
         <WebsocketStatusTag connection={activeConnection} />
         <span>&bull;</span>
         <span>
@@ -67,7 +57,7 @@ export function WebsocketResponsePane({ activeRequest }: Props) {
         />
       </HStack>
     </HStack>
-  );
+  )
 
   return (
     <ErrorBoundary name="Websocket Events">
@@ -95,22 +85,20 @@ export function WebsocketResponsePane({ activeRequest }: Props) {
         )}
       />
     </ErrorBoundary>
-  );
+  )
 }
 
 function WebsocketEventRow({
   event,
   isActive,
-  onClick,
+  onClick
 }: {
-  event: WebsocketEvent;
-  isActive: boolean;
-  onClick: () => void;
+  event: WebsocketEvent
+  isActive: boolean
+  onClick: () => void
 }) {
-  const { message: messageBytes, isServer, messageType } = event;
-  const message = messageBytes
-    ? new TextDecoder("utf-8").decode(Uint8Array.from(messageBytes))
-    : "";
+  const { message: messageBytes, isServer, messageType } = event
+  const message = messageBytes ? new TextDecoder("utf-8").decode(Uint8Array.from(messageBytes)) : ""
 
   const iconColor =
     messageType === "error"
@@ -119,7 +107,7 @@ function WebsocketEventRow({
         ? "secondary"
         : isServer
           ? "info"
-          : "primary";
+          : "primary"
 
   const icon =
     messageType === "error"
@@ -128,7 +116,7 @@ function WebsocketEventRow({
         ? "info"
         : isServer
           ? "arrow_big_down_dash"
-          : "arrow_big_up_dash";
+          : "arrow_big_up_dash"
 
   const content =
     messageType === "close" ? (
@@ -138,10 +126,10 @@ function WebsocketEventRow({
     ) : messageType === "error" ? (
       <span className="text-warning">{message}</span>
     ) : message === "" ? (
-      <em className="italic text-text-subtlest">{t("No content")}</em>
+      <em className="text-text-subtlest italic">{t("No content")}</em>
     ) : (
       <span className="text-xs">{message.slice(0, 1000)}</span>
-    );
+    )
 
   return (
     <EventViewerRow
@@ -151,7 +139,7 @@ function WebsocketEventRow({
       content={content}
       timestamp={event.createdAt}
     />
-  );
+  )
 }
 
 function WebsocketEventDetail({
@@ -162,26 +150,26 @@ function WebsocketEventDetail({
   showingLarge,
   setShowLarge,
   setShowingLarge,
-  onClose,
+  onClose
 }: {
-  event: WebsocketEvent;
-  hexDump: boolean;
-  setHexDump: (v: boolean) => void;
-  showLarge: boolean;
-  showingLarge: boolean;
-  setShowLarge: (v: boolean) => void;
-  setShowingLarge: (v: boolean) => void;
-  onClose: () => void;
+  event: WebsocketEvent
+  hexDump: boolean
+  setHexDump: (v: boolean) => void
+  showLarge: boolean
+  showingLarge: boolean
+  setShowLarge: (v: boolean) => void
+  setShowingLarge: (v: boolean) => void
+  onClose: () => void
 }) {
   const message = useMemo(() => {
     if (hexDump) {
-      return event.message ? hexy(event.message) : "";
+      return event.message ? hexy(event.message) : ""
     }
-    return event.message ? new TextDecoder("utf-8").decode(Uint8Array.from(event.message)) : "";
-  }, [event.message, hexDump]);
+    return event.message ? new TextDecoder("utf-8").decode(Uint8Array.from(event.message)) : ""
+  }, [event.message, hexDump])
 
-  const language = languageFromContentType(null, message);
-  const formattedMessage = useFormatText({ language, text: message, pretty: true });
+  const language = languageFromContentType(null, message)
+  const formattedMessage = useFormatText({ language, text: message, pretty: true })
 
   const title =
     event.messageType === "close"
@@ -192,7 +180,7 @@ function WebsocketEventDetail({
           ? t("WebSocket Error")
           : event.isServer
             ? t("Message Received")
-            : t("Message Sent");
+            : t("Message Sent")
 
   const actions: EventDetailAction[] =
     message !== ""
@@ -200,13 +188,13 @@ function WebsocketEventDetail({
           {
             key: "toggle-hexdump",
             label: hexDump ? t("Show Message") : t("Show Hexdump"),
-            onClick: () => setHexDump(!hexDump),
-          },
+            onClick: () => setHexDump(!hexDump)
+          }
         ]
-      : [];
+      : []
 
   return (
-    <div className="h-full grid grid-rows-[auto_minmax(0,1fr)]">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
       <EventDetailHeader
         title={title}
         timestamp={event.createdAt}
@@ -215,16 +203,16 @@ function WebsocketEventDetail({
         onClose={onClose}
       />
       {!showLarge && event.message.length > 1000 * 1000 ? (
-        <VStack space={2} className="italic text-text-subtlest">
+        <VStack space={2} className="text-text-subtlest italic">
           {t("Message previews larger than 1MB are hidden")}
           <div>
             <Button
               onClick={() => {
-                setShowingLarge(true);
+                setShowingLarge(true)
                 setTimeout(() => {
-                  setShowLarge(true);
-                  setShowingLarge(false);
-                }, 500);
+                  setShowLarge(true)
+                  setShowingLarge(false)
+                }, 500)
               }}
               isLoading={showingLarge}
               color="secondary"
@@ -247,5 +235,5 @@ function WebsocketEventDetail({
         />
       )}
     </div>
-  );
+  )
 }

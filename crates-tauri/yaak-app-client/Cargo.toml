@@ -42,15 +42,15 @@ r2d2_sqlite = "0.35"
 mime_guess = "2"
 rand = "0.10"
 reqwest = { workspace = true, features = [
-  "multipart",
-  "gzip",
-  "brotli",
-  "deflate",
-  "json",
-  "query",
-  "rustls-no-provider",
-  "socks",
-  "http2",
+    "multipart",
+    "gzip",
+    "brotli",
+    "deflate",
+    "json",
+    "query",
+    "rustls-no-provider",
+    "socks",
+    "http2"
 ] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, features = ["raw_value"] }

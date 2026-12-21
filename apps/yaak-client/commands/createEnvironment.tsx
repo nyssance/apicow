@@ -1,11 +1,12 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { Environment } from "@yaakapp-internal/models";
-import { CreateEnvironmentDialog } from "../components/CreateEnvironmentDialog";
-import { activeWorkspaceIdAtom } from "../hooks/useActiveWorkspace";
-import { createFastMutation } from "../hooks/useFastMutation";
-import { showDialog } from "../lib/dialog";
-import { jotaiStore } from "../lib/jotai";
-import { setWorkspaceSearchParams } from "../lib/setWorkspaceSearchParams";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { Environment } from "@yaakapp-internal/models"
+
+import { CreateEnvironmentDialog } from "../components/CreateEnvironmentDialog"
+import { activeWorkspaceIdAtom } from "../hooks/useActiveWorkspace"
+import { createFastMutation } from "../hooks/useFastMutation"
+import { showDialog } from "../lib/dialog"
+import { jotaiStore } from "../lib/jotai"
+import { setWorkspaceSearchParams } from "../lib/setWorkspaceSearchParams"
 
 /**
  * Prompt for and create a sub-environment of the given base environment, resolving with the new
@@ -16,12 +17,12 @@ export const createSubEnvironment = createFastMutation<string | null, unknown, E
   mutationKey: ["create_environment"],
   mutationFn: async (baseEnvironment) => {
     if (baseEnvironment == null) {
-      throw new Error("No base environment passed");
+      throw new Error("No base environment passed")
     }
 
-    const workspaceId = jotaiStore.get(activeWorkspaceIdAtom);
+    const workspaceId = jotaiStore.get(activeWorkspaceIdAtom)
     if (workspaceId == null) {
-      throw new Error("Cannot create environment when no active workspace");
+      throw new Error("Cannot create environment when no active workspace")
     }
 
     return new Promise<string | null>((resolve) => {
@@ -36,29 +37,25 @@ export const createSubEnvironment = createFastMutation<string | null, unknown, E
             workspaceId={workspaceId}
             hide={hide}
             onCreate={(id: string) => {
-              resolve(id);
+              resolve(id)
             }}
           />
-        ),
-      });
-    });
-  },
-});
+        )
+      })
+    })
+  }
+})
 
 /** Same as {@link createSubEnvironment}, but also makes the new environment the active one. */
-export const createSubEnvironmentAndActivate = createFastMutation<
-  string | null,
-  unknown,
-  Environment | null
->({
+export const createSubEnvironmentAndActivate = createFastMutation<string | null, unknown, Environment | null>({
   mutationKey: ["create_environment_and_activate"],
   mutationFn: (baseEnvironment) => createSubEnvironment.mutateAsync(baseEnvironment),
   disableToastError: true, // Already shown by createSubEnvironment
   onSuccess: async (environmentId) => {
     if (environmentId == null) {
-      return; // Was not created
+      return // Was not created
     }
 
-    setWorkspaceSearchParams({ environment_id: environmentId });
-  },
-});
+    setWorkspaceSearchParams({ environment_id: environmentId })
+  }
+})

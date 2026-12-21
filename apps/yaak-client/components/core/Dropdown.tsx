@@ -5,6 +5,6 @@ export type {
   DropdownItemDefault,
   DropdownItemSeparator,
   DropdownProps,
-  DropdownRef,
-} from "@yaakapp-internal/ui";
-export { ContextMenu, Dropdown } from "@yaakapp-internal/ui";
+  DropdownRef
+} from "@yaakapp-internal/ui"
+export { ContextMenu, Dropdown } from "@yaakapp-internal/ui"

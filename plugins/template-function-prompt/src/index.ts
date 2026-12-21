@@ -1,13 +1,13 @@
-import type { CallTemplateFunctionArgs, Context, PluginDefinition } from "@yaakapp/api";
-import slugify from "slugify";
+import type { CallTemplateFunctionArgs, Context, PluginDefinition } from "@yaakapp/api"
+import slugify from "slugify"
 
-const STORE_NONE = "none";
-const STORE_FOREVER = "forever";
-const STORE_EXPIRE = "expire";
+const STORE_NONE = "none"
+const STORE_FOREVER = "forever"
+const STORE_EXPIRE = "expire"
 
 interface Saved {
-  value: string;
-  createdAt: number;
+  value: string
+  createdAt: number
 }
 
 export const plugin: PluginDefinition = {
@@ -24,13 +24,10 @@ export const plugin: PluginDefinition = {
           label: "Label",
           optional: true,
           dynamic(_ctx, args) {
-            if (
-              args.values.store === STORE_EXPIRE ||
-              (args.values.store === STORE_FOREVER && !args.values.key)
-            ) {
-              return { optional: false };
+            if (args.values.store === STORE_EXPIRE || (args.values.store === STORE_FOREVER && !args.values.key)) {
+              return { optional: false }
             }
-          },
+          }
         },
         {
           type: "select",
@@ -40,13 +37,13 @@ export const plugin: PluginDefinition = {
           options: [
             { label: "Never", value: STORE_NONE },
             { label: "Expire", value: STORE_EXPIRE },
-            { label: "Forever", value: STORE_FOREVER },
-          ],
+            { label: "Forever", value: STORE_FOREVER }
+          ]
         },
         {
           type: "h_stack",
           dynamic(_ctx, args) {
-            return { hidden: args.values.store === STORE_NONE };
+            return { hidden: args.values.store === STORE_NONE }
           },
           inputs: [
             {
@@ -55,7 +52,7 @@ export const plugin: PluginDefinition = {
               label: "Namespace",
               // oxlint-disable-next-line no-template-curly-in-string -- Yaak template syntax
               defaultValue: "${[ctx.workspace()]}",
-              optional: true,
+              optional: true
             },
             {
               type: "text",
@@ -63,8 +60,8 @@ export const plugin: PluginDefinition = {
               label: "Key (defaults to Label)",
               optional: true,
               dynamic(_ctx, args) {
-                return { placeholder: String(args.values.label || "") };
-              },
+                return { placeholder: String(args.values.label || "") }
+              }
             },
             {
               type: "text",
@@ -74,32 +71,32 @@ export const plugin: PluginDefinition = {
               defaultValue: "0",
               optional: true,
               dynamic(_ctx, args) {
-                return { hidden: args.values.store !== STORE_EXPIRE };
-              },
-            },
-          ],
+                return { hidden: args.values.store !== STORE_EXPIRE }
+              }
+            }
+          ]
         },
         {
           type: "banner",
           color: "info",
           inputs: [],
           dynamic(_ctx, args) {
-            let key: string;
+            let key: string
             try {
-              key = buildKey(args);
+              key = buildKey(args)
             } catch (err) {
-              return { color: "danger", inputs: [{ type: "markdown", content: String(err) }] };
+              return { color: "danger", inputs: [{ type: "markdown", content: String(err) }] }
             }
             return {
               hidden: args.values.store === STORE_NONE,
               inputs: [
                 {
                   type: "markdown",
-                  content: [`Value will be saved under: \`${key}\``].join("\n\n"),
-                },
-              ],
-            };
-          },
+                  content: [`Value will be saved under: \`${key}\``].join("\n\n")
+                }
+              ]
+            }
+          }
         },
         {
           type: "accordion",
@@ -110,24 +107,24 @@ export const plugin: PluginDefinition = {
               name: "title",
               label: "Prompt Title",
               optional: true,
-              placeholder: "Enter Value",
+              placeholder: "Enter Value"
             },
             { type: "text", name: "defaultValue", label: "Default Value", optional: true },
             { type: "text", name: "placeholder", label: "Input Placeholder", optional: true },
-            { type: "checkbox", name: "password", label: "Mask Value" },
-          ],
-        },
+            { type: "checkbox", name: "password", label: "Mask Value" }
+          ]
+        }
       ],
       async onRender(ctx: Context, args: CallTemplateFunctionArgs): Promise<string | null> {
-        if (args.purpose !== "send") return null;
+        if (args.purpose !== "send") return null
 
         if (args.values.store !== STORE_NONE && !args.values.namespace) {
-          throw new Error("Namespace is required when storing values");
+          throw new Error("Namespace is required when storing values")
         }
 
-        const existing = await maybeGetValue(ctx, args);
+        const existing = await maybeGetValue(ctx, args)
         if (existing != null) {
-          return existing;
+          return existing
         }
 
         const value = await ctx.prompt.text({
@@ -137,59 +134,59 @@ export const plugin: PluginDefinition = {
           defaultValue: String(args.values.defaultValue ?? ""),
           placeholder: String(args.values.placeholder ?? ""),
           password: Boolean(args.values.password),
-          required: false,
-        });
+          required: false
+        })
 
         if (value == null) {
-          throw new Error("Prompt cancelled");
+          throw new Error("Prompt cancelled")
         }
 
         if (args.values.store !== STORE_NONE) {
-          await maybeSetValue(ctx, args, value);
+          await maybeSetValue(ctx, args, value)
         }
 
-        return value;
-      },
-    },
-  ],
-};
+        return value
+      }
+    }
+  ]
+}
 
 function buildKey(args: CallTemplateFunctionArgs) {
   if (!args.values.key && !args.values.label) {
-    throw new Error("A label or key is required when storing values");
+    throw new Error("A label or key is required when storing values")
   }
   return [args.values.namespace, args.values.key || args.values.label]
     .filter((v) => !!v)
     .map((v) => slugify(String(v), { lower: true, trim: true }))
-    .join(".");
+    .join(".")
 }
 
 async function maybeGetValue(ctx: Context, args: CallTemplateFunctionArgs) {
-  if (args.values.store === STORE_NONE) return null;
+  if (args.values.store === STORE_NONE) return null
 
-  const existing = await ctx.store.get<Saved>(buildKey(args));
+  const existing = await ctx.store.get<Saved>(buildKey(args))
   if (existing == null) {
-    return null;
+    return null
   }
 
   if (args.values.store === STORE_FOREVER) {
-    return existing.value;
+    return existing.value
   }
 
-  const ttlSeconds = Number.parseInt(String(args.values.ttl), 10) || 0;
-  const ageSeconds = (Date.now() - existing.createdAt) / 1000;
+  const ttlSeconds = Number.parseInt(String(args.values.ttl), 10) || 0
+  const ageSeconds = (Date.now() - existing.createdAt) / 1000
   if (ageSeconds > ttlSeconds) {
-    ctx.store.delete(buildKey(args)).catch(console.error);
-    return null;
+    ctx.store.delete(buildKey(args)).catch(console.error)
+    return null
   }
 
-  return existing.value;
+  return existing.value
 }
 
 async function maybeSetValue(ctx: Context, args: CallTemplateFunctionArgs, value: string) {
   if (args.values.store === STORE_NONE) {
-    return;
+    return
   }
 
-  await ctx.store.set<Saved>(buildKey(args), { value, createdAt: Date.now() });
+  await ctx.store.set<Saved>(buildKey(args), { value, createdAt: Date.now() })
 }

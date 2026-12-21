@@ -1,6 +1,6 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { Folder, HttpRequest } from "@yaakapp-internal/models";
-import { foldersAtom, httpRequestsAtom } from "@yaakapp-internal/models";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { Folder, HttpRequest } from "@yaakapp-internal/models"
+import { foldersAtom, httpRequestsAtom } from "@yaakapp-internal/models"
 import type {
   FormInput,
   FormInputCheckbox,
@@ -10,42 +10,43 @@ import type {
   FormInputKeyValue,
   FormInputSelect,
   FormInputText,
-  JsonPrimitive,
-} from "@yaakapp-internal/plugins";
-import { Banner, VStack, Label } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { useAtomValue } from "jotai";
-import { useCallback, useEffect, useMemo } from "react";
-import { useActiveRequest } from "../hooks/useActiveRequest";
-import { useRandomKey } from "../hooks/useRandomKey";
-import { capitalize } from "../lib/capitalize";
-import { showDialog } from "../lib/dialog";
-import { resolvedModelName } from "../lib/resolvedModelName";
-import { Checkbox } from "./core/Checkbox";
-import { DetailsBanner } from "./core/DetailsBanner";
-import { Editor } from "./core/Editor/LazyEditor";
-import { IconButton } from "./core/IconButton";
-import type { InputProps } from "./core/Input";
-import { Input } from "./core/Input";
-import type { Pair } from "./core/PairEditor";
-import { PairEditor } from "./core/PairEditor";
-import { PlainInput } from "./core/PlainInput";
-import { Select } from "./core/Select";
-import { Markdown } from "./Markdown";
-import { SelectFile } from "./SelectFile";
+  JsonPrimitive
+} from "@yaakapp-internal/plugins"
+import { Banner, Label, VStack } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtomValue } from "jotai"
+import { useCallback, useEffect, useMemo } from "react"
 
-export const DYNAMIC_FORM_NULL_ARG = "__NULL__";
-const INPUT_SIZE = "sm";
+import { useActiveRequest } from "../hooks/useActiveRequest"
+import { useRandomKey } from "../hooks/useRandomKey"
+import { capitalize } from "../lib/capitalize"
+import { showDialog } from "../lib/dialog"
+import { resolvedModelName } from "../lib/resolvedModelName"
+import { Checkbox } from "./core/Checkbox"
+import { DetailsBanner } from "./core/DetailsBanner"
+import { Editor } from "./core/Editor/LazyEditor"
+import { IconButton } from "./core/IconButton"
+import type { InputProps } from "./core/Input"
+import { Input } from "./core/Input"
+import type { Pair } from "./core/PairEditor"
+import { PairEditor } from "./core/PairEditor"
+import { PlainInput } from "./core/PlainInput"
+import { Select } from "./core/Select"
+import { Markdown } from "./Markdown"
+import { SelectFile } from "./SelectFile"
+
+export const DYNAMIC_FORM_NULL_ARG = "__NULL__"
+const INPUT_SIZE = "sm"
 
 interface Props<T> {
-  inputs: FormInput[] | undefined | null;
-  onChange: (value: T) => void;
-  data: T;
-  autocompleteFunctions?: boolean;
-  autocompleteVariables?: boolean;
-  stateKey: string;
-  className?: string;
-  disabled?: boolean;
+  inputs: FormInput[] | undefined | null
+  onChange: (value: T) => void
+  data: T
+  autocompleteFunctions?: boolean
+  autocompleteVariables?: boolean
+  stateKey: string
+  className?: string
+  disabled?: boolean
 }
 
 export function DynamicForm<T extends Record<string, JsonPrimitive>>({
@@ -56,14 +57,14 @@ export function DynamicForm<T extends Record<string, JsonPrimitive>>({
   autocompleteFunctions,
   stateKey,
   className,
-  disabled,
+  disabled
 }: Props<T>) {
   const setDataAttr = useCallback(
     (name: string, value: JsonPrimitive) => {
-      onChange({ ...data, [name]: value === DYNAMIC_FORM_NULL_ARG ? undefined : value });
+      onChange({ ...data, [name]: value === DYNAMIC_FORM_NULL_ARG ? undefined : value })
     },
-    [data, onChange],
-  );
+    [data, onChange]
+  )
 
   return (
     <FormInputsStack
@@ -76,7 +77,7 @@ export function DynamicForm<T extends Record<string, JsonPrimitive>>({
       data={data}
       className={classNames(className, "pb-4")} // Pad the bottom to look nice
     />
-  );
+  )
 }
 
 function FormInputsStack<T extends Record<string, JsonPrimitive>>({
@@ -89,21 +90,21 @@ function FormInputsStack<T extends Record<string, JsonPrimitive>>({
       className={classNames(
         className,
         "h-full overflow-auto",
-        "pr-1", // A bit of space between inputs and scrollbar
+        "pr-1" // A bit of space between inputs and scrollbar
       )}
     >
       <FormInputs {...props} />
     </VStack>
-  );
+  )
 }
 
 type FormInputsProps<T> = Pick<
   Props<T>,
   "inputs" | "autocompleteFunctions" | "autocompleteVariables" | "stateKey" | "data"
 > & {
-  setDataAttr: (name: string, value: JsonPrimitive) => void;
-  disabled?: boolean;
-};
+  setDataAttr: (name: string, value: JsonPrimitive) => void
+  disabled?: boolean
+}
 
 function FormInputs<T extends Record<string, JsonPrimitive>>({
   inputs,
@@ -112,17 +113,17 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
   stateKey,
   setDataAttr,
   data,
-  disabled,
+  disabled
 }: FormInputsProps<T>) {
   return (
     <>
       {inputs?.map((input, i) => {
         if ("hidden" in input && input.hidden) {
-          return null;
+          return null
         }
 
         if ("disabled" in input && disabled != null) {
-          input.disabled = disabled;
+          input.disabled = disabled
         }
 
         switch (input.type) {
@@ -132,13 +133,9 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                 key={i + stateKey}
                 arg={input}
                 onChange={(v) => setDataAttr(input.name, v)}
-                value={
-                  data[input.name]
-                    ? String(data[input.name])
-                    : (input.defaultValue ?? DYNAMIC_FORM_NULL_ARG)
-                }
+                value={data[input.name] ? String(data[input.name]) : (input.defaultValue ?? DYNAMIC_FORM_NULL_ARG)}
               />
-            );
+            )
           case "text":
             return (
               <TextArg
@@ -148,11 +145,9 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                 autocompleteFunctions={autocompleteFunctions || false}
                 autocompleteVariables={autocompleteVariables || false}
                 onChange={(v) => setDataAttr(input.name, v)}
-                value={
-                  data[input.name] != null ? String(data[input.name]) : (input.defaultValue ?? "")
-                }
+                value={data[input.name] != null ? String(data[input.name]) : (input.defaultValue ?? "")}
               />
-            );
+            )
           case "editor":
             return (
               <EditorArg
@@ -162,11 +157,9 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                 autocompleteFunctions={autocompleteFunctions || false}
                 autocompleteVariables={autocompleteVariables || false}
                 onChange={(v) => setDataAttr(input.name, v)}
-                value={
-                  data[input.name] != null ? String(data[input.name]) : (input.defaultValue ?? "")
-                }
+                value={data[input.name] != null ? String(data[input.name]) : (input.defaultValue ?? "")}
               />
-            );
+            )
           case "checkbox":
             return (
               <CheckboxArg
@@ -175,7 +168,7 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                 onChange={(v) => setDataAttr(input.name, v)}
                 value={data[input.name] != null ? data[input.name] === true : false}
               />
-            );
+            )
           case "http_request":
             return (
               <HttpRequestArg
@@ -184,21 +177,19 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                 onChange={(v) => setDataAttr(input.name, v)}
                 value={data[input.name] != null ? String(data[input.name]) : DYNAMIC_FORM_NULL_ARG}
               />
-            );
+            )
           case "file":
             return (
               <FileArg
                 key={i + stateKey}
                 arg={input}
                 onChange={(v) => setDataAttr(input.name, v)}
-                filePath={
-                  data[input.name] != null ? String(data[input.name]) : DYNAMIC_FORM_NULL_ARG
-                }
+                filePath={data[input.name] != null ? String(data[input.name]) : DYNAMIC_FORM_NULL_ARG}
               />
-            );
+            )
           case "accordion":
             if (!hasVisibleInputs(input.inputs)) {
-              return null;
+              return null
             }
             return (
               <div key={i + stateKey}>
@@ -219,13 +210,13 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                   </div>
                 </DetailsBanner>
               </div>
-            );
+            )
           case "h_stack":
             if (!hasVisibleInputs(input.inputs)) {
-              return null;
+              return null
             }
             return (
-              <div className="flex flex-wrap sm:flex-nowrap gap-3 items-end" key={i + stateKey}>
+              <div className="flex flex-wrap items-end gap-3 sm:flex-nowrap" key={i + stateKey}>
                 <FormInputs
                   data={data}
                   disabled={disabled}
@@ -236,17 +227,13 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                   autocompleteVariables={autocompleteVariables}
                 />
               </div>
-            );
+            )
           case "banner":
             if (!hasVisibleInputs(input.inputs)) {
-              return null;
+              return null
             }
             return (
-              <Banner
-                key={i + stateKey}
-                color={input.color}
-                className={classNames(disabled && "opacity-disabled")}
-              >
+              <Banner key={i + stateKey} color={input.color} className={classNames(disabled && "opacity-disabled")}>
                 <FormInputsStack
                   data={data}
                   disabled={disabled}
@@ -257,9 +244,9 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                   autocompleteVariables={autocompleteVariables}
                 />
               </Banner>
-            );
+            )
           case "markdown":
-            return <Markdown key={i + stateKey}>{input.content}</Markdown>;
+            return <Markdown key={i + stateKey}>{input.content}</Markdown>
           case "key_value":
             return (
               <KeyValueArg
@@ -267,18 +254,16 @@ function FormInputs<T extends Record<string, JsonPrimitive>>({
                 arg={input}
                 stateKey={stateKey}
                 onChange={(v) => setDataAttr(input.name, v)}
-                value={
-                  data[input.name] != null ? String(data[input.name]) : (input.defaultValue ?? "[]")
-                }
+                value={data[input.name] != null ? String(data[input.name]) : (input.defaultValue ?? "[]")}
               />
-            );
+            )
           default:
             // @ts-expect-error
-            throw new Error(`Invalid input type: ${input.type}`);
+            throw new Error(`Invalid input type: ${input.type}`)
         }
       })}
     </>
-  );
+  )
 }
 
 function TextArg({
@@ -287,14 +272,14 @@ function TextArg({
   value,
   autocompleteFunctions,
   autocompleteVariables,
-  stateKey,
+  stateKey
 }: {
-  arg: FormInputText;
-  value: string;
-  onChange: (v: string) => void;
-  autocompleteFunctions: boolean;
-  autocompleteVariables: boolean;
-  stateKey: string;
+  arg: FormInputText
+  value: string
+  onChange: (v: string) => void
+  autocompleteFunctions: boolean
+  autocompleteVariables: boolean
+  stateKey: string
 }) {
   const props: InputProps = {
     onChange,
@@ -314,12 +299,12 @@ function TextArg({
     autocomplete: arg.completionOptions ? { options: arg.completionOptions } : undefined,
     stateKey,
     autocompleteFunctions,
-    autocompleteVariables,
-  };
-  if (autocompleteVariables || autocompleteFunctions || arg.completionOptions) {
-    return <Input {...props} />;
+    autocompleteVariables
   }
-  return <PlainInput {...props} />;
+  if (autocompleteVariables || autocompleteFunctions || arg.completionOptions) {
+    return <Input {...props} />
+  }
+  return <PlainInput {...props} />
 }
 
 function EditorArg({
@@ -328,24 +313,24 @@ function EditorArg({
   value,
   autocompleteFunctions,
   autocompleteVariables,
-  stateKey,
+  stateKey
 }: {
-  arg: FormInputEditor;
-  value: string;
-  onChange: (v: string) => void;
-  autocompleteFunctions: boolean;
-  autocompleteVariables: boolean;
-  stateKey: string;
+  arg: FormInputEditor
+  value: string
+  onChange: (v: string) => void
+  autocompleteFunctions: boolean
+  autocompleteVariables: boolean
+  stateKey: string
 }) {
-  const id = `input-${arg.name}`;
+  const id = `input-${arg.name}`
 
   // Read-only editor force refresh for every defaultValue change
   // Should this be built into the <Editor/> component?
-  const [popoutKey, regeneratePopoutKey] = useRandomKey();
-  const forceUpdateKey = popoutKey + (arg.readOnly ? arg.defaultValue + stateKey : stateKey);
+  const [popoutKey, regeneratePopoutKey] = useRandomKey()
+  const forceUpdateKey = popoutKey + (arg.readOnly ? arg.defaultValue + stateKey : stateKey)
 
   return (
-    <div className="w-full grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
+    <div className="grid w-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
       <Label
         htmlFor={id}
         required={!arg.optional}
@@ -357,9 +342,9 @@ function EditorArg({
       </Label>
       <div
         className={classNames(
-          "border border-border rounded-md overflow-hidden px-2 py-1",
+          "border-border overflow-hidden rounded-md border px-2 py-1",
           "focus-within:border-border-focus",
-          !arg.rows && "max-h-40", // So it doesn't take up too much space
+          !arg.rows && "max-h-40" // So it doesn't take up too much space
         )}
         style={arg.rows ? { height: `${arg.rows * 1.4 + 0.75}rem` } : undefined}
       >
@@ -406,15 +391,13 @@ function EditorArg({
                     ),
                     onClose() {
                       // Force the main editor to update on close
-                      regeneratePopoutKey();
+                      regeneratePopoutKey()
                     },
                     render() {
                       return (
                         <Editor
                           id={id}
-                          autocomplete={
-                            arg.completionOptions ? { options: arg.completionOptions } : undefined
-                          }
+                          autocomplete={arg.completionOptions ? { options: arg.completionOptions } : undefined}
                           disabled={arg.disabled}
                           language={arg.language}
                           readOnly={arg.readOnly}
@@ -426,9 +409,9 @@ function EditorArg({
                           stateKey={stateKey}
                           forceUpdateKey={forceUpdateKey}
                         />
-                      );
-                    },
-                  });
+                      )
+                    }
+                  })
                 }}
               />
             </div>
@@ -436,18 +419,10 @@ function EditorArg({
         />
       </div>
     </div>
-  );
+  )
 }
 
-function SelectArg({
-  arg,
-  value,
-  onChange,
-}: {
-  arg: FormInputSelect;
-  value: string;
-  onChange: (v: string) => void;
-}) {
+function SelectArg({ arg, value, onChange }: { arg: FormInputSelect; value: string; onChange: (v: string) => void }) {
   return (
     <Select
       label={arg.label ? t(arg.label) : arg.name}
@@ -461,17 +436,17 @@ function SelectArg({
       disabled={arg.disabled}
       options={arg.options.map((option) => ({ ...option, label: t(option.label) }))}
     />
-  );
+  )
 }
 
 function FileArg({
   arg,
   filePath,
-  onChange,
+  onChange
 }: {
-  arg: FormInputFile;
-  filePath: string;
-  onChange: (v: string | null) => void;
+  arg: FormInputFile
+  filePath: string
+  onChange: (v: string | null) => void
 }) {
   return (
     <SelectFile
@@ -481,27 +456,27 @@ function FileArg({
       filePath={filePath === DYNAMIC_FORM_NULL_ARG ? null : filePath}
       directory={!!arg.directory}
     />
-  );
+  )
 }
 
 function HttpRequestArg({
   arg,
   value,
-  onChange,
+  onChange
 }: {
-  arg: FormInputHttpRequest;
-  value: string;
-  onChange: (v: string) => void;
+  arg: FormInputHttpRequest
+  value: string
+  onChange: (v: string) => void
 }) {
-  const folders = useAtomValue(foldersAtom);
-  const httpRequests = useAtomValue(httpRequestsAtom);
-  const activeHttpRequest = useActiveRequest("http_request");
+  const folders = useAtomValue(foldersAtom)
+  const httpRequests = useAtomValue(httpRequestsAtom)
+  const activeHttpRequest = useActiveRequest("http_request")
 
   useEffect(() => {
     if (value === DYNAMIC_FORM_NULL_ARG && activeHttpRequest) {
-      onChange(activeHttpRequest.id);
+      onChange(activeHttpRequest.id)
     }
-  }, [activeHttpRequest, onChange, value]);
+  }, [activeHttpRequest, onChange, value])
 
   return (
     <Select
@@ -513,42 +488,40 @@ function HttpRequestArg({
       disabled={arg.disabled}
       options={httpRequests.map((r) => {
         return {
-          label:
-            buildRequestBreadcrumbs(r, folders).join(" / ") +
-            (r.id === activeHttpRequest?.id ? " (current)" : ""),
-          value: r.id,
-        };
+          label: buildRequestBreadcrumbs(r, folders).join(" / ") + (r.id === activeHttpRequest?.id ? " (current)" : ""),
+          value: r.id
+        }
       })}
     />
-  );
+  )
 }
 
 function buildRequestBreadcrumbs(request: HttpRequest, folders: Folder[]): string[] {
-  const ancestors: (HttpRequest | Folder)[] = [request];
+  const ancestors: (HttpRequest | Folder)[] = [request]
 
   const next = () => {
-    const latest = ancestors[0];
-    if (latest == null) return [];
+    const latest = ancestors[0]
+    if (latest == null) return []
 
-    const parent = folders.find((f) => f.id === latest.folderId);
-    if (parent == null) return;
+    const parent = folders.find((f) => f.id === latest.folderId)
+    if (parent == null) return
 
-    ancestors.unshift(parent);
-    next();
-  };
-  next();
+    ancestors.unshift(parent)
+    next()
+  }
+  next()
 
-  return ancestors.map((a) => (a.model === "folder" ? a.name : resolvedModelName(a)));
+  return ancestors.map((a) => (a.model === "folder" ? a.name : resolvedModelName(a)))
 }
 
 function CheckboxArg({
   arg,
   onChange,
-  value,
+  value
 }: {
-  arg: FormInputCheckbox;
-  value: boolean;
-  onChange: (v: boolean) => void;
+  arg: FormInputCheckbox
+  value: boolean
+  onChange: (v: boolean) => void
 }) {
   return (
     <Checkbox
@@ -559,38 +532,38 @@ function CheckboxArg({
       title={arg.label ? t(arg.label) : arg.name}
       hideLabel={arg.label == null}
     />
-  );
+  )
 }
 
 function KeyValueArg({
   arg,
   onChange,
   value,
-  stateKey,
+  stateKey
 }: {
-  arg: FormInputKeyValue;
-  value: string;
-  onChange: (v: string) => void;
-  stateKey: string;
+  arg: FormInputKeyValue
+  value: string
+  onChange: (v: string) => void
+  stateKey: string
 }) {
   const pairs: Pair[] = useMemo(() => {
     try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
+      const parsed = JSON.parse(value)
+      return Array.isArray(parsed) ? parsed : []
     } catch {
-      return [];
+      return []
     }
-  }, [value]);
+  }, [value])
 
   const handleChange = useCallback(
     (newPairs: Pair[]) => {
-      onChange(JSON.stringify(newPairs));
+      onChange(JSON.stringify(newPairs))
     },
-    [onChange],
-  );
+    [onChange]
+  )
 
   return (
-    <div className="w-full grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
+    <div className="grid w-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
       <Label
         htmlFor={`input-${arg.name}`}
         required={!arg.optional}
@@ -608,21 +581,21 @@ function KeyValueArg({
         noScroll
       />
     </div>
-  );
+  )
 }
 
 function hasVisibleInputs(inputs: FormInput[] | undefined): boolean {
-  if (!inputs) return false;
+  if (!inputs) return false
 
   for (const input of inputs) {
     if ("inputs" in input && !hasVisibleInputs(input.inputs)) {
       // Has children, but none are visible
-      return false;
+      return false
     }
     if (!input.hidden) {
-      return true;
+      return true
     }
   }
 
-  return false;
+  return false
 }

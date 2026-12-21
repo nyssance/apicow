@@ -1,19 +1,13 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { HStack, useStateWithDeps, Label } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import type { FocusEvent, InputHTMLAttributes, ReactNode } from "react";
-import {
-  forwardRef,
-  useCallback,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { useRandomKey } from "../../hooks/useRandomKey";
-import { IconButton } from "./IconButton";
-import type { InputProps } from "./Input";
-import { generateId } from "@yaakapp-internal/lib/generateId";
+import { generateId } from "@yaakapp-internal/lib/generateId"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { HStack, Label, useStateWithDeps } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import type { FocusEvent, InputHTMLAttributes, ReactNode } from "react"
+import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from "react"
+
+import { useRandomKey } from "../../hooks/useRandomKey"
+import { IconButton } from "./IconButton"
+import type { InputProps } from "./Input"
 
 export type PlainInputProps = Omit<
   InputProps,
@@ -28,11 +22,11 @@ export type PlainInputProps = Omit<
   | "forcedEnvironmentId"
 > &
   Pick<InputHTMLAttributes<HTMLInputElement>, "inputMode" | "onKeyDownCapture" | "step"> & {
-    onFocusRaw?: InputHTMLAttributes<HTMLInputElement>["onFocus"];
-    type?: "text" | "password" | "number";
-    hideObscureToggle?: boolean;
-    labelRightSlot?: ReactNode;
-  };
+    onFocusRaw?: InputHTMLAttributes<HTMLInputElement>["onFocus"]
+    type?: "text" | "password" | "number"
+    hideObscureToggle?: boolean
+    labelRightSlot?: ReactNode
+  }
 
 export const PlainInput = forwardRef<{ focus: () => void }, PlainInputProps>(function PlainInput(
   {
@@ -66,75 +60,72 @@ export const PlainInput = forwardRef<{ focus: () => void }, PlainInputProps>(fun
     step,
     tint,
     type = "text",
-    validate,
+    validate
   },
-  ref,
+  ref
 ) {
   // Track a local key for updates. If the default value is changed when the input is not in focus,
   // regenerate this to force the field to update.
-  const [focusedUpdateKey, regenerateFocusedUpdateKey] = useRandomKey();
-  const forceUpdateKey = `${forceUpdateKeyFromAbove}::${focusedUpdateKey}`;
+  const [focusedUpdateKey, regenerateFocusedUpdateKey] = useRandomKey()
+  const forceUpdateKey = `${forceUpdateKeyFromAbove}::${focusedUpdateKey}`
 
-  const [obscured, setObscured] = useStateWithDeps(type === "password", [type]);
-  const [focused, setFocused] = useState(false);
-  const [hasChanged, setHasChanged] = useStateWithDeps<boolean>(false, [forceUpdateKey]);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [obscured, setObscured] = useStateWithDeps(type === "password", [type])
+  const [focused, setFocused] = useState(false)
+  const [hasChanged, setHasChanged] = useStateWithDeps<boolean>(false, [forceUpdateKey])
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  useImperativeHandle<{ focus: () => void } | null, { focus: () => void } | null>(
-    ref,
-    () => inputRef.current,
-  );
+  useImperativeHandle<{ focus: () => void } | null, { focus: () => void } | null>(ref, () => inputRef.current)
 
   const handleFocus = useCallback(
     (e: FocusEvent<HTMLInputElement>) => {
-      onFocusRaw?.(e);
-      setFocused(true);
+      onFocusRaw?.(e)
+      setFocused(true)
       if (autoSelect) {
-        inputRef.current?.select();
-        textareaRef.current?.select();
+        inputRef.current?.select()
+        textareaRef.current?.select()
       }
-      onFocus?.();
+      onFocus?.()
     },
-    [autoSelect, onFocus, onFocusRaw],
-  );
+    [autoSelect, onFocus, onFocusRaw]
+  )
 
   const handleBlur = useCallback(() => {
-    setFocused(false);
-    onBlur?.();
-  }, [onBlur]);
+    setFocused(false)
+    onBlur?.()
+  }, [onBlur])
 
   // Force input to update when receiving change and not in focus
   useLayoutEffect(() => {
-    const isFocused = document.activeElement === inputRef.current;
+    const isFocused = document.activeElement === inputRef.current
     if (defaultValue != null && !isFocused) {
-      regenerateFocusedUpdateKey();
+      regenerateFocusedUpdateKey()
     }
-  }, [regenerateFocusedUpdateKey, defaultValue]);
+  }, [regenerateFocusedUpdateKey, defaultValue])
 
-  const id = useRef(`input-${generateId()}`);
+  const id = useRef(`input-${generateId()}`)
   const commonClassName = classNames(
     className,
-    "bg-transparent! min-w-0 w-full focus:outline-hidden placeholder:text-placeholder",
-    "px-2 text-xs font-mono cursor-text",
-  );
+    "placeholder:text-placeholder w-full min-w-0 bg-transparent! focus:outline-hidden",
+    "cursor-text px-2 font-mono text-xs"
+  )
 
   const handleChange = useCallback(
     (value: string) => {
-      onChange?.(value);
-      setHasChanged(true);
+      onChange?.(value)
+      setHasChanged(true)
       const isValid = (value: string) => {
-        if (required && !validateRequire(value)) return false;
-        if (typeof validate === "boolean") return validate;
-        if (typeof validate === "function" && !validate(value)) return false;
-        return true;
-      };
-      inputRef.current?.setCustomValidity(isValid(value) ? "" : "Invalid value");
+        if (required && !validateRequire(value)) return false
+        if (typeof validate === "boolean") return validate
+        if (typeof validate === "function" && !validate(value)) return false
+        return true
+      }
+      inputRef.current?.setCustomValidity(isValid(value) ? "" : "Invalid value")
     },
-    [onChange, required, setHasChanged, validate],
-  );
+    [onChange, required, setHasChanged, validate]
+  )
 
-  const wrapperRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null)
 
   return (
     <div
@@ -143,7 +134,7 @@ export const PlainInput = forwardRef<{ focus: () => void }, PlainInputProps>(fun
         "w-full",
         "pointer-events-auto", // Just in case we're placing in disabled parent
         labelPosition === "left" && "flex items-center gap-2",
-        labelPosition === "top" && "flex-row gap-0.5",
+        labelPosition === "top" && "flex-row gap-0.5"
       )}
     >
       <Label
@@ -161,7 +152,7 @@ export const PlainInput = forwardRef<{ focus: () => void }, PlainInputProps>(fun
         className={classNames(
           containerClassName,
           "x-theme-input",
-          "relative w-full rounded-md text",
+          "text relative w-full rounded-md",
           "border",
           "overflow-hidden",
           focused && !disabled ? "border-border-focus" : "border-border-subtle",
@@ -170,26 +161,22 @@ export const PlainInput = forwardRef<{ focus: () => void }, PlainInputProps>(fun
           size === "md" && "min-h-md",
           size === "sm" && "min-h-sm",
           size === "xs" && "min-h-xs",
-          size === "2xs" && "min-h-2xs",
+          size === "2xs" && "min-h-2xs"
         )}
       >
         {tint != null && (
           <div
             aria-hidden
             className={classNames(
-              "absolute inset-0 opacity-5 pointer-events-none",
+              "pointer-events-none absolute inset-0 opacity-5",
               tint === "info" && "bg-info",
-              tint === "warning" && "bg-warning",
+              tint === "warning" && "bg-warning"
             )}
           />
         )}
         {leftSlot}
         <HStack
-          className={classNames(
-            "w-full min-w-0",
-            leftSlot ? "pl-0.5 -ml-2" : null,
-            rightSlot ? "pr-0.5 -mr-2" : null,
-          )}
+          className={classNames("w-full min-w-0", leftSlot ? "-ml-2 pl-0.5" : null, rightSlot ? "-mr-2 pr-0.5" : null)}
         >
           <input
             id={id.current}
@@ -208,7 +195,7 @@ export const PlainInput = forwardRef<{ focus: () => void }, PlainInputProps>(fun
             inputMode={inputMode}
             onChange={(e) => handleChange(e.target.value)}
             onPaste={(e) => onPaste?.(e.clipboardData.getData("Text"))}
-            className={classNames(commonClassName, "h-full disabled:opacity-disabled")}
+            className={classNames(commonClassName, "disabled:opacity-disabled h-full")}
             onFocus={handleFocus}
             onBlur={handleBlur}
             required={required}
@@ -225,7 +212,7 @@ export const PlainInput = forwardRef<{ focus: () => void }, PlainInputProps>(fun
                 : t("Obscure {{p0}}", { p0: String(typeof label === "string" ? label : "field") })
             }
             size="xs"
-            className="mr-0.5 group/obscure h-auto! my-0.5"
+            className="group/obscure my-0.5 mr-0.5 h-auto!"
             iconClassName="group-hover/obscure:text"
             iconSize="sm"
             icon={obscured ? "eye" : "eye_closed"}
@@ -235,9 +222,9 @@ export const PlainInput = forwardRef<{ focus: () => void }, PlainInputProps>(fun
         {rightSlot}
       </HStack>
     </div>
-  );
-});
+  )
+})
 
 function validateRequire(v: string) {
-  return v.length > 0;
+  return v.length > 0
 }

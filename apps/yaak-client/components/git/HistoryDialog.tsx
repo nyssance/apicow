@@ -1,6 +1,5 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useGitLog } from "@yaakapp-internal/git";
-import { formatDistanceToNowStrict } from "date-fns";
+import { useGitLog } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
 import {
   Table,
   TableBody,
@@ -8,14 +7,15 @@ import {
   TableHead,
   TableHeaderCell,
   TableRow,
-  TruncatedWideTableCell,
-} from "@yaakapp-internal/ui";
+  TruncatedWideTableCell
+} from "@yaakapp-internal/ui"
+import { formatDistanceToNowStrict } from "date-fns"
 
 export function HistoryDialog({ dir }: { dir: string }) {
-  const log = useGitLog(dir);
+  const log = useGitLog(dir)
 
   return (
-    <div className="pl-5 pr-1 pb-1">
+    <div className="pr-1 pb-1 pl-5">
       <Table scrollable className="px-1">
         <TableHead>
           <TableRow>
@@ -31,9 +31,7 @@ export function HistoryDialog({ dir }: { dir: string }) {
                 {l.message || <em className="text-text-subtle">{t("No message")}</em>}
               </TruncatedWideTableCell>
               <TableCell>
-                <span title={t("Email: {{p0}}", { p0: String(l.author.email) })}>
-                  {l.author.name || t("Unknown")}
-                </span>
+                <span title={t("Email: {{p0}}", { p0: String(l.author.email) })}>{l.author.name || t("Unknown")}</span>
               </TableCell>
               <TableCell className="text-text-subtle">
                 <span title={l.when}>
@@ -45,5 +43,5 @@ export function HistoryDialog({ dir }: { dir: string }) {
         </TableBody>
       </Table>
     </div>
-  );
+  )
 }

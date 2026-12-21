@@ -1,4 +1,4 @@
-import { type ModelStoreData } from "./types";
+import { type ModelStoreData } from "./types"
 
 export function newStoreData(): ModelStoreData {
   return {
@@ -21,6 +21,6 @@ export function newStoreData(): ModelStoreData {
     websocket_event: {},
     websocket_request: {},
     workspace: {},
-    workspace_meta: {},
-  };
+    workspace_meta: {}
+  }
 }

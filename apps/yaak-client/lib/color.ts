@@ -1,4 +1,4 @@
-import type { Color } from "@yaakapp-internal/plugins";
+import type { Color } from "@yaakapp-internal/plugins"
 
 const colors: Record<Color, boolean> = {
   primary: true,
@@ -7,14 +7,14 @@ const colors: Record<Color, boolean> = {
   notice: true,
   warning: true,
   danger: true,
-  info: true,
-};
+  info: true
+}
 
 export function stringToColor(str: string | null): Color | null {
-  if (!str) return null;
-  const strLower = str.toLowerCase();
+  if (!str) return null
+  const strLower = str.toLowerCase()
   if (strLower in colors) {
-    return strLower as Color;
+    return strLower as Color
   }
-  return null;
+  return null
 }

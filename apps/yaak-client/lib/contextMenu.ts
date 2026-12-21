@@ -1,6 +1,7 @@
-import { atom } from "jotai";
-import type { DropdownItem } from "../components/core/Dropdown";
-import { jotaiStore } from "./jotai";
+import { atom } from "jotai"
+
+import type { DropdownItem } from "../components/core/Dropdown"
+import { jotaiStore } from "./jotai"
 
 /**
  * A menu opened from somewhere that can't render React.
@@ -11,20 +12,20 @@ import { jotaiStore } from "./jotai";
  * {@link showDialog}.
  */
 export interface ContextMenuInstance {
-  id: string;
+  id: string
   /** Where to open, in viewport coordinates */
-  triggerPosition: { x: number; y: number };
+  triggerPosition: { x: number; y: number }
   /** The trigger's box, when it has one, so placement can align to its edges */
-  triggerRect?: Pick<DOMRect, "top" | "bottom" | "left" | "right">;
+  triggerRect?: Pick<DOMRect, "top" | "bottom" | "left" | "right">
   /** The element it belongs to, so clicking that doesn't read as a click outside */
-  triggerEl?: HTMLElement | null;
-  items: DropdownItem[];
+  triggerEl?: HTMLElement | null
+  items: DropdownItem[]
 }
 
-export const contextMenusAtom = atom<ContextMenuInstance[]>([]);
+export const contextMenusAtom = atom<ContextMenuInstance[]>([])
 
 export function showContextMenu({ id, ...props }: ContextMenuInstance) {
-  jotaiStore.set(contextMenusAtom, (m) => [...m.filter((c) => c.id !== id), { id, ...props }]);
+  jotaiStore.set(contextMenusAtom, (m) => [...m.filter((c) => c.id !== id), { id, ...props }])
 }
 
 /**
@@ -35,12 +36,12 @@ export function showContextMenu({ id, ...props }: ContextMenuInstance) {
  */
 export function toggleContextMenu({ id, ...props }: ContextMenuInstance) {
   if (jotaiStore.get(contextMenusAtom).some((c) => c.id === id)) {
-    hideContextMenu(id);
+    hideContextMenu(id)
   } else {
-    showContextMenu({ id, ...props });
+    showContextMenu({ id, ...props })
   }
 }
 
 export function hideContextMenu(id: string) {
-  jotaiStore.set(contextMenusAtom, (m) => m.filter((c) => c.id !== id));
+  jotaiStore.set(contextMenusAtom, (m) => m.filter((c) => c.id !== id))
 }

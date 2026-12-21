@@ -1,40 +1,34 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import classNames from "classnames";
-import { useEffect, useState } from "react";
+import { t } from "@yaakapp-internal/lib/i18n"
+import classNames from "classnames"
+import { useEffect, useState } from "react"
 
 type Props = { className?: string; mimeType?: string } & (
   | {
       /** A URL for the body the host already stored. */
-      bodyUrl: string;
+      bodyUrl: string
     }
   | {
-      data: ArrayBuffer;
+      data: ArrayBuffer
     }
-);
+)
 
 export function ImageViewer({ className, mimeType, ...props }: Props) {
-  const [src, setSrc] = useState<string>();
-  const bodyUrl = "bodyUrl" in props ? props.bodyUrl : null;
-  const data = "data" in props ? props.data : null;
+  const [src, setSrc] = useState<string>()
+  const bodyUrl = "bodyUrl" in props ? props.bodyUrl : null
+  const data = "data" in props ? props.data : null
 
   useEffect(() => {
     if (bodyUrl != null) {
-      setSrc(bodyUrl);
+      setSrc(bodyUrl)
     } else if (data != null) {
-      const blob = new Blob([data], { type: mimeType ?? "image/png" });
-      const objectUrl = URL.createObjectURL(blob);
-      setSrc(objectUrl);
-      return () => URL.revokeObjectURL(objectUrl);
+      const blob = new Blob([data], { type: mimeType ?? "image/png" })
+      const objectUrl = URL.createObjectURL(blob)
+      setSrc(objectUrl)
+      return () => URL.revokeObjectURL(objectUrl)
     } else {
-      setSrc(undefined);
+      setSrc(undefined)
     }
-  }, [bodyUrl, data, mimeType]);
+  }, [bodyUrl, data, mimeType])
 
-  return (
-    <img
-      src={src}
-      alt={t("Response preview")}
-      className={classNames(className, "max-w-full max-h-full")}
-    />
-  );
+  return <img src={src} alt={t("Response preview")} className={classNames(className, "max-h-full max-w-full")} />
 }

@@ -1,36 +1,37 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useGitFileDiffForCommit, useGitLog, useGitMutations } from "@yaakapp-internal/git";
-import type { GitCommit } from "@yaakapp-internal/git";
-import { SplitLayout } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { formatDistanceToNowStrict } from "date-fns";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { sync } from "../../init/sync";
-import { showConfirm } from "../../lib/confirm";
-import { EmptyStateText } from "../EmptyStateText";
-import { Button } from "../core/Button";
-import { DiffViewer } from "../core/Editor/DiffViewer";
-import { useGitCallbacks } from "./callbacks";
+import { useGitFileDiffForCommit, useGitLog, useGitMutations } from "@yaakapp-internal/git"
+import type { GitCommit } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { SplitLayout } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { formatDistanceToNowStrict } from "date-fns"
+import { useCallback, useEffect, useMemo, useState } from "react"
+
+import { sync } from "../../init/sync"
+import { showConfirm } from "../../lib/confirm"
+import { Button } from "../core/Button"
+import { DiffViewer } from "../core/Editor/DiffViewer"
+import { EmptyStateText } from "../EmptyStateText"
+import { useGitCallbacks } from "./callbacks"
 
 export function FileHistoryDialog({ dir, relaPath }: { dir: string; relaPath: string }) {
-  const callbacks = useGitCallbacks(dir);
-  const { restoreFileFromCommit } = useGitMutations(dir, callbacks);
-  const log = useGitLog(dir, undefined, relaPath);
-  const commits = log.data ?? [];
-  const [selectedOid, setSelectedOid] = useState<string | null>(null);
+  const callbacks = useGitCallbacks(dir)
+  const { restoreFileFromCommit } = useGitMutations(dir, callbacks)
+  const log = useGitLog(dir, undefined, relaPath)
+  const commits = log.data ?? []
+  const [selectedOid, setSelectedOid] = useState<string | null>(null)
   const selectedCommit = useMemo(
     () => commits.find((commit) => commit.oid === selectedOid) ?? null,
-    [commits, selectedOid],
-  );
-  const diff = useGitFileDiffForCommit(dir, relaPath, selectedCommit?.oid);
+    [commits, selectedOid]
+  )
+  const diff = useGitFileDiffForCommit(dir, relaPath, selectedCommit?.oid)
 
   useEffect(() => {
     if (commits.length === 0) {
-      setSelectedOid(null);
+      setSelectedOid(null)
     } else if (selectedOid == null || !commits.some((commit) => commit.oid === selectedOid)) {
-      setSelectedOid(commits[0]?.oid ?? null);
+      setSelectedOid(commits[0]?.oid ?? null)
     }
-  }, [commits, selectedOid]);
+  }, [commits, selectedOid])
 
   const handleRestoreCommit = useCallback(
     async (commit: GitCommit) => {
@@ -39,18 +40,18 @@ export function FileHistoryDialog({ dir, relaPath }: { dir: string; relaPath: st
         title: t("Restore File"),
         description: t("This will restore the file to the selected commit."),
         confirmText: t("Restore"),
-        color: "warning",
-      });
-      if (!confirmed) return;
+        color: "warning"
+      })
+      if (!confirmed) return
 
-      await restoreFileFromCommit.mutateAsync({ commitOid: commit.oid, relaPath });
-      await sync({ force: true });
+      await restoreFileFromCommit.mutateAsync({ commitOid: commit.oid, relaPath })
+      await sync({ force: true })
     },
-    [relaPath, restoreFileFromCommit],
-  );
+    [relaPath, restoreFileFromCommit]
+  )
 
   if (commits.length === 0 && !log.isLoading) {
-    return <EmptyStateText>{t("No history for this file")}</EmptyStateText>;
+    return <EmptyStateText>{t("No history for this file")}</EmptyStateText>
   }
 
   return (
@@ -60,7 +61,7 @@ export function FileHistoryDialog({ dir, relaPath }: { dir: string; relaPath: st
         layout="horizontal"
         defaultRatio={0.6}
         firstSlot={({ style }) => (
-          <div style={style} className="h-full overflow-y-auto px-4 pb-2 transform-cpu">
+          <div style={style} className="h-full transform-cpu overflow-y-auto px-4 pb-2">
             <div className="flex flex-col pt-1.5">
               {commits.map((commit) => (
                 <CommitListItem
@@ -74,15 +75,13 @@ export function FileHistoryDialog({ dir, relaPath }: { dir: string; relaPath: st
           </div>
         )}
         secondSlot={({ style }) => (
-          <div style={style} className="h-full min-w-0 border-l border-l-border-subtle px-4">
+          <div style={style} className="border-l-border-subtle h-full min-w-0 border-l px-4">
             {selectedCommit == null ? (
               <EmptyStateText>{t("Select a commit to view diff")}</EmptyStateText>
             ) : (
-              <div className="h-full flex flex-col">
-                <div className="mb-2 min-w-0 text-text-subtle grid items-center gap-2 grid-cols-[minmax(0,1fr)_auto]">
-                  <div className="min-w-0 truncate">
-                    {selectedCommit.message || t("No message")}
-                  </div>
+              <div className="flex h-full flex-col">
+                <div className="text-text-subtle mb-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                  <div className="min-w-0 truncate">{selectedCommit.message || t("No message")}</div>
                   <Button
                     className="ml-auto"
                     color="warning"
@@ -96,7 +95,7 @@ export function FileHistoryDialog({ dir, relaPath }: { dir: string; relaPath: st
                 <DiffViewer
                   original={diff.data?.original ?? ""}
                   modified={diff.data?.modified ?? ""}
-                  className="flex-1 min-h-0"
+                  className="min-h-0 flex-1"
                 />
               </div>
             )}
@@ -104,35 +103,29 @@ export function FileHistoryDialog({ dir, relaPath }: { dir: string; relaPath: st
         )}
       />
     </div>
-  );
+  )
 }
 
 function CommitListItem({
   commit,
   selected,
-  onSelect,
+  onSelect
 }: {
-  commit: GitCommit;
-  selected: boolean;
-  onSelect: () => void;
+  commit: GitCommit
+  selected: boolean
+  onSelect: () => void
 }) {
   return (
     <button
       type="button"
-      className={classNames(
-        "w-full min-w-0 text-left rounded-sm px-2 py-1.5",
-        selected && "bg-surface-active",
-      )}
+      className={classNames("w-full min-w-0 rounded-sm px-2 py-1.5 text-left", selected && "bg-surface-active")}
       onClick={onSelect}
     >
-      <div className="truncate flex-1">{commit.message || t("No message")}</div>
-      <div className="text-text-subtle text-sm truncate">
-        {commit.author.name || t("Unknown")} - {formatDistanceToNowStrict(commit.when)}{" "}
-        {" " + t("ago -") + " "}
-        <span className="shrink-0 text-2xs text-text-subtle font-mono">
-          {commit.oid.slice(0, 7)}
-        </span>
+      <div className="flex-1 truncate">{commit.message || t("No message")}</div>
+      <div className="text-text-subtle truncate text-sm">
+        {commit.author.name || t("Unknown")} - {formatDistanceToNowStrict(commit.when)} {" " + t("ago -") + " "}
+        <span className="text-2xs text-text-subtle shrink-0 font-mono">{commit.oid.slice(0, 7)}</span>
       </div>
     </button>
-  );
+  )
 }

@@ -1,14 +1,15 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { Icon } from "@yaakapp-internal/ui";
-import mime from "mime";
-import { createElement } from "react";
-import type { DropdownItem } from "../components/core/Dropdown";
-import type { SniffedValue } from "../components/core/Editor/sniffValue";
-import { isEncodedRun } from "../components/core/Editor/sniffValue";
-import { copyToClipboard } from "./copy";
-import { fireAndForget } from "./fireAndForget";
-import { showToast } from "./toast";
-import { platform } from "@yaakapp-internal/platform";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
+import { Icon } from "@yaakapp-internal/ui"
+import mime from "mime"
+import { createElement } from "react"
+
+import type { DropdownItem } from "../components/core/Dropdown"
+import type { SniffedValue } from "../components/core/Editor/sniffValue"
+import { isEncodedRun } from "../components/core/Editor/sniffValue"
+import { copyToClipboard } from "./copy"
+import { fireAndForget } from "./fireAndForget"
+import { showToast } from "./toast"
 
 /**
  * How the value is written, which is the thing worth knowing about it — that it is base64
@@ -20,22 +21,22 @@ import { platform } from "@yaakapp-internal/platform";
  * `head` need only be the first {@link SNIFF_HEAD_CHARS} characters of the value.
  */
 export function encodingLabel(head: string, sniffed: SniffedValue | null, chars: number): string {
-  const size = `${chars.toLocaleString()} chars`;
+  const size = `${chars.toLocaleString()} chars`
   if (sniffed?.encoding === "percent") {
-    return `Percent-encoded · ${size}`;
+    return `Percent-encoded · ${size}`
   }
-  const encoded = sniffed?.encoding === "base64" || isEncodedRun(head, sniffed?.offset ?? 0);
-  return encoded ? `Base64 · ${size}` : size;
+  const encoded = sniffed?.encoding === "base64" || isEncodedRun(head, sniffed?.offset ?? 0)
+  return encoded ? `Base64 · ${size}` : size
 }
 
 interface ActionOptions {
   /** The whole value. A function, so opening a menu never copies megabytes to build it. */
-  value: () => string;
-  sniffed: SniffedValue | null;
+  value: () => string
+  sniffed: SniffedValue | null
   /** What to copy. The tag copies only what it hides; the viewer copies what it shows. */
-  copyText: () => string;
+  copyText: () => string
   /** Left out inside the viewer itself, where there is nothing further to open */
-  onView?: () => void;
+  onView?: () => void
 }
 
 /**
@@ -44,31 +45,26 @@ interface ActionOptions {
  * Shared so the tag in the editor and the dialog it opens offer the same list, rather than
  * drifting apart.
  */
-export function largeValueActions({
-  value,
-  sniffed,
-  copyText,
-  onView,
-}: ActionOptions): DropdownItem[] {
-  const items: DropdownItem[] = [];
+export function largeValueActions({ value, sniffed, copyText, onView }: ActionOptions): DropdownItem[] {
+  const items: DropdownItem[] = []
 
   if (onView != null) {
     items.push({
       label: sniffed == null ? t("View") : t("View {{p0}}", { p0: String(sniffed.label) }),
       leftSlot: createElement(Icon, { icon: "eye" }),
-      onSelect: onView,
-    });
+      onSelect: onView
+    })
   }
 
   // Two ways to copy a picture, because either can be the one you wanted: the image to paste
   // somewhere that takes one, or the text to paste back into a request
-  const image = isCopyableImage(sniffed);
+  const image = isCopyableImage(sniffed)
   if (image) {
     items.push({
       label: t("Copy Image"),
       leftSlot: createElement(Icon, { icon: "copy" }),
-      onSelect: () => copyImage(value(), sniffed, copyText()),
-    });
+      onSelect: () => copyImage(value(), sniffed, copyText())
+    })
   }
 
   items.push({
@@ -76,22 +72,21 @@ export function largeValueActions({
     // Second of a pair reads as one thing with two options, so it keeps the indent without
     // repeating the icon above it
     leftSlot: createElement(Icon, { icon: image ? "empty" : "copy" }),
-    onSelect: () => copyToClipboard(copyText()),
-  });
+    onSelect: () => copyToClipboard(copyText())
+  })
 
   items.push({
     label: t("Save to File"),
     leftSlot: createElement(Icon, { icon: "download" }),
-    onSelect: () =>
-      fireAndForget(saveValue(value(), sniffed, sniffed?.label.toLowerCase() ?? "value")),
-  });
+    onSelect: () => fireAndForget(saveValue(value(), sniffed, sniffed?.label.toLowerCase() ?? "value"))
+  })
 
-  return items;
+  return items
 }
 
 /** The payload, with the `data:` header taken off. */
 function payloadOf(text: string, sniffed: SniffedValue): string {
-  return text.slice(sniffed.offset);
+  return text.slice(sniffed.offset)
 }
 
 /**
@@ -102,8 +97,8 @@ function payloadOf(text: string, sniffed: SniffedValue): string {
  * behind the save command reject one outright.
  */
 function normalizeBase64(payload: string): string {
-  const clean = payload.replace(/\s+/g, "").replaceAll("-", "+").replaceAll("_", "/");
-  return clean.slice(0, clean.length - (clean.length % 4));
+  const clean = payload.replace(/\s+/g, "").replaceAll("-", "+").replaceAll("_", "/")
+  return clean.slice(0, clean.length - (clean.length % 4))
 }
 
 /**
@@ -113,17 +108,17 @@ function normalizeBase64(payload: string): string {
  * ship on. Only ever called for something the user asked to see, never during layout.
  */
 export function decodeValue(text: string, sniffed: SniffedValue): Uint8Array<ArrayBuffer> {
-  const payload = payloadOf(text, sniffed);
+  const payload = payloadOf(text, sniffed)
   if (sniffed.encoding === "percent") {
-    return new TextEncoder().encode(decodeURIComponent(payload));
+    return new TextEncoder().encode(decodeURIComponent(payload))
   }
 
-  const binary = atob(normalizeBase64(payload));
-  const bytes = new Uint8Array(binary.length);
+  const binary = atob(normalizeBase64(payload))
+  const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
+    bytes[i] = binary.charCodeAt(i)
   }
-  return bytes;
+  return bytes
 }
 
 /**
@@ -133,9 +128,7 @@ export function decodeValue(text: string, sniffed: SniffedValue): Uint8Array<Arr
  * would throw away the thing that makes it worth having.
  */
 function isCopyableImage(sniffed: SniffedValue | null): sniffed is SniffedValue {
-  return (
-    sniffed != null && sniffed.mime.startsWith("image/") && !sniffed.mime.startsWith("image/svg")
-  );
+  return sniffed != null && sniffed.mime.startsWith("image/") && !sniffed.mime.startsWith("image/svg")
 }
 
 /**
@@ -155,28 +148,25 @@ function isCopyableImage(sniffed: SniffedValue | null): sniffed is SniffedValue 
  * uncompressed regardless of what we hand it.
  */
 async function toPngBlob(text: string, sniffed: SniffedValue): Promise<Blob> {
-  const blob = new Blob([decodeValue(text, sniffed)], { type: sniffed.mime });
+  const blob = new Blob([decodeValue(text, sniffed)], { type: sniffed.mime })
   if (sniffed.mime === "image/png") {
-    return blob;
+    return blob
   }
 
-  const bitmap = await createImageBitmap(blob);
-  const canvas = document.createElement("canvas");
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
-  const ctx = canvas.getContext("2d");
+  const bitmap = await createImageBitmap(blob)
+  const canvas = document.createElement("canvas")
+  canvas.width = bitmap.width
+  canvas.height = bitmap.height
+  const ctx = canvas.getContext("2d")
   if (ctx == null) {
-    throw new Error("Could not get a canvas to convert the image");
+    throw new Error("Could not get a canvas to convert the image")
   }
-  ctx.drawImage(bitmap, 0, 0);
-  bitmap.close();
+  ctx.drawImage(bitmap, 0, 0)
+  bitmap.close()
 
   return await new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (png) => (png == null ? reject(new Error("Could not encode the image")) : resolve(png)),
-      "image/png",
-    );
-  });
+    canvas.toBlob((png) => (png == null ? reject(new Error("Could not encode the image")) : resolve(png)), "image/png")
+  })
 }
 
 /**
@@ -188,11 +178,11 @@ async function toPngBlob(text: string, sniffed: SniffedValue): Promise<Blob> {
  */
 export function copyImage(text: string, sniffed: SniffedValue, fallback: string) {
   if (typeof ClipboardItem === "undefined") {
-    copyToClipboard(fallback);
-    return;
+    copyToClipboard(fallback)
+    return
   }
 
-  const png = toPngBlob(text, sniffed);
+  const png = toPngBlob(text, sniffed)
   navigator.clipboard
     .write([new ClipboardItem({ "image/png": png })])
     .then(() =>
@@ -201,15 +191,15 @@ export function copyImage(text: string, sniffed: SniffedValue, fallback: string)
         color: "success",
         icon: "copy",
         // Says PNG because that is what lands on the clipboard, whatever the value held
-        message: t("Copied as PNG"),
-      }),
+        message: t("Copied as PNG")
+      })
     )
     .catch((err: unknown) => {
       // Anything from a webview that won't take an image to a file we couldn't decode. The
       // encoded text is always there to fall back on.
-      console.error("Failed to copy image, copying text instead", err);
-      copyToClipboard(fallback);
-    });
+      console.error("Failed to copy image, copying text instead", err)
+      copyToClipboard(fallback)
+    })
 }
 
 /**
@@ -220,18 +210,18 @@ export function copyImage(text: string, sniffed: SniffedValue, fallback: string)
  * encode it again would walk megabytes twice for nothing.
  */
 export async function saveValue(text: string, sniffed: SniffedValue | null, name: string) {
-  const ext = sniffed == null ? "txt" : (mime.getExtension(sniffed.mime) ?? "bin");
+  const ext = sniffed == null ? "txt" : (mime.getExtension(sniffed.mime) ?? "bin")
   const content =
     sniffed == null
       ? new TextEncoder().encode(text)
       : sniffed.encoding === "base64"
         ? { base64: normalizeBase64(payloadOf(text, sniffed)) }
-        : decodeValue(text, sniffed);
+        : decodeValue(text, sniffed)
 
-  const savedTo = await platform.files.save(`${name}.${ext}`, content);
+  const savedTo = await platform.files.save(`${name}.${ext}`, content)
   if (savedTo == null) {
-    return; // Cancelled
+    return // Cancelled
   }
 
-  showToast({ message: t("Saved to {{p0}}", { p0: String(savedTo) }) });
+  showToast({ message: t("Saved to {{p0}}", { p0: String(savedTo) }) })
 }

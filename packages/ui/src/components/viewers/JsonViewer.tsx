@@ -1,22 +1,23 @@
-import classNames from "classnames";
-import { JsonAttributeTree } from "./JsonAttributeTree";
+import classNames from "classnames"
+
+import { JsonAttributeTree } from "./JsonAttributeTree"
 
 interface Props {
-  text: string;
-  className?: string;
+  text: string
+  className?: string
 }
 
 export function JsonViewer({ text, className }: Props) {
-  let parsed = {};
+  let parsed = {}
   try {
-    parsed = JSON.parse(text);
+    parsed = JSON.parse(text)
   } catch {
     // Nothing yet
   }
 
   return (
-    <div className={classNames(className, "overflow-x-auto h-full")}>
+    <div className={classNames(className, "h-full overflow-x-auto")}>
       <JsonAttributeTree attrValue={parsed} />
     </div>
-  );
+  )
 }

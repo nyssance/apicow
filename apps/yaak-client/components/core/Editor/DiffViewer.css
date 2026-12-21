@@ -4,14 +4,14 @@
   @apply h-full w-full overflow-auto pr-0.5;
 
   .cm-mergeViewEditors {
-    @apply w-full min-h-full;
+    @apply min-h-full w-full;
   }
 
   .cm-mergeViewEditor {
-    @apply w-full min-h-full relative;
+    @apply relative min-h-full w-full;
 
     .cm-collapsedLines {
-      @apply bg-none bg-surface border border-border py-1 mx-0.5 text-text opacity-80 hover:opacity-100 rounded-sm cursor-default;
+      @apply bg-surface border-border text-text mx-0.5 cursor-default rounded-sm border bg-none py-1 opacity-80 hover:opacity-100;
     }
   }
 
@@ -31,7 +31,7 @@
 
   /* Let content grow and disable individual scrolling for sync */
   .cm-editor {
-    @apply h-auto! relative!;
+    @apply relative! h-auto!;
     position: relative !important;
   }
 

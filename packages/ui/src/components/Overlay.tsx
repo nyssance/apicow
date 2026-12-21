@@ -1,18 +1,19 @@
-import classNames from "classnames";
-import { FocusTrap } from "focus-trap-react";
-import * as m from "motion/react-m";
-import type { ReactNode } from "react";
-import { useRef } from "react";
-import { Portal } from "./Portal";
+import classNames from "classnames"
+import { FocusTrap } from "focus-trap-react"
+import * as m from "motion/react-m"
+import type { ReactNode } from "react"
+import { useRef } from "react"
+
+import { Portal } from "./Portal"
 
 interface Props {
-  children: ReactNode;
-  portalName: string;
-  open: boolean;
-  onClose?: () => void;
-  zIndex?: keyof typeof zIndexes;
-  variant?: "default" | "transparent";
-  noBackdrop?: boolean;
+  children: ReactNode
+  portalName: string
+  open: boolean
+  onClose?: () => void
+  zIndex?: keyof typeof zIndexes
+  variant?: "default" | "transparent"
+  noBackdrop?: boolean
 }
 
 const zIndexes: Record<number, string> = {
@@ -20,19 +21,11 @@ const zIndexes: Record<number, string> = {
   20: "z-20",
   30: "z-30",
   40: "z-40",
-  50: "z-50",
-};
+  50: "z-50"
+}
 
-export function Overlay({
-  variant = "default",
-  zIndex = 30,
-  open,
-  onClose,
-  portalName,
-  noBackdrop,
-  children,
-}: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
+export function Overlay({ variant = "default", zIndex = 30, open, onClose, portalName, noBackdrop, children }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null)
 
   if (noBackdrop) {
     return (
@@ -44,7 +37,7 @@ export function Overlay({
           </FocusTrap>
         )}
       </Portal>
-    );
+    )
   }
 
   return (
@@ -58,7 +51,7 @@ export function Overlay({
             checkCanFocusTrap: async () => {
               // Not sure why delayInitialFocus: true doesn't help, but having this no-op promise
               // seems to be required to make things work.
-            },
+            }
           }}
         >
           <m.div
@@ -70,21 +63,16 @@ export function Overlay({
             <div
               aria-hidden
               onClick={onClose}
-              className={classNames(
-                "absolute inset-0",
-                variant === "default" && "bg-backdrop backdrop-blur-xs",
-              )}
+              className={classNames("absolute inset-0", variant === "default" && "bg-backdrop backdrop-blur-xs")}
             />
 
             {/* Show the draggable region at the top */}
             {/* TODO: Figure out tauri drag region and also make clickable still */}
-            {variant === "default" && (
-              <div data-tauri-drag-region className="absolute top-0 left-0 h-md right-0" />
-            )}
+            {variant === "default" && <div data-tauri-drag-region className="h-md absolute top-0 right-0 left-0" />}
             {children}
           </m.div>
         </FocusTrap>
       )}
     </Portal>
-  );
+  )
 }

@@ -1,43 +1,37 @@
-import { platform } from "@yaakapp-internal/platform";
-import { type WebsocketConnection } from "@yaakapp-internal/models";
+import { type WebsocketConnection } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
 
 export function deleteWebsocketConnections(requestId: string) {
   return platform.rpc("cmd_ws_delete_connections", {
-    requestId,
-  });
+    requestId
+  })
 }
 
 export function connectWebsocket({
   requestId,
   environmentId,
-  cookieJarId,
+  cookieJarId
 }: {
-  requestId: string;
-  environmentId: string | null;
-  cookieJarId: string | null;
+  requestId: string
+  environmentId: string | null
+  cookieJarId: string | null
 }) {
   return platform.rpc("cmd_ws_connect", {
     requestId,
     environmentId,
-    cookieJarId,
-  }) as Promise<WebsocketConnection>;
+    cookieJarId
+  }) as Promise<WebsocketConnection>
 }
 
 export function closeWebsocket({ connectionId }: { connectionId: string }) {
   return platform.rpc("cmd_ws_close", {
-    connectionId,
-  });
+    connectionId
+  })
 }
 
-export function sendWebsocket({
-  connectionId,
-  environmentId,
-}: {
-  connectionId: string;
-  environmentId: string | null;
-}) {
+export function sendWebsocket({ connectionId, environmentId }: { connectionId: string; environmentId: string | null }) {
   return platform.rpc("cmd_ws_send", {
     connectionId,
-    environmentId,
-  });
+    environmentId
+  })
 }

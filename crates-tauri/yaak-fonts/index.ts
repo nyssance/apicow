@@ -1,14 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
-import { platform } from "@yaakapp-internal/platform";
-import { type Fonts } from "./bindings/gen_fonts";
+import { useQuery } from "@tanstack/react-query"
+import { platform } from "@yaakapp-internal/platform"
+
+import { type Fonts } from "./bindings/gen_fonts"
 
 export async function listFonts() {
-  return platform.rpc<Fonts>("plugin:yaak-fonts|list", {});
+  return platform.rpc<Fonts>("plugin:yaak-fonts|list", {})
 }
 
 export function useFonts() {
   return useQuery({
     queryKey: ["list_fonts"],
-    queryFn: () => listFonts(),
-  });
+    queryFn: () => listFonts()
+  })
 }

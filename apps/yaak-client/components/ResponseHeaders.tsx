@@ -1,19 +1,20 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpResponse } from "@yaakapp-internal/models";
-import { platform } from "@yaakapp-internal/platform";
-import { HeadersTable, KeyValueRows } from "@yaakapp-internal/ui";
-import { format, formatDistanceToNowStrict } from "date-fns";
-import { DetailsBanner, useDetailsBannerStoredValue } from "./core/DetailsBanner";
-import { IconButton } from "./core/IconButton";
-import { KeyValueRow } from "./core/KeyValueRow";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpResponse } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
+import { HeadersTable, KeyValueRows } from "@yaakapp-internal/ui"
+import { format, formatDistanceToNowStrict } from "date-fns"
+
+import { DetailsBanner, useDetailsBannerStoredValue } from "./core/DetailsBanner"
+import { IconButton } from "./core/IconButton"
+import { KeyValueRow } from "./core/KeyValueRow"
 
 interface Props {
-  response: HttpResponse;
+  response: HttpResponse
 }
 
 export function ResponseHeaders({ response }: Props) {
   return (
-    <div className="overflow-auto h-full pb-4 gap-y-3 flex flex-col pr-0.5">
+    <div className="flex h-full flex-col gap-y-3 overflow-auto pr-0.5 pb-4">
       <DetailsBanner storageKey={`${response.requestId}.general`} summary={<h2>{t("Info")}</h2>}>
         <KeyValueRows>
           <KeyValueRow labelColor="secondary" label={t("Sent")}>
@@ -26,10 +27,10 @@ export function ResponseHeaders({ response }: Props) {
           </KeyValueRow>
           <KeyValueRow labelColor="secondary" label={t("Request URL")}>
             <div className="flex items-center gap-1">
-              <span className="select-text cursor-text">{response.url}</span>
+              <span className="cursor-text select-text">{response.url}</span>
               <IconButton
                 iconSize="sm"
-                className="inline-block w-auto h-auto! opacity-50 hover:opacity-100"
+                className="inline-block h-auto! w-auto opacity-50 hover:opacity-100"
                 icon="external_link"
                 onClick={() => platform.openUrl(response.url)}
                 title={t("Open in browser")}
@@ -60,5 +61,5 @@ export function ResponseHeaders({ response }: Props) {
         useStoredValue={useDetailsBannerStoredValue}
       />
     </div>
-  );
+  )
 }

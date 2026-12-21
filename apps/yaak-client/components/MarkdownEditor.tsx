@@ -1,20 +1,21 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import classNames from "classnames";
-import { useRef, useState } from "react";
-import type { EditorProps } from "./core/Editor/Editor";
-import { Editor } from "./core/Editor/LazyEditor";
-import { SegmentedControl } from "./core/SegmentedControl";
-import { Markdown } from "./Markdown";
+import { t } from "@yaakapp-internal/lib/i18n"
+import classNames from "classnames"
+import { useRef, useState } from "react"
 
-type ViewMode = "edit" | "preview";
+import type { EditorProps } from "./core/Editor/Editor"
+import { Editor } from "./core/Editor/LazyEditor"
+import { SegmentedControl } from "./core/SegmentedControl"
+import { Markdown } from "./Markdown"
+
+type ViewMode = "edit" | "preview"
 
 interface Props extends Pick<EditorProps, "heightMode" | "stateKey" | "forceUpdateKey"> {
-  placeholder: string;
-  className?: string;
-  editorClassName?: string;
-  defaultValue: string;
-  onChange: (value: string) => void;
-  name: string;
+  placeholder: string
+  className?: string
+  editorClassName?: string
+  defaultValue: string
+  onChange: (value: string) => void
+  name: string
 }
 
 export function MarkdownEditor({
@@ -26,42 +27,42 @@ export function MarkdownEditor({
   forceUpdateKey,
   ...editorProps
 }: Props) {
-  const [viewMode, setViewMode] = useState<ViewMode>(defaultValue ? "preview" : "edit");
+  const [viewMode, setViewMode] = useState<ViewMode>(defaultValue ? "preview" : "edit")
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null)
 
   const editor = (
     <Editor
       hideGutter
       wrapLines
-      className={classNames(editorClassName, "[&_.cm-line]:max-w-lg! max-h-full")}
+      className={classNames(editorClassName, "max-h-full [&_.cm-line]:max-w-lg!")}
       language="markdown"
       defaultValue={defaultValue}
       onChange={onChange}
       forceUpdateKey={forceUpdateKey}
       {...editorProps}
     />
-  );
+  )
 
   const preview =
     defaultValue.length === 0 ? (
       <p className="text-text-subtlest">{t("No description")}</p>
     ) : (
-      <div className="pr-1.5 overflow-y-auto max-h-full **:cursor-auto **:select-auto">
-        <Markdown className="max-w-lg select-auto cursor-auto">{defaultValue}</Markdown>
+      <div className="max-h-full overflow-y-auto pr-1.5 **:cursor-auto **:select-auto">
+        <Markdown className="max-w-lg cursor-auto select-auto">{defaultValue}</Markdown>
       </div>
-    );
+    )
 
-  const contents = viewMode === "preview" ? preview : editor;
+  const contents = viewMode === "preview" ? preview : editor
 
   return (
     <div
       ref={containerRef}
       className={classNames(
         "group/markdown",
-        "relative w-full h-full pt-1.5 rounded-md gap-x-1.5",
+        "relative h-full w-full gap-x-1.5 rounded-md pt-1.5",
         "min-w-0", // Not sure why this is needed
-        className,
+        className
       )}
     >
       <div className="h-full w-full">{contents}</div>
@@ -75,10 +76,10 @@ export function MarkdownEditor({
           className="opacity-0 group-focus-within/markdown:opacity-100 group-hover/markdown:opacity-100"
           options={[
             { icon: "eye", label: t("Preview mode"), value: "preview" },
-            { icon: "pencil", label: t("Edit mode"), value: "edit" },
+            { icon: "pencil", label: t("Edit mode"), value: "edit" }
           ]}
         />
       </div>
     </div>
-  );
+  )
 }

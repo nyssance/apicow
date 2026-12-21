@@ -1,5 +1,5 @@
-import { platform } from "./registry";
-import type { CapabilityName } from "./types";
+import { platform } from "./registry"
+import type { CapabilityName } from "./types"
 
 /**
  * Whether the current host supports a feature.
@@ -10,5 +10,5 @@ import type { CapabilityName } from "./types";
  * is a plain read.
  */
 export function useCapability(name: CapabilityName): boolean {
-  return platform.capabilities[name];
+  return platform.capabilities[name]
 }

@@ -1,4 +1,4 @@
-import type { CapabilityName } from "../types";
+import type { CapabilityName } from "../types"
 
 /**
  * What this host says when it is asked for something it doesn't have.
@@ -10,23 +10,23 @@ import type { CapabilityName } from "../types";
  * having to parse prose back out of the message.
  */
 export class UnsupportedCommandError extends Error {
-  override readonly name = "UnsupportedCommandError";
+  override readonly name = "UnsupportedCommandError"
   /** Stable discriminator, so a caller can branch without matching on text. */
-  readonly code = "unsupported_command";
-  readonly cmd: string;
-  readonly capability: CapabilityName | null;
+  readonly code = "unsupported_command"
+  readonly cmd: string
+  readonly capability: CapabilityName | null
 
   constructor(cmd: string, message: string, capability: CapabilityName | null = null) {
-    super(message);
-    this.cmd = cmd;
-    this.capability = capability;
+    super(message)
+    this.cmd = cmd
+    this.capability = capability
   }
 }
 
 export function unsupported(
   cmd: string,
   reason: string,
-  capability: CapabilityName | null = null,
+  capability: CapabilityName | null = null
 ): UnsupportedCommandError {
-  return new UnsupportedCommandError(cmd, reason, capability);
+  return new UnsupportedCommandError(cmd, reason, capability)
 }

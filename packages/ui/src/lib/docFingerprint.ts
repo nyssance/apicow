@@ -1,7 +1,7 @@
-import { md5 } from "js-md5";
+import { md5 } from "js-md5"
 
 /** How much of each end and the middle to hash */
-const SAMPLE_CHARS = 512;
+const SAMPLE_CHARS = 512
 
 /**
  * Identifies a document, so a cached editor state is never restored onto different content.
@@ -20,14 +20,14 @@ const SAMPLE_CHARS = 512;
  */
 export function docFingerprint(text: string, { exact }: { exact: boolean }): string {
   if (exact || text.length <= SAMPLE_CHARS * 3) {
-    return `${text.length}:${md5(text)}`;
+    return `${text.length}:${md5(text)}`
   }
 
-  const middle = Math.floor((text.length - SAMPLE_CHARS) / 2);
+  const middle = Math.floor((text.length - SAMPLE_CHARS) / 2)
   return [
     text.length,
     md5(text.slice(0, SAMPLE_CHARS)),
     md5(text.slice(middle, middle + SAMPLE_CHARS)),
-    md5(text.slice(-SAMPLE_CHARS)),
-  ].join(":");
+    md5(text.slice(-SAMPLE_CHARS))
+  ].join(":")
 }

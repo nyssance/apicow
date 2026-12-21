@@ -1,18 +1,18 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useMemo } from "react";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { useMemo } from "react"
 
 interface Props {
-  html: string;
-  baseUrl?: string;
+  html: string
+  baseUrl?: string
 }
 
 export function WebPageViewer({ html, baseUrl }: Props) {
   const contentForIframe: string | undefined = useMemo(() => {
     if (baseUrl && html.includes("<head>")) {
-      return html.replace(/<head>/gi, `<head><base href="${baseUrl}"/>`);
+      return html.replace(/<head>/gi, `<head><base href="${baseUrl}"/>`)
     }
-    return html;
-  }, [baseUrl, html]);
+    return html
+  }, [baseUrl, html])
 
   return (
     <div className="h-full pb-3">
@@ -22,8 +22,8 @@ export function WebPageViewer({ html, baseUrl }: Props) {
         srcDoc={contentForIframe}
         sandbox="allow-scripts allow-forms"
         referrerPolicy="no-referrer"
-        className="h-full w-full rounded-lg border border-border-subtle"
+        className="border-border-subtle h-full w-full rounded-lg border"
       />
     </div>
-  );
+  )
 }

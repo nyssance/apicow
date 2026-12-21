@@ -1,27 +1,21 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useGit } from "@yaakapp-internal/git";
-import { showDialog } from "../../lib/dialog";
-import { Button } from "../core/Button";
-import { IconButton } from "../core/IconButton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeaderCell,
-  TableRow,
-} from "@yaakapp-internal/ui";
-import { useGitCallbacks } from "./callbacks";
-import { addGitRemote } from "./showAddRemoteDialog";
+import { useGit } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@yaakapp-internal/ui"
+
+import { showDialog } from "../../lib/dialog"
+import { Button } from "../core/Button"
+import { IconButton } from "../core/IconButton"
+import { useGitCallbacks } from "./callbacks"
+import { addGitRemote } from "./showAddRemoteDialog"
 
 interface Props {
-  dir: string;
-  onDone: () => void;
+  dir: string
+  onDone: () => void
 }
 
 export function GitRemotesDialog({ dir }: Props) {
-  const callbacks = useGitCallbacks(dir);
-  const [{ remotes }, { rmRemote }] = useGit(dir, callbacks);
+  const callbacks = useGitCallbacks(dir)
+  const [{ remotes }, { rmRemote }] = useGit(dir, callbacks)
 
   return (
     <Table scrollable>
@@ -61,7 +55,7 @@ export function GitRemotesDialog({ dir }: Props) {
         ))}
       </TableBody>
     </Table>
-  );
+  )
 }
 
 GitRemotesDialog.show = (dir: string) => {
@@ -69,6 +63,6 @@ GitRemotesDialog.show = (dir: string) => {
     id: "git-remotes",
     title: t("Manage Remotes"),
     size: "md",
-    render: ({ hide }) => <GitRemotesDialog onDone={hide} dir={dir} />,
-  });
-};
+    render: ({ hide }) => <GitRemotesDialog onDone={hide} dir={dir} />
+  })
+}

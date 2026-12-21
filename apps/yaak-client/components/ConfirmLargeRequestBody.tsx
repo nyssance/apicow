@@ -1,29 +1,30 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpRequest } from "@yaakapp-internal/models";
-import { patchModel } from "@yaakapp-internal/models";
-import { Banner, HStack, InlineCode, SizeTag } from "@yaakapp-internal/ui";
-import type { ReactNode } from "react";
-import { useToggle } from "../hooks/useToggle";
-import { showConfirm } from "../lib/confirm";
-import { Button } from "./core/Button";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpRequest } from "@yaakapp-internal/models"
+import { patchModel } from "@yaakapp-internal/models"
+import { Banner, HStack, InlineCode, SizeTag } from "@yaakapp-internal/ui"
+import type { ReactNode } from "react"
+
+import { useToggle } from "../hooks/useToggle"
+import { showConfirm } from "../lib/confirm"
+import { Button } from "./core/Button"
 
 interface Props {
-  children: ReactNode;
-  request: HttpRequest;
+  children: ReactNode
+  request: HttpRequest
 }
 
-const LARGE_TEXT_BYTES = 2 * 1000 * 1000;
+const LARGE_TEXT_BYTES = 2 * 1000 * 1000
 
 export function ConfirmLargeRequestBody({ children, request }: Props) {
-  const [showLargeResponse, toggleShowLargeResponse] = useToggle();
+  const [showLargeResponse, toggleShowLargeResponse] = useToggle()
 
   if (request.body?.text == null) {
-    return children;
+    return children
   }
 
-  const contentLength = request.body.text.length ?? 0;
-  const tooLargeBytes = LARGE_TEXT_BYTES;
-  const isLarge = contentLength > tooLargeBytes;
+  const contentLength = request.body.text.length ?? 0
+  const tooLargeBytes = LARGE_TEXT_BYTES
+  const isLarge = contentLength > tooLargeBytes
   if (!showLargeResponse && isLarge) {
     return (
       <Banner color="primary" className="flex flex-col gap-3">
@@ -48,10 +49,10 @@ export function ConfirmLargeRequestBody({ children, request }: Props) {
                 confirmText: t("Delete Body"),
                 title: t("Delete Body Text"),
                 description: t("Are you sure you want to delete the request body text?"),
-                color: "danger",
-              });
+                color: "danger"
+              })
               if (confirm) {
-                await patchModel(request, { body: { ...request.body, text: "" } });
+                await patchModel(request, { body: { ...request.body, text: "" } })
               }
             }}
           >
@@ -59,8 +60,8 @@ export function ConfirmLargeRequestBody({ children, request }: Props) {
           </Button>
         </HStack>
       </Banner>
-    );
+    )
   }
 
-  return <>{children}</>;
+  return <>{children}</>
 }

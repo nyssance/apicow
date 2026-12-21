@@ -1,28 +1,29 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { GrpcRequest, HttpRequest, WebsocketRequest } from "@yaakapp-internal/models";
-import { patchModel, workspacesAtom } from "@yaakapp-internal/models";
-import { InlineCode, VStack } from "@yaakapp-internal/ui";
-import { useAtomValue } from "jotai";
-import { useState } from "react";
-import { resolvedModelName } from "../lib/resolvedModelName";
-import { router } from "../lib/router";
-import { showToast } from "../lib/toast";
-import { Button } from "./core/Button";
-import { Select } from "./core/Select";
-import { pluralizeCount } from "@yaakapp-internal/lib/pluralize";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { pluralizeCount } from "@yaakapp-internal/lib/pluralize"
+import type { GrpcRequest, HttpRequest, WebsocketRequest } from "@yaakapp-internal/models"
+import { patchModel, workspacesAtom } from "@yaakapp-internal/models"
+import { InlineCode, VStack } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+import { useState } from "react"
+
+import { resolvedModelName } from "../lib/resolvedModelName"
+import { router } from "../lib/router"
+import { showToast } from "../lib/toast"
+import { Button } from "./core/Button"
+import { Select } from "./core/Select"
 
 interface Props {
-  activeWorkspaceId: string;
-  requests: (HttpRequest | GrpcRequest | WebsocketRequest)[];
-  onDone: () => void;
+  activeWorkspaceId: string
+  requests: (HttpRequest | GrpcRequest | WebsocketRequest)[]
+  onDone: () => void
 }
 
 export function MoveToWorkspaceDialog({ onDone, requests, activeWorkspaceId }: Props) {
-  const workspaces = useAtomValue(workspacesAtom);
-  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>(activeWorkspaceId);
+  const workspaces = useAtomValue(workspacesAtom)
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>(activeWorkspaceId)
 
-  const targetWorkspace = workspaces.find((w) => w.id === selectedWorkspaceId);
-  const isSameWorkspace = selectedWorkspaceId === activeWorkspaceId;
+  const targetWorkspace = workspaces.find((w) => w.id === selectedWorkspaceId)
+  const isSameWorkspace = selectedWorkspaceId === activeWorkspaceId
 
   return (
     <VStack space={4} className="mb-4">
@@ -32,9 +33,8 @@ export function MoveToWorkspaceDialog({ onDone, requests, activeWorkspaceId }: P
         value={selectedWorkspaceId}
         onChange={setSelectedWorkspaceId}
         options={workspaces.map((w) => ({
-          label:
-            w.id === activeWorkspaceId ? t("{{p0}} (current)", { p0: String(w.name) }) : w.name,
-          value: w.id,
+          label: w.id === activeWorkspaceId ? t("{{p0}} (current)", { p0: String(w.name) }) : w.name,
+          value: w.id
         }))}
       />
       <Button
@@ -43,13 +43,13 @@ export function MoveToWorkspaceDialog({ onDone, requests, activeWorkspaceId }: P
         onClick={async () => {
           const patch = {
             workspaceId: selectedWorkspaceId,
-            folderId: null,
-          };
+            folderId: null
+          }
 
-          await Promise.all(requests.map((r) => patchModel(r, patch)));
+          await Promise.all(requests.map((r) => patchModel(r, patch)))
 
           // Hide after a moment, to give time for requests to disappear
-          setTimeout(onDone, 100);
+          setTimeout(onDone, 100)
           showToast({
             id: "workspace-moved",
             message:
@@ -72,15 +72,15 @@ export function MoveToWorkspaceDialog({ onDone, requests, activeWorkspaceId }: P
                 onClick={async () => {
                   await router.navigate({
                     to: "/workspaces/$workspaceId",
-                    params: { workspaceId: selectedWorkspaceId },
-                  });
-                  hide();
+                    params: { workspaceId: selectedWorkspaceId }
+                  })
+                  hide()
                 }}
               >
                 {t("Switch to Workspace")}
               </Button>
-            ),
-          });
+            )
+          })
         }}
       >
         {requests.length === 1
@@ -88,5 +88,5 @@ export function MoveToWorkspaceDialog({ onDone, requests, activeWorkspaceId }: P
           : t("Move {{p0}}", { p0: String(pluralizeCount("Request", requests.length)) })}
       </Button>
     </VStack>
-  );
+  )
 }

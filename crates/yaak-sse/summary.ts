@@ -1,131 +1,129 @@
-import { JSONPath } from "jsonpath-plus";
+import { JSONPath } from "jsonpath-plus"
 
 export interface SseSummary {
-  fragmentCount: number;
-  summary: string;
+  fragmentCount: number
+  summary: string
 }
 
-type JSONPathJson = null | boolean | number | string | object | unknown[];
+type JSONPathJson = null | boolean | number | string | object | unknown[]
 
-const STANDARD_SSE_FIELD = /^(event|id|retry):/i;
+const STANDARD_SSE_FIELD = /^(event|id|retry):/i
 
 export function candidateJsonPayloadsFromSseText(text: string): string[] {
-  const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  const blocks = normalized.split(/\n{2,}/);
-  const candidates: string[] = [];
+  const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n")
+  const blocks = normalized.split(/\n{2,}/)
+  const candidates: string[] = []
 
   for (const block of blocks) {
-    const lines = block.split("\n");
+    const lines = block.split("\n")
     const dataLines = lines
       .map((line) => {
-        const match = /^data:(?: ?)(.*)$/.exec(line);
-        return match?.[1];
+        const match = /^data:(?: ?)(.*)$/.exec(line)
+        return match?.[1]
       })
-      .filter((line): line is string => line != null);
+      .filter((line): line is string => line != null)
 
     if (dataLines.length > 0) {
-      const payload = dataLines.join("\n").trim();
+      const payload = dataLines.join("\n").trim()
       if (payload) {
-        candidates.push(payload);
+        candidates.push(payload)
       }
-      continue;
+      continue
     }
 
-    const trimmedBlock = block.trim();
+    const trimmedBlock = block.trim()
     if (!trimmedBlock) {
-      continue;
+      continue
     }
 
     if (isParsableJson(trimmedBlock)) {
-      candidates.push(trimmedBlock);
-      continue;
+      candidates.push(trimmedBlock)
+      continue
     }
 
     for (const line of lines) {
-      const trimmedLine = line.trim();
+      const trimmedLine = line.trim()
       if (
         !trimmedLine ||
         trimmedLine.startsWith(":") ||
         STANDARD_SSE_FIELD.test(trimmedLine) ||
         !isParsableJson(trimmedLine)
       ) {
-        continue;
+        continue
       }
-      candidates.push(trimmedLine);
+      candidates.push(trimmedLine)
     }
   }
 
-  return candidates;
+  return candidates
 }
 
 export function computeSseSummary(text: string, keyPath: string): SseSummary {
-  const fragments: string[] = [];
+  const fragments: string[] = []
 
   for (const payload of candidateJsonPayloadsFromSseText(text)) {
-    const fragment = extractSseValueAtPath(payload, keyPath);
+    const fragment = extractSseValueAtPath(payload, keyPath)
     if (fragment != null) {
-      fragments.push(fragment);
+      fragments.push(fragment)
     }
   }
 
   return {
     fragmentCount: fragments.length,
-    summary: fragments.join(""),
-  };
+    summary: fragments.join("")
+  }
 }
 
 export function extractSseValueAtPath(payload: string, keyPath: string): string | null {
-  let parsed: unknown;
+  let parsed: unknown
   try {
-    parsed = JSON.parse(payload);
+    parsed = JSON.parse(payload)
   } catch {
-    return null;
+    return null
   }
 
-  const path = keyPath.trim();
+  const path = keyPath.trim()
   if (!path) {
-    return null;
+    return null
   }
 
-  let result: unknown;
+  let result: unknown
   try {
-    result = JSONPath({ path, json: parsed as JSONPathJson });
+    result = JSONPath({ path, json: parsed as JSONPathJson })
   } catch {
-    return null;
+    return null
   }
 
   if (Array.isArray(result)) {
-    const fragments = result
-      .map((item) => stringifySummaryValue(item))
-      .filter((item): item is string => item != null);
-    return fragments.length > 0 ? fragments.join("") : null;
+    const fragments = result.map((item) => stringifySummaryValue(item)).filter((item): item is string => item != null)
+    return fragments.length > 0 ? fragments.join("") : null
   }
 
-  return stringifySummaryValue(result);
+  return stringifySummaryValue(result)
 }
 
 function stringifySummaryValue(value: unknown): string | null {
   if (value == null) {
-    return null;
+    return null
   }
   if (typeof value === "string") {
-    return value;
+    return value
   }
   if (typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") {
-    return String(value);
+    return String(value)
   }
   try {
-    return JSON.stringify(value);
+    return JSON.stringify(value)
   } catch {
-    return null;
+    return null
   }
 }
 
 function isParsableJson(value: string): boolean {
   try {
-    JSON.parse(value);
-    return true;
+    JSON.parse(value)
+    return true
   } catch {
-    return false;
+    return false
   }
 }

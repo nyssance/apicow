@@ -1,8 +1,9 @@
-import type { Color } from "@yaakapp-internal/plugins";
-import type { IconProps } from "./Icon";
-import { IconButton } from "./IconButton";
-import classNames from "classnames";
-import type { ReactNode } from "react";
+import type { Color } from "@yaakapp-internal/plugins"
+import classNames from "classnames"
+import type { ReactNode } from "react"
+
+import type { IconProps } from "./Icon"
+import { IconButton } from "./IconButton"
 
 /**
  * A single control attached to a labelled separator, rendered between the label
@@ -13,39 +14,30 @@ import type { ReactNode } from "react";
  * staying out of the rule's way when the label is long.
  */
 export interface SeparatorAction {
-  icon: IconProps["icon"];
+  icon: IconProps["icon"]
   /** Tooltip and accessible name. Required — the control is icon-only. */
-  title: string;
-  onClick: () => void;
+  title: string
+  onClick: () => void
 }
 
 interface Props {
-  orientation?: "horizontal" | "vertical";
-  dashed?: boolean;
-  className?: string;
-  children?: ReactNode;
-  color?: Color;
-  action?: SeparatorAction;
+  orientation?: "horizontal" | "vertical"
+  dashed?: boolean
+  className?: string
+  children?: ReactNode
+  color?: Color
+  action?: SeparatorAction
 }
 
-export function Separator({
-  color,
-  className,
-  dashed,
-  orientation = "horizontal",
-  children,
-  action,
-}: Props) {
+export function Separator({ color, className, dashed, orientation = "horizontal", children, action }: Props) {
   return (
-    <div role="presentation" className={classNames(className, "flex items-center w-full")}>
-      {children && (
-        <div className="text-sm text-text-subtlest mr-2 whitespace-nowrap">{children}</div>
-      )}
+    <div role="presentation" className={classNames(className, "flex w-full items-center")}>
+      {children && <div className="text-text-subtlest mr-2 text-sm whitespace-nowrap">{children}</div>}
       {action && (
         <IconButton
           size="2xs"
           iconSize="xs"
-          className="shrink-0 mr-2 -ml-1"
+          className="mr-2 -ml-1 shrink-0"
           // Forced, because the button itself sets `text-text` at full strength.
           iconClassName="text-text-subtlest!"
           icon={action.icon}
@@ -68,10 +60,10 @@ export function Separator({
           color === "danger" && "border-danger",
           color === "info" && "border-info",
           dashed && "border-dashed",
-          orientation === "horizontal" && "w-full h-0 border-t",
-          orientation === "vertical" && "h-full w-0 border-l",
+          orientation === "horizontal" && "h-0 w-full border-t",
+          orientation === "vertical" && "h-full w-0 border-l"
         )}
       />
     </div>
-  );
+  )
 }

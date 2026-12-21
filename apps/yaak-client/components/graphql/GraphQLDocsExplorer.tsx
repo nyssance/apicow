@@ -1,14 +1,9 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { Color } from "@yaakapp-internal/plugins";
-import classNames from "classnames";
-import { fuzzyMatch } from "fuzzbunny";
-import type {
-  GraphQLField,
-  GraphQLInputField,
-  GraphQLNamedType,
-  GraphQLSchema,
-  GraphQLType,
-} from "graphql";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { Color } from "@yaakapp-internal/plugins"
+import { Banner, CountBadge, Icon, useContainerSize, useDebouncedValue, useStateWithDeps } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { fuzzyMatch } from "fuzzbunny"
+import type { GraphQLField, GraphQLInputField, GraphQLNamedType, GraphQLSchema, GraphQLType } from "graphql"
 import {
   getNamedType,
   isEnumType,
@@ -19,25 +14,24 @@ import {
   isNonNullType,
   isObjectType,
   isScalarType,
-  isUnionType,
-} from "graphql";
-import { useAtomValue } from "jotai";
-import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useClickOutside } from "../../hooks/useClickOutside";
-import { Banner, useContainerSize, useStateWithDeps, CountBadge } from "@yaakapp-internal/ui";
-import { Icon, useDebouncedValue } from "@yaakapp-internal/ui";
-import { jotaiStore } from "../../lib/jotai";
-import { IconButton } from "../core/IconButton";
-import { PlainInput } from "../core/PlainInput";
-import { Markdown } from "../Markdown";
-import { showGraphQLDocExplorerAtom } from "./graphqlAtoms";
+  isUnionType
+} from "graphql"
+import { useAtomValue } from "jotai"
+import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react"
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
+
+import { useClickOutside } from "../../hooks/useClickOutside"
+import { jotaiStore } from "../../lib/jotai"
+import { IconButton } from "../core/IconButton"
+import { PlainInput } from "../core/PlainInput"
+import { Markdown } from "../Markdown"
+import { showGraphQLDocExplorerAtom } from "./graphqlAtoms"
 
 interface Props {
-  style?: CSSProperties;
-  schema: GraphQLSchema;
-  requestId: string;
-  className?: string;
+  style?: CSSProperties
+  schema: GraphQLSchema
+  requestId: string
+  className?: string
 }
 
 type ExplorerItem =
@@ -45,68 +39,63 @@ type ExplorerItem =
   // oxlint-disable-next-line no-explicit-any -- none
   | { kind: "field"; type: GraphQLField<any, any>; from: ExplorerItem }
   | { kind: "input_field"; type: GraphQLInputField; from: ExplorerItem }
-  | null;
+  | null
 
-export const GraphQLDocsExplorer = memo(function GraphQLDocsExplorer({
-  style,
-  schema,
-  requestId,
-  className,
-}: Props) {
-  const [activeItem, setActiveItem] = useState<ExplorerItem>(null);
+export const GraphQLDocsExplorer = memo(function GraphQLDocsExplorer({ style, schema, requestId, className }: Props) {
+  const [activeItem, setActiveItem] = useState<ExplorerItem>(null)
 
-  const qryType = schema.getQueryType();
-  const mutType = schema.getMutationType();
-  const subType = schema.getSubscriptionType();
-  const showField = useAtomValue(showGraphQLDocExplorerAtom)[requestId] ?? null;
+  const qryType = schema.getQueryType()
+  const mutType = schema.getMutationType()
+  const subType = schema.getSubscriptionType()
+  const showField = useAtomValue(showGraphQLDocExplorerAtom)[requestId] ?? null
 
   useEffect(() => {
     if (showField === null) {
-      setActiveItem(null);
+      setActiveItem(null)
     } else {
       const isRootParentType =
         showField.parentType === "Query" ||
         showField.parentType === "Mutation" ||
-        showField.parentType === "Subscription";
+        showField.parentType === "Subscription"
       walkTypeGraph(schema, null, (t, from) => {
         if (
           showField.field === t.name &&
           // For input fields, CodeMirror seems to set parentType to the root type of the field they belong to.
           (isRootParentType || from?.name === showField.parentType)
         ) {
-          setActiveItem(toExplorerItem(t, toExplorerItem(from, null)));
-          return false;
+          setActiveItem(toExplorerItem(t, toExplorerItem(from, null)))
+          return false
         }
         if (showField.type === t.name && from?.name === showField.parentType) {
-          setActiveItem(toExplorerItem(t, toExplorerItem(from, null)));
-          return false;
+          setActiveItem(toExplorerItem(t, toExplorerItem(from, null)))
+          return false
         }
-        return true;
-      });
+        return true
+      })
     }
-  }, [schema, showField]);
+  }, [schema, showField])
 
-  const qryItem: ExplorerItem = qryType ? { kind: "type", type: qryType, from: null } : null;
-  const mutItem: ExplorerItem = mutType ? { kind: "type", type: mutType, from: null } : null;
-  const subItem: ExplorerItem = subType ? { kind: "type", type: subType, from: null } : null;
-  const allTypes = schema.getTypeMap();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const containerSize = useContainerSize(containerRef);
+  const qryItem: ExplorerItem = qryType ? { kind: "type", type: qryType, from: null } : null
+  const mutItem: ExplorerItem = mutType ? { kind: "type", type: mutType, from: null } : null
+  const subItem: ExplorerItem = subType ? { kind: "type", type: subType, from: null } : null
+  const allTypes = schema.getTypeMap()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const containerSize = useContainerSize(containerRef)
 
   return (
-    <div ref={containerRef} className={classNames(className, "py-3 mx-3")} style={style}>
-      <div className="grid grid-rows-[auto_minmax(0,1fr)] h-full border border-dashed border-border rounded-lg overflow-hidden">
+    <div ref={containerRef} className={classNames(className, "mx-3 py-3")} style={style}>
+      <div className="border-border grid h-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-lg border border-dashed">
         <GraphQLExplorerHeader
           containerHeight={containerSize.height}
           item={activeItem}
           onClose={() => {
-            jotaiStore.set(showGraphQLDocExplorerAtom, (v) => ({ ...v, [requestId]: undefined }));
+            jotaiStore.set(showGraphQLDocExplorerAtom, (v) => ({ ...v, [requestId]: undefined }))
           }}
           setItem={setActiveItem}
           schema={schema}
         />
         {activeItem == null ? (
-          <div className="flex flex-col gap-3 overflow-y-auto h-full w-full px-3 pb-6">
+          <div className="flex h-full w-full flex-col gap-3 overflow-y-auto px-3 pb-6">
             <Heading>{t("Root Types")}</Heading>
             <GqlTypeRow
               name={{ value: "query", color: "primary" }}
@@ -137,45 +126,45 @@ export const GraphQLDocsExplorer = memo(function GraphQLDocsExplorer({
                     item={{ kind: "type", type: t, from: null }}
                     setItem={setActiveItem}
                   />
-                );
+                )
               })}
             </div>
           </div>
         ) : (
           <div
             key={"name" in activeItem.type ? activeItem.type.name : String(activeItem.type)} // Reset scroll position to top
-            className="overflow-y-auto h-full w-full p-3 grid grid-cols-[minmax(0,1fr)]"
+            className="grid h-full w-full grid-cols-[minmax(0,1fr)] overflow-y-auto p-3"
           >
             <GqlTypeInfo item={activeItem} setItem={setActiveItem} schema={schema} />
           </div>
         )}
       </div>
     </div>
-  );
-});
+  )
+})
 
 function GraphQLExplorerHeader({
   item,
   setItem,
   schema,
   onClose,
-  containerHeight,
+  containerHeight
 }: {
-  item: ExplorerItem;
-  setItem: (t: ExplorerItem) => void;
-  schema: GraphQLSchema;
-  onClose: () => void;
-  containerHeight: number;
+  item: ExplorerItem
+  setItem: (t: ExplorerItem) => void
+  schema: GraphQLSchema
+  onClose: () => void
+  containerHeight: number
 }) {
   const findIt = (t: ExplorerItem): ExplorerItem[] => {
-    if (t == null) return [null];
-    return [...findIt(t.from), t];
-  };
-  const crumbs = findIt(item);
+    if (t == null) return [null]
+    return [...findIt(t.from), t]
+  }
+  const crumbs = findIt(item)
   return (
-    <nav className="pl-2 pr-1 h-lg grid grid-rows-1 grid-cols-[minmax(0,1fr)_auto] items-center min-w-0 gap-1 z-10">
-      <div className="@container w-full relative pl-2 pr-1 h-lg grid grid-rows-1 grid-cols-[minmax(0,min-content)_auto] items-center gap-1">
-        <div className="whitespace-nowrap flex items-center gap-2 text-text-subtle text-sm overflow-x-auto hide-scrollbars">
+    <nav className="h-lg z-10 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-1 items-center gap-1 pr-1 pl-2">
+      <div className="h-lg @container relative grid w-full grid-cols-[minmax(0,min-content)_auto] grid-rows-1 items-center gap-1 pr-1 pl-2">
+        <div className="text-text-subtle hide-scrollbars flex items-center gap-2 overflow-x-auto text-sm whitespace-nowrap">
           <Icon icon="book_open_text" />
           {crumbs.map((crumb, i) => {
             return (
@@ -191,11 +180,11 @@ function GraphQLExplorerHeader({
                     noTruncate
                     item={crumb}
                     setItem={setItem}
-                    className="font-sans! text-sm! shrink-0"
+                    className="shrink-0 font-sans! text-sm!"
                   />
                 )}
               </Fragment>
-            );
+            )
           })}
         </div>
         <GqlSchemaSearch
@@ -207,31 +196,25 @@ function GraphQLExplorerHeader({
           className="hidden @[10rem]:block"
         />
       </div>
-      <div className="ml-auto flex gap-1 *:text-text-subtle">
-        <IconButton
-          icon="x"
-          size="sm"
-          title={t("Close documentation explorer")}
-          onClick={onClose}
-        />
+      <div className="*:text-text-subtle ml-auto flex gap-1">
+        <IconButton icon="x" size="sm" title={t("Close documentation explorer")} onClick={onClose} />
       </div>
     </nav>
-  );
+  )
 }
 
 function GqlTypeInfo({
   item,
   setItem,
-  schema,
+  schema
 }: {
-  item: ExplorerItem | null;
-  setItem: (t: ExplorerItem) => void;
-  schema: GraphQLSchema;
+  item: ExplorerItem | null
+  setItem: (t: ExplorerItem) => void
+  schema: GraphQLSchema
 }) {
-  if (item == null) return null;
+  if (item == null) return null
 
-  const description =
-    item.kind === "type" ? getNamedType(item.type).description : item.type.description;
+  const description = item.kind === "type" ? getNamedType(item.type).description : item.type.description
 
   const heading = (
     <div className="mb-3">
@@ -245,24 +228,18 @@ function GqlTypeInfo({
         </Banner>
       )}
     </div>
-  );
+  )
 
   if (isScalarType(item.type)) {
-    return heading;
+    return heading
   }
   if (isNonNullType(item.type) || isListType(item.type)) {
     // kinda a hack, but we'll just unwrap there and show the named type
-    return (
-      <GqlTypeInfo
-        item={toExplorerItem(item.type.ofType, item)}
-        setItem={setItem}
-        schema={schema}
-      />
-    );
+    return <GqlTypeInfo item={toExplorerItem(item.type.ofType, item)} setItem={setItem} schema={schema} />
   }
   if (isInterfaceType(item.type)) {
-    const fields = item.type.getFields();
-    const possibleTypes = schema.getPossibleTypes(item.type) ?? [];
+    const fields = item.type.getFields()
+    const possibleTypes = schema.getPossibleTypes(item.type) ?? []
 
     return (
       <div>
@@ -270,16 +247,12 @@ function GqlTypeInfo({
 
         <Subheading count={Object.keys(fields).length}>{t("Fields")}</Subheading>
         {Object.entries(fields).map(([fieldName, field]) => {
-          const fieldItem: ExplorerItem = toExplorerItem(field, item);
+          const fieldItem: ExplorerItem = toExplorerItem(field, item)
           return (
             <div key={`${String(field.type)}::${field.name}`} className="my-4">
-              <GqlTypeRow
-                item={fieldItem}
-                setItem={setItem}
-                name={{ value: fieldName, color: "primary" }}
-              />
+              <GqlTypeRow item={fieldItem} setItem={setItem} name={{ value: fieldName, color: "primary" }} />
             </div>
-          );
+          )
         })}
 
         {possibleTypes.length > 0 && (
@@ -291,10 +264,10 @@ function GqlTypeInfo({
           </>
         )}
       </div>
-    );
+    )
   }
   if (isUnionType(item.type)) {
-    const types = item.type.getTypes();
+    const types = item.type.getTypes()
 
     return (
       <div>
@@ -305,23 +278,23 @@ function GqlTypeInfo({
           <GqlTypeRow key={t.name} item={{ kind: "type", type: t, from: item }} setItem={setItem} />
         ))}
       </div>
-    );
+    )
   }
   if (isEnumType(item.type)) {
-    const values = item.type.getValues();
+    const values = item.type.getValues()
 
     return (
       <div>
         {heading}
         <Subheading>{t("Values")}</Subheading>
         {values.map((v) => (
-          <div key={v.name} className="my-4 font-mono text-editor truncate">
+          <div key={v.name} className="text-editor my-4 truncate font-mono">
             <span className="text-primary">{v.value}</span>
             <DocMarkdown>{v.description ?? null}</DocMarkdown>
           </div>
         ))}
       </div>
-    );
+    )
   }
   if (item.kind === "input_field") {
     return (
@@ -331,20 +304,16 @@ function GqlTypeInfo({
         {item.type.defaultValue !== undefined && (
           <div>
             <Subheading>{t("Default Value")}</Subheading>
-            <div className="font-mono text-editor">{JSON.stringify(item.type.defaultValue)}</div>
+            <div className="text-editor font-mono">{JSON.stringify(item.type.defaultValue)}</div>
           </div>
         )}
 
         <div>
           <Subheading>{t("Type")}</Subheading>
-          <GqlTypeRow
-            className="mt-4"
-            item={{ kind: "type", type: item.type.type, from: item }}
-            setItem={setItem}
-          />
+          <GqlTypeRow className="mt-4" item={{ kind: "type", type: item.type.type, from: item }} setItem={setItem} />
         </div>
       </div>
-    );
+    )
   }
   if (item.kind === "field") {
     return (
@@ -353,11 +322,7 @@ function GqlTypeInfo({
 
         <div>
           <Subheading>{t("Type")}</Subheading>
-          <GqlTypeRow
-            className="mt-4"
-            item={{ kind: "type", type: item.type.type, from: item }}
-            setItem={setItem}
-          />
+          <GqlTypeRow className="mt-4" item={{ kind: "type", type: item.type.type, from: item }} setItem={setItem} />
         </div>
 
         {item.type.args.length > 0 && (
@@ -372,44 +337,40 @@ function GqlTypeInfo({
                     setItem={setItem}
                   />
                 </div>
-              );
+              )
             })}
           </div>
         )}
       </div>
-    );
+    )
   }
   if (isInputObjectType(item.type)) {
-    const fields = item.type.getFields();
+    const fields = item.type.getFields()
     return (
       <div>
         {heading}
 
         <Subheading count={Object.keys(fields).length}>{t("Fields")}</Subheading>
         {Object.keys(fields).map((fieldName) => {
-          const field = fields[fieldName];
-          if (field == null) return null;
+          const field = fields[fieldName]
+          if (field == null) return null
           const fieldItem: ExplorerItem = {
             kind: "input_field",
             type: field,
-            from: item,
-          };
+            from: item
+          }
           return (
             <div key={`${String(field.type)}::${field.name}`} className="my-4">
-              <GqlTypeRow
-                item={fieldItem}
-                setItem={setItem}
-                name={{ value: fieldName, color: "primary" }}
-              />
+              <GqlTypeRow item={fieldItem} setItem={setItem} name={{ value: fieldName, color: "primary" }} />
             </div>
-          );
+          )
         })}
       </div>
-    );
+    )
   }
   if (isObjectType(item.type)) {
-    const fields = item.type.getFields();
-    const interfaces = item.type.getInterfaces();
+    const fields = item.type.getFields()
+    const interfaces = item.type.getInterfaces()
 
     return (
       <div>
@@ -418,36 +379,28 @@ function GqlTypeInfo({
           <>
             <Subheading>{t("Implements")}</Subheading>
             {interfaces.map((i) => (
-              <GqlTypeRow
-                key={i.name}
-                item={{ kind: "type", type: i, from: item }}
-                setItem={setItem}
-              />
+              <GqlTypeRow key={i.name} item={{ kind: "type", type: i, from: item }} setItem={setItem} />
             ))}
           </>
         )}
 
         <Subheading count={Object.keys(fields).length}>{t("Fields")}</Subheading>
         {Object.keys(fields).map((fieldName) => {
-          const field = fields[fieldName];
-          if (field == null) return null;
-          const fieldItem: ExplorerItem = { kind: "field", type: field, from: item };
+          const field = fields[fieldName]
+          if (field == null) return null
+          const fieldItem: ExplorerItem = { kind: "field", type: field, from: item }
           return (
             <div key={`${String(field.type)}::${field.name}`} className="my-4">
-              <GqlTypeRow
-                item={fieldItem}
-                setItem={setItem}
-                name={{ value: fieldName, color: "primary" }}
-              />
+              <GqlTypeRow item={fieldItem} setItem={setItem} name={{ value: fieldName, color: "primary" }} />
             </div>
-          );
+          )
         })}
       </div>
-    );
+    )
   }
 
-  console.log("Unknown GraphQL Type", item);
-  return <div>{t("Unknown GraphQL type")}</div>;
+  console.log("Unknown GraphQL Type", item)
+  return <div>{t("Unknown GraphQL type")}</div>
 }
 
 function GqlTypeRow({
@@ -456,23 +409,23 @@ function GqlTypeRow({
   name,
   description,
   className,
-  hideDescription,
+  hideDescription
 }: {
-  item: ExplorerItem;
-  name?: { value: string; color: Color };
-  description?: string | null;
-  setItem: (t: ExplorerItem) => void;
-  className?: string;
-  hideDescription?: boolean;
+  item: ExplorerItem
+  name?: { value: string; color: Color }
+  description?: string | null
+  setItem: (t: ExplorerItem) => void
+  className?: string
+  hideDescription?: boolean
 }) {
-  if (item == null) return null;
+  if (item == null) return null
 
-  let child: ReactNode = <>{t("Unknown Type")}</>;
+  let child: ReactNode = <>{t("Unknown Type")}</>
 
   if (item.kind === "type") {
     child = (
       <>
-        <div className="font-mono text-editor">
+        <div className="text-editor font-mono">
           {name && (
             <span
               className={classNames(
@@ -481,7 +434,7 @@ function GqlTypeRow({
                 name?.color === "success" && "text-success",
                 name?.color === "warning" && "text-warning",
                 name?.color === "notice" && "text-notice",
-                name?.color === "info" && "text-info",
+                name?.color === "info" && "text-info"
               )}
             >
               {name.value}:&nbsp;
@@ -491,21 +444,20 @@ function GqlTypeRow({
         </div>
         {!hideDescription && (
           <DocMarkdown>
-            {(description === undefined ? getNamedType(item.type).description : description) ??
-              null}
+            {(description === undefined ? getNamedType(item.type).description : description) ?? null}
           </DocMarkdown>
         )}
       </>
-    );
+    )
   } else if (item.kind === "field") {
     const returnItem: ExplorerItem = {
       kind: "type",
       type: item.type.type,
-      from: item.from,
-    };
+      from: item.from
+    }
     child = (
       <div>
-        <div className="font-mono text-editor">
+        <div className="text-editor font-mono">
           <GqlTypeLink color="info" item={item} setItem={setItem}>
             {name?.value}
           </GqlTypeLink>
@@ -529,27 +481,24 @@ function GqlTypeRow({
               <span className="text-text-subtle">)</span>
             </>
           )}
-          <span className="text-text-subtle">:</span>{" "}
-          <GqlTypeLink color="notice" item={returnItem} setItem={setItem} />
+          <span className="text-text-subtle">:</span> <GqlTypeLink color="notice" item={returnItem} setItem={setItem} />
         </div>
-        <DocMarkdown className="text-text-subtle! mt-0.5">
-          {item.type.description ?? null}
-        </DocMarkdown>
+        <DocMarkdown className="text-text-subtle! mt-0.5">{item.type.description ?? null}</DocMarkdown>
       </div>
-    );
+    )
   } else if (item.kind === "input_field") {
     child = (
       <>
-        <div className="font-mono text-editor">
+        <div className="text-editor font-mono">
           {name && <span className="text-primary">{name.value}:</span>}{" "}
           <GqlTypeLink color="notice" item={item} setItem={setItem} />
         </div>
         <DocMarkdown>{item.type.description ?? null}</DocMarkdown>
       </>
-    );
+    )
   }
 
-  return <div className={classNames(className, "w-full min-w-0")}>{child}</div>;
+  return <div className={classNames(className, "w-full min-w-0")}>{child}</div>
 }
 
 function GqlTypeLink({
@@ -561,21 +510,21 @@ function GqlTypeLink({
   rightSlot,
   onNavigate,
   className,
-  noTruncate,
+  noTruncate
 }: {
-  item: ExplorerItem;
-  color?: Color;
-  setItem: (item: ExplorerItem) => void;
-  onNavigate?: () => void;
-  children?: ReactNode;
-  leftSlot?: ReactNode;
-  rightSlot?: ReactNode;
-  className?: string;
-  noTruncate?: boolean;
+  item: ExplorerItem
+  color?: Color
+  setItem: (item: ExplorerItem) => void
+  onNavigate?: () => void
+  children?: ReactNode
+  leftSlot?: ReactNode
+  rightSlot?: ReactNode
+  className?: string
+  noTruncate?: boolean
 }) {
   if (item?.kind === "type" && isListType(item.type)) {
     return (
-      <span className="font-mono text-editor">
+      <span className="text-editor font-mono">
         <span className="text-text-subtle">[</span>
         <GqlTypeLink
           item={{ ...item, type: item.type.ofType }}
@@ -588,11 +537,11 @@ function GqlTypeLink({
         </GqlTypeLink>
         <span className="text-text-subtle">]</span>
       </span>
-    );
+    )
   }
   if (item?.kind === "type" && isNonNullType(item.type)) {
     return (
-      <span className="font-mono text-editor">
+      <span className="text-editor font-mono">
         <GqlTypeLink
           item={{ ...item, type: item.type.ofType }}
           setItem={setItem}
@@ -604,7 +553,7 @@ function GqlTypeLink({
         </GqlTypeLink>
         <span className="text-text-subtle">!</span>
       </span>
-    );
+    )
   }
 
   return (
@@ -612,20 +561,20 @@ function GqlTypeLink({
       type="button"
       className={classNames(
         className,
-        "hover:underline text-left mr-auto gap-2 max-w-full",
+        "mr-auto max-w-full gap-2 text-left hover:underline",
         "inline-flex items-center",
-        "font-mono text-editor",
+        "text-editor font-mono",
         !noTruncate && "truncate",
         color === "danger" && "text-danger",
         color === "primary" && "text-primary",
         color === "success" && "text-success",
         color === "warning" && "text-warning",
         color === "notice" && "text-notice",
-        color === "info" && "text-info",
+        color === "info" && "text-info"
       )}
       onClick={() => {
-        setItem(item);
-        onNavigate?.();
+        setItem(item)
+        onNavigate?.()
       }}
     >
       {leftSlot}
@@ -634,53 +583,53 @@ function GqlTypeLink({
       </GqlTypeLabel>
       {rightSlot}
     </button>
-  );
+  )
 }
 
 function GqlTypeLabel({
   item,
   children,
   className,
-  noTruncate,
+  noTruncate
 }: {
-  item: ExplorerItem;
-  children?: ReactNode;
-  className?: string;
-  noTruncate?: boolean;
+  item: ExplorerItem
+  children?: ReactNode
+  className?: string
+  noTruncate?: boolean
 }) {
-  let inner: ReactNode;
+  let inner: ReactNode
   if (children) {
-    inner = children;
+    inner = children
   } else if (item == null) {
-    inner = "Root";
+    inner = "Root"
   } else if (item.kind === "field") {
-    inner = item.type.name + (item.type.args.length > 0 ? "(…)" : "");
+    inner = item.type.name + (item.type.args.length > 0 ? "(…)" : "")
   } else if ("name" in item.type) {
-    inner = item.type.name;
+    inner = item.type.name
   } else {
-    console.error("Unknown item type", item);
-    inner = "UNKNOWN";
+    console.error("Unknown item type", item)
+    inner = "UNKNOWN"
   }
 
-  return <span className={classNames(className, !noTruncate && "truncate")}>{inner}</span>;
+  return <span className={classNames(className, !noTruncate && "truncate")}>{inner}</span>
 }
 
 function Subheading({ children, count }: { children: ReactNode; count?: number }) {
   return (
-    <h2 className="font-bold text-lg mt-6 flex items-center">
-      <div className="truncate min-w-0">{children}</div>
+    <h2 className="mt-6 flex items-center text-lg font-bold">
+      <div className="min-w-0 truncate">{children}</div>
       {count && <CountBadge count={count} />}
     </h2>
-  );
+  )
 }
 
 interface SearchResult {
-  name: string;
+  name: string
   // oxlint-disable-next-line no-explicit-any -- none
-  type: GraphQLNamedType | GraphQLField<any, any> | GraphQLInputField;
-  score: number;
-  from: GraphQLNamedType | null;
-  depth: string[];
+  type: GraphQLNamedType | GraphQLField<any, any> | GraphQLInputField
+  score: number
+  from: GraphQLNamedType | null
+  depth: string[]
 }
 
 function GqlSchemaSearch({
@@ -688,110 +637,106 @@ function GqlSchemaSearch({
   currentItem,
   setItem,
   className,
-  maxHeight,
+  maxHeight
 }: {
-  currentItem: ExplorerItem | null;
-  schema: GraphQLSchema;
-  setItem: (t: ExplorerItem) => void;
-  className?: string;
-  maxHeight: number;
+  currentItem: ExplorerItem | null
+  schema: GraphQLSchema
+  setItem: (t: ExplorerItem) => void
+  className?: string
+  maxHeight: number
 }) {
-  const [activeResult, setActiveResult] = useStateWithDeps<SearchResult | null>(null, [
-    currentItem,
-  ]);
-  const [focused, setOpen] = useState<boolean>(false);
-  const [value, setValue] = useState<string>("");
-  const debouncedValue = useDebouncedValue(value, 300);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [activeResult, setActiveResult] = useStateWithDeps<SearchResult | null>(null, [currentItem])
+  const [focused, setOpen] = useState<boolean>(false)
+  const [value, setValue] = useState<string>("")
+  const debouncedValue = useDebouncedValue(value, 300)
+  const menuRef = useRef<HTMLDivElement>(null)
   const canSearch =
     currentItem == null ||
-    (isNamedType(currentItem.type) &&
-      !isEnumType(currentItem.type) &&
-      !isScalarType(currentItem.type));
+    (isNamedType(currentItem.type) && !isEnumType(currentItem.type) && !isScalarType(currentItem.type))
 
   const results = useMemo(() => {
-    const results: SearchResult[] = [];
+    const results: SearchResult[] = []
     walkTypeGraph(schema, currentItem?.type ?? null, (type, from, depth) => {
       if (type === currentItem?.type) {
-        return true; // Skip the current type and continue
+        return true // Skip the current type and continue
       }
 
-      const match = fuzzyMatch(type.name, debouncedValue);
+      const match = fuzzyMatch(type.name, debouncedValue)
       if (match == null) {
         // Do nothing
       } else {
-        results.push({ name: type.name, type, score: match.score, from, depth });
+        results.push({ name: type.name, type, score: match.score, from, depth })
       }
-      return true;
-    });
+      return true
+    })
     results.sort((a, b) => {
       if (value === "") {
         if (a.name.startsWith("_") && !b.name.startsWith("_")) {
           // Always sort __<NAME> types to the end when there is no query
-          return 1;
+          return 1
         }
         if (a.depth.length !== b.depth.length) {
-          return a.depth.length - b.depth.length;
+          return a.depth.length - b.depth.length
         }
-        return a.name.localeCompare(b.name);
+        return a.name.localeCompare(b.name)
       }
       if (a.depth.length !== b.depth.length) {
-        return a.depth.length - b.depth.length;
+        return a.depth.length - b.depth.length
       }
       if (a.score === 0 && b.score === 0) {
-        return a.name.localeCompare(b.name);
+        return a.name.localeCompare(b.name)
       }
       if (a.score === b.score && a.name.length === b.name.length) {
-        return a.name.localeCompare(b.name);
+        return a.name.localeCompare(b.name)
       }
       if (a.score === b.score) {
-        return a.name.length - b.type.name.length;
+        return a.name.length - b.type.name.length
       }
-      return b.score - a.score;
-    });
-    return results.slice(0, 100);
-  }, [currentItem, schema, debouncedValue, value]);
+      return b.score - a.score
+    })
+    return results.slice(0, 100)
+  }, [currentItem, schema, debouncedValue, value])
 
   const activeIndex = useMemo(() => {
-    const index = (activeResult ? results.indexOf(activeResult) : 0) ?? 0;
-    return index === -1 ? 0 : index;
-  }, [activeResult, results]);
+    const index = (activeResult ? results.indexOf(activeResult) : 0) ?? 0
+    return index === -1 ? 0 : index
+  }, [activeResult, results])
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  useClickOutside(menuRef, () => setOpen(false));
+  const inputRef = useRef<HTMLInputElement>(null)
+  useClickOutside(menuRef, () => setOpen(false))
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "ArrowDown" || (e.ctrlKey && e.key === "n")) {
-        e.preventDefault();
-        const next = results[activeIndex + 1] ?? results[results.length - 1] ?? null;
-        setActiveResult(next);
+        e.preventDefault()
+        const next = results[activeIndex + 1] ?? results[results.length - 1] ?? null
+        setActiveResult(next)
       } else if (e.key === "ArrowUp" || (e.ctrlKey && e.key === "k")) {
-        e.preventDefault();
-        const prev = results[activeIndex - 1] ?? results[0] ?? null;
-        setActiveResult(prev);
+        e.preventDefault()
+        const prev = results[activeIndex - 1] ?? results[0] ?? null
+        setActiveResult(prev)
       } else if (e.key === "Escape") {
-        inputRef.current?.blur();
+        inputRef.current?.blur()
       } else if (e.key === "Enter") {
-        const result = activeResult ?? results[0] ?? null;
+        const result = activeResult ?? results[0] ?? null
         if (result) {
-          setItem(toExplorerItem(result?.type, currentItem));
-          inputRef.current?.blur();
+          setItem(toExplorerItem(result?.type, currentItem))
+          inputRef.current?.blur()
         }
       }
     },
-    [results, activeIndex, setActiveResult, activeResult, setItem, currentItem],
-  );
+    [results, activeIndex, setActiveResult, activeResult, setItem, currentItem]
+  )
 
-  if (!canSearch) return <span />;
+  if (!canSearch) return <span />
 
   return (
     <div
       className={classNames(
         className,
-        "relative flex items-center bg-surface z-20 min-w-0",
-        !focused && "max-w-24 ml-auto",
-        focused && "absolute! top-0 left-1.5 right-1.5 bottom-0 pt-1.5",
+        "bg-surface relative z-20 flex min-w-0 items-center",
+        !focused && "ml-auto max-w-24",
+        focused && "absolute! top-0 right-1.5 bottom-0 left-1.5 pt-1.5"
       )}
     >
       <PlainInput
@@ -803,32 +748,28 @@ function GqlSchemaSearch({
         placeholder={
           focused
             ? t("Search {{p0}}", {
-                p0: String(
-                  currentItem != null && "name" in currentItem.type
-                    ? currentItem.type.name
-                    : "Schema",
-                ),
+                p0: String(currentItem != null && "name" in currentItem.type ? currentItem.type.name : "Schema")
               })
             : t("Search")
         }
         leftSlot={
-          <div className="w-10 flex justify-center items-center">
+          <div className="flex w-10 items-center justify-center">
             <Icon size="sm" icon="search" color="secondary" />
           </div>
         }
         onChange={setValue}
         onKeyDownCapture={handleKeyDown}
         onFocus={() => {
-          setOpen(true);
+          setOpen(true)
         }}
       />
       <div
         ref={menuRef}
         style={{ maxHeight: maxHeight - 60 }}
         className={classNames(
-          "x-theme-menu absolute z-10 mt-0.5 p-1.5 top-full right-0 bg-surface",
-          "border border-border rounded-lg overflow-y-auto w-full shadow-lg",
-          !focused && "hidden",
+          "x-theme-menu bg-surface absolute top-full right-0 z-10 mt-0.5 p-1.5",
+          "border-border w-full overflow-y-auto rounded-lg border shadow-lg",
+          !focused && "hidden"
         )}
       >
         {results.length === 0 && (
@@ -837,34 +778,30 @@ function GqlSchemaSearch({
           </SearchResult>
         )}
         {results.map((r, i) => {
-          const item = toExplorerItem(r.type, currentItem);
-          if (item === currentItem) return null;
+          const item = toExplorerItem(r.type, currentItem)
+          if (item === currentItem) return null
           return (
             <SearchResult
               key={`${i}::${r.type.name}`}
               onMouseDown={() => {
-                setItem(item);
-                setOpen(false);
+                setItem(item)
+                setOpen(false)
               }}
               onMouseEnter={() => setActiveResult(r)}
               isActive={i === activeIndex}
             >
               {r.from !== currentItem?.type && r.from != null && (
                 <>
-                  <GqlTypeLabel
-                    item={toExplorerItem(r.from, currentItem)}
-                    className="text-text-subtle"
-                  />
-                  .
+                  <GqlTypeLabel item={toExplorerItem(r.from, currentItem)} className="text-text-subtle" />.
                 </>
               )}
               <GqlTypeLabel item={item} className="text-text" />
             </SearchResult>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }
 
 function SearchResult({
@@ -872,39 +809,37 @@ function SearchResult({
   className,
   ...extraProps
 }: {
-  isActive: boolean;
-  children: ReactNode;
+  isActive: boolean
+  children: ReactNode
 } & HTMLAttributes<HTMLButtonElement>) {
   const initRef = useCallback(
     (el: HTMLButtonElement | null) => {
-      if (el === null) return;
+      if (el === null) return
       if (isActive) {
-        el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+        el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" })
       }
     },
-    [isActive],
-  );
+    [isActive]
+  )
   return (
     <button
       ref={initRef}
       className={classNames(
         className,
-        "px-3 truncate w-full text-left h-sm rounded-sm text-editor font-mono",
-        isActive && "bg-surface-highlight",
+        "h-sm text-editor w-full truncate rounded-sm px-3 text-left font-mono",
+        isActive && "bg-surface-highlight"
       )}
       {...extraProps}
     />
-  );
+  )
 }
 
 function Heading({ children }: { children: ReactNode }) {
-  return <h1 className="font-bold text-2xl truncate">{children}</h1>;
+  return <h1 className="truncate text-2xl font-bold">{children}</h1>
 }
 
 function DocMarkdown({ children, className }: { children: string | null; className?: string }) {
-  return (
-    <Markdown className={classNames(className, "text-text-subtle! italic")}>{children}</Markdown>
-  );
+  return <Markdown className={classNames(className, "text-text-subtle! italic")}>{children}</Markdown>
 }
 
 function walkTypeGraph(
@@ -915,16 +850,16 @@ function walkTypeGraph(
     // oxlint-disable-next-line no-explicit-any -- none
     type: GraphQLNamedType | GraphQLField<any, any> | GraphQLInputField,
     from: GraphQLNamedType | null,
-    path: string[],
-  ) => boolean,
+    path: string[]
+  ) => boolean
 ) {
-  const visited = new Set<string>();
+  const visited = new Set<string>()
   const queue: Array<{
     // oxlint-disable-next-line no-explicit-any -- none
-    current: GraphQLType | GraphQLField<any, any> | GraphQLInputField;
-    from: GraphQLNamedType | null;
-    path: string[];
-  }> = [];
+    current: GraphQLType | GraphQLField<any, any> | GraphQLInputField
+    from: GraphQLNamedType | null
+    path: string[]
+  }> = []
 
   const initial = start
     ? [start]
@@ -932,51 +867,51 @@ function walkTypeGraph(
         ...Object.values(schema.getTypeMap()),
         schema.getQueryType(),
         schema.getMutationType(),
-        schema.getSubscriptionType(),
-      ].filter((t) => t != null);
+        schema.getSubscriptionType()
+      ].filter((t) => t != null)
 
   for (const type of initial) {
-    queue.push({ current: type, from: null, path: [] });
+    queue.push({ current: type, from: null, path: [] })
   }
 
   while (queue.length > 0) {
     // oxlint-disable-next-line no-non-null-assertion -- none
-    const { current, from, path } = queue.shift()!;
-    if (!isNamedType(current)) continue;
+    const { current, from, path } = queue.shift()!
+    if (!isNamedType(current)) continue
 
-    const name = current.name;
-    if (visited.has(name)) continue;
-    visited.add(name);
+    const name = current.name
+    if (visited.has(name)) continue
+    visited.add(name)
 
-    const cont = cb(current, from, path);
-    if (!cont) break;
+    const cont = cb(current, from, path)
+    if (!cont) break
 
     if (isObjectType(current) || isInterfaceType(current)) {
       for (const field of Object.values(current.getFields())) {
-        cb(field, current, [...path, current.name]);
+        cb(field, current, [...path, current.name])
 
-        const fieldType = getNamedType(field.type);
-        const next = schema.getType(fieldType.name);
+        const fieldType = getNamedType(field.type)
+        const next = schema.getType(fieldType.name)
         if (next && !visited.has(fieldType.name)) {
           queue.push({
             current: next,
             from: current,
-            path: [...path, current.name, field.name],
-          });
+            path: [...path, current.name, field.name]
+          })
         }
       }
     } else if (isInputObjectType(current)) {
       for (const inputField of Object.values(current.getFields())) {
-        cb(inputField, current, [...path, current.name]);
+        cb(inputField, current, [...path, current.name])
 
-        const fieldType = getNamedType(inputField.type);
-        const next = schema.getType(fieldType.name);
+        const fieldType = getNamedType(inputField.type)
+        const next = schema.getType(fieldType.name)
         if (next && !visited.has(fieldType.name)) {
           queue.push({
             current: next,
             from: current,
-            path: [...path, current.name, inputField.name],
-          });
+            path: [...path, current.name, inputField.name]
+          })
         }
       }
     } else if (isUnionType(current)) {
@@ -985,8 +920,8 @@ function walkTypeGraph(
           queue.push({
             current: subtype,
             from: current,
-            path: [...path, current.name, subtype.name],
-          });
+            path: [...path, current.name, subtype.name]
+          })
         }
       }
     }
@@ -995,11 +930,11 @@ function walkTypeGraph(
 
 // oxlint-disable-next-line no-explicit-any -- none
 function toExplorerItem(t: any, from: ExplorerItem | null): ExplorerItem | null {
-  if (t == null) return null;
+  if (t == null) return null
 
   // GraphQLField-like: has `args` (array) and `type`
   if (typeof t === "object" && Array.isArray(t.args) && t.type) {
-    return { kind: "field", type: t, from };
+    return { kind: "field", type: t, from }
   }
 
   // GraphQLInputField-like: has `type`, no `args`, maybe `defaultValue`, and no `resolve`
@@ -1010,9 +945,9 @@ function toExplorerItem(t: any, from: ExplorerItem | null): ExplorerItem | null 
     !("resolve" in t) &&
     ("defaultValue" in t || "description" in t)
   ) {
-    return { kind: "input_field", type: t, from };
+    return { kind: "input_field", type: t, from }
   }
 
   // Fallback: treat as GraphQLNamedType (object, scalar, enum, etc.)
-  return { kind: "type", type: t, from };
+  return { kind: "type", type: t, from }
 }

@@ -1,5 +1,6 @@
-import { describe, expect, test } from "vite-plus/test";
-import { convertToCurl } from "../src";
+import { describe, expect, test } from "vite-plus/test"
+
+import { convertToCurl } from "../src"
 
 describe("exporter-curl", () => {
   test("Exports GET with params", async () => {
@@ -9,11 +10,11 @@ describe("exporter-curl", () => {
         urlParameters: [
           { name: "a", value: "aaa" },
           { name: "b", value: "bbb", enabled: true },
-          { name: "c", value: "ccc", enabled: false },
-        ],
-      }),
-    ).toEqual([`curl 'https://yaak.app?a=aaa&b=bbb'`].join(" \\n  "));
-  });
+          { name: "c", value: "ccc", enabled: false }
+        ]
+      })
+    ).toEqual([`curl 'https://yaak.app?a=aaa&b=bbb'`].join(" \\n  "))
+  })
 
   test("Exports GET with params and hash", async () => {
     expect(
@@ -22,11 +23,11 @@ describe("exporter-curl", () => {
         urlParameters: [
           { name: "a", value: "aaa" },
           { name: "b", value: "bbb", enabled: true },
-          { name: "c", value: "ccc", enabled: false },
-        ],
-      }),
-    ).toEqual([`curl 'https://yaak.app/path?a=aaa&b=bbb#section'`].join(" \\n  "));
-  });
+          { name: "c", value: "ccc", enabled: false }
+        ]
+      })
+    ).toEqual([`curl 'https://yaak.app/path?a=aaa&b=bbb#section'`].join(" \\n  "))
+  })
 
   test("Exports POST with url form data", async () => {
     expect(
@@ -38,14 +39,12 @@ describe("exporter-curl", () => {
           form: [
             { name: "a", value: "aaa" },
             { name: "b", value: "bbb", enabled: true },
-            { name: "c", value: "ccc", enabled: false },
-          ],
-        },
-      }),
-    ).toEqual(
-      [`curl -X POST 'https://yaak.app'`, `--data 'a=aaa'`, `--data 'b=bbb'`].join(" \\\n  "),
-    );
-  });
+            { name: "c", value: "ccc", enabled: false }
+          ]
+        }
+      })
+    ).toEqual([`curl -X POST 'https://yaak.app'`, `--data 'a=aaa'`, `--data 'b=bbb'`].join(" \\\n  "))
+  })
 
   test("Exports POST with GraphQL data", async () => {
     expect(
@@ -55,16 +54,15 @@ describe("exporter-curl", () => {
         bodyType: "graphql",
         body: {
           query: "{foo,bar}",
-          variables: '{"a": "aaa", "b": "bbb"}',
-        },
-      }),
+          variables: '{"a": "aaa", "b": "bbb"}'
+        }
+      })
     ).toEqual(
-      [
-        `curl -X POST 'https://yaak.app'`,
-        `--data '{"query":"{foo,bar}","variables":{"a":"aaa","b":"bbb"}}'`,
-      ].join(" \\\n  "),
-    );
-  });
+      [`curl -X POST 'https://yaak.app'`, `--data '{"query":"{foo,bar}","variables":{"a":"aaa","b":"bbb"}}'`].join(
+        " \\\n  "
+      )
+    )
+  })
 
   test("Exports POST with GraphQL operation name", async () => {
     expect(
@@ -74,16 +72,16 @@ describe("exporter-curl", () => {
         bodyType: "graphql",
         body: {
           query: "query Foo { foo } query Bar { bar }",
-          operationName: "Foo",
-        },
-      }),
+          operationName: "Foo"
+        }
+      })
     ).toEqual(
       [
         `curl -X POST 'https://yaak.app'`,
-        `--data '{"query":"query Foo { foo } query Bar { bar }","operationName":"Foo"}'`,
-      ].join(" \\\n  "),
-    );
-  });
+        `--data '{"query":"query Foo { foo } query Bar { bar }","operationName":"Foo"}'`
+      ].join(" \\\n  ")
+    )
+  })
 
   test("Exports POST with GraphQL data no variables", async () => {
     expect(
@@ -92,13 +90,11 @@ describe("exporter-curl", () => {
         method: "POST",
         bodyType: "graphql",
         body: {
-          query: "{foo,bar}",
-        },
-      }),
-    ).toEqual(
-      [`curl -X POST 'https://yaak.app'`, `--data '{"query":"{foo,bar}"}'`].join(" \\\n  "),
-    );
-  });
+          query: "{foo,bar}"
+        }
+      })
+    ).toEqual([`curl -X POST 'https://yaak.app'`, `--data '{"query":"{foo,bar}"}'`].join(" \\\n  "))
+  })
 
   test("Exports PUT with multipart form", async () => {
     expect(
@@ -111,19 +107,19 @@ describe("exporter-curl", () => {
             { name: "a", value: "aaa" },
             { name: "b", value: "bbb", enabled: true },
             { name: "c", value: "ccc", enabled: false },
-            { name: "f", file: "/foo/bar.png", contentType: "image/png" },
-          ],
-        },
-      }),
+            { name: "f", file: "/foo/bar.png", contentType: "image/png" }
+          ]
+        }
+      })
     ).toEqual(
       [
         `curl -X PUT 'https://yaak.app'`,
         `--form 'a=aaa'`,
         `--form 'b=bbb'`,
-        "--form 'f=@/foo/bar.png;type=image/png'",
-      ].join(" \\\n  "),
-    );
-  });
+        "--form 'f=@/foo/bar.png;type=image/png'"
+      ].join(" \\\n  ")
+    )
+  })
 
   test("Exports JSON body", async () => {
     expect(
@@ -132,18 +128,18 @@ describe("exporter-curl", () => {
         method: "POST",
         bodyType: "application/json",
         body: {
-          text: `{"foo":"bar's"}`,
+          text: `{"foo":"bar's"}`
         },
-        headers: [{ name: "Content-Type", value: "application/json" }],
-      }),
+        headers: [{ name: "Content-Type", value: "application/json" }]
+      })
     ).toEqual(
       [
         `curl -X POST 'https://yaak.app'`,
         `--header 'Content-Type: application/json'`,
-        `--data '{"foo":"bar'\\''s"}'`,
-      ].join(" \\\n  "),
-    );
-  });
+        `--data '{"foo":"bar'\\''s"}'`
+      ].join(" \\\n  ")
+    )
+  })
 
   test("Quotes an apostrophe so the command still parses", async () => {
     // POSIX single quotes take no escapes: `\'` ends the string one
@@ -154,17 +150,17 @@ describe("exporter-curl", () => {
       method: "POST",
       bodyType: "application/json",
       body: { text: `{"note":"don't stop"}` },
-      headers: [{ name: "X-Note", value: "it's fine" }],
-    });
+      headers: [{ name: "X-Note", value: "it's fine" }]
+    })
 
     expect(command).toEqual(
       [
         `curl -X POST 'https://yaak.app/it'\\''s'`,
         `--header 'X-Note: it'\\''s fine'`,
-        `--data '{"note":"don'\\''t stop"}'`,
-      ].join(" \\\n  "),
-    );
-  });
+        `--data '{"note":"don'\\''t stop"}'`
+      ].join(" \\\n  ")
+    )
+  })
 
   test("Quotes a file form field so its type suffix survives", async () => {
     // A bare `;` separates commands, so an unquoted `f=@x.png;type=image/png`
@@ -174,14 +170,10 @@ describe("exporter-curl", () => {
         url: "https://yaak.app",
         method: "POST",
         bodyType: "multipart/form-data",
-        body: { form: [{ name: "f", file: "/my files/a.png", contentType: "image/png" }] },
-      }),
-    ).toEqual(
-      [`curl -X POST 'https://yaak.app'`, `--form 'f=@/my files/a.png;type=image/png'`].join(
-        " \\\n  ",
-      ),
-    );
-  });
+        body: { form: [{ name: "f", file: "/my files/a.png", contentType: "image/png" }] }
+      })
+    ).toEqual([`curl -X POST 'https://yaak.app'`, `--form 'f=@/my files/a.png;type=image/png'`].join(" \\\n  "))
+  })
   test("Exports multi-line JSON body", async () => {
     expect(
       await convertToCurl({
@@ -189,18 +181,18 @@ describe("exporter-curl", () => {
         method: "POST",
         bodyType: "application/json",
         body: {
-          text: `{"foo":"bar",\n"baz":"qux"}`,
+          text: `{"foo":"bar",\n"baz":"qux"}`
         },
-        headers: [{ name: "Content-Type", value: "application/json" }],
-      }),
+        headers: [{ name: "Content-Type", value: "application/json" }]
+      })
     ).toEqual(
       [
         `curl -X POST 'https://yaak.app'`,
         `--header 'Content-Type: application/json'`,
-        `--data '{"foo":"bar",\n"baz":"qux"}'`,
-      ].join(" \\\n  "),
-    );
-  });
+        `--data '{"foo":"bar",\n"baz":"qux"}'`
+      ].join(" \\\n  ")
+    )
+  })
 
   test("Exports headers", async () => {
     expect(
@@ -208,11 +200,11 @@ describe("exporter-curl", () => {
         headers: [
           { name: "a", value: "aaa" },
           { name: "b", value: "bbb", enabled: true },
-          { name: "c", value: "ccc", enabled: false },
-        ],
-      }),
-    ).toEqual([`curl ''`, `--header 'a: aaa'`, `--header 'b: bbb'`].join(" \\\n  "));
-  });
+          { name: "c", value: "ccc", enabled: false }
+        ]
+      })
+    ).toEqual([`curl ''`, `--header 'a: aaa'`, `--header 'b: bbb'`].join(" \\\n  "))
+  })
 
   test("Basic auth", async () => {
     expect(
@@ -221,11 +213,11 @@ describe("exporter-curl", () => {
         authenticationType: "basic",
         authentication: {
           username: "user",
-          password: "pass",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`, `--user 'user:pass'`].join(" \\\n  "));
-  });
+          password: "pass"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--user 'user:pass'`].join(" \\\n  "))
+  })
 
   test("Basic auth disabled", async () => {
     expect(
@@ -235,21 +227,21 @@ describe("exporter-curl", () => {
         authentication: {
           disabled: true,
           username: "user",
-          password: "pass",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`].join(" \\\n  "));
-  });
+          password: "pass"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`].join(" \\\n  "))
+  })
 
   test("Broken basic auth", async () => {
     expect(
       await convertToCurl({
         url: "https://yaak.app",
         authenticationType: "basic",
-        authentication: {},
-      }),
-    ).toEqual([`curl 'https://yaak.app'`, `--user ':'`].join(" \\\n  "));
-  });
+        authentication: {}
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--user ':'`].join(" \\\n  "))
+  })
 
   test("Digest auth", async () => {
     expect(
@@ -258,11 +250,11 @@ describe("exporter-curl", () => {
         authenticationType: "digest",
         authentication: {
           username: "user",
-          password: "pass",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`, `--digest --user 'user:pass'`].join(" \\\n  "));
-  });
+          password: "pass"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--digest --user 'user:pass'`].join(" \\\n  "))
+  })
 
   test("Bearer auth", async () => {
     expect(
@@ -270,11 +262,11 @@ describe("exporter-curl", () => {
         url: "https://yaak.app",
         authenticationType: "bearer",
         authentication: {
-          token: "tok",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`, `--header 'Authorization: Bearer tok'`].join(" \\\n  "));
-  });
+          token: "tok"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--header 'Authorization: Bearer tok'`].join(" \\\n  "))
+  })
 
   test("Bearer auth with custom prefix", async () => {
     expect(
@@ -283,13 +275,11 @@ describe("exporter-curl", () => {
         authenticationType: "bearer",
         authentication: {
           token: "abc123",
-          prefix: "Token",
-        },
-      }),
-    ).toEqual(
-      [`curl 'https://yaak.app'`, `--header 'Authorization: Token abc123'`].join(" \\\n  "),
-    );
-  });
+          prefix: "Token"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--header 'Authorization: Token abc123'`].join(" \\\n  "))
+  })
 
   test("Bearer auth with empty prefix", async () => {
     expect(
@@ -298,11 +288,11 @@ describe("exporter-curl", () => {
         authenticationType: "bearer",
         authentication: {
           token: "xyz789",
-          prefix: "",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`, `--header 'Authorization: xyz789'`].join(" \\\n  "));
-  });
+          prefix: ""
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--header 'Authorization: xyz789'`].join(" \\\n  "))
+  })
 
   test("Broken bearer auth", async () => {
     expect(
@@ -311,11 +301,11 @@ describe("exporter-curl", () => {
         authenticationType: "bearer",
         authentication: {
           username: "user",
-          password: "pass",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`, `--header 'Authorization: Bearer'`].join(" \\\n  "));
-  });
+          password: "pass"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--header 'Authorization: Bearer'`].join(" \\\n  "))
+  })
 
   test("AWS v4 auth", async () => {
     expect(
@@ -327,15 +317,11 @@ describe("exporter-curl", () => {
           secretAccessKey: "sk",
           sessionToken: "",
           region: "us-east-1",
-          service: "s3",
-        },
-      }),
-    ).toEqual(
-      [`curl 'https://yaak.app'`, "--aws-sigv4 aws:amz:us-east-1:s3", `--user 'ak:sk'`].join(
-        " \\\n  ",
-      ),
-    );
-  });
+          service: "s3"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, "--aws-sigv4 aws:amz:us-east-1:s3", `--user 'ak:sk'`].join(" \\\n  "))
+  })
 
   test("AWS v4 auth with session", async () => {
     expect(
@@ -347,18 +333,18 @@ describe("exporter-curl", () => {
           secretAccessKey: "sk",
           sessionToken: "st",
           region: "us-east-1",
-          service: "s3",
-        },
-      }),
+          service: "s3"
+        }
+      })
     ).toEqual(
       [
         `curl 'https://yaak.app'`,
         "--aws-sigv4 aws:amz:us-east-1:s3",
         `--user 'ak:sk'`,
-        `--header 'X-Amz-Security-Token: st'`,
-      ].join(" \\\n  "),
-    );
-  });
+        `--header 'X-Amz-Security-Token: st'`
+      ].join(" \\\n  ")
+    )
+  })
 
   test("API key auth header", async () => {
     expect(
@@ -368,11 +354,11 @@ describe("exporter-curl", () => {
         authentication: {
           location: "header",
           key: "X-Header",
-          value: "my-token",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`, `--header 'X-Header: my-token'`].join(" \\\n  "));
-  });
+          value: "my-token"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--header 'X-Header: my-token'`].join(" \\\n  "))
+  })
 
   test("API key auth header query", async () => {
     expect(
@@ -383,11 +369,11 @@ describe("exporter-curl", () => {
         authentication: {
           location: "query",
           key: "foo",
-          value: "bar",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app?hi=there&param=hi&foo=bar'`].join(" \\\n  "));
-  });
+          value: "bar"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app?hi=there&param=hi&foo=bar'`].join(" \\\n  "))
+  })
 
   test("API key auth header query with params", async () => {
     expect(
@@ -398,11 +384,11 @@ describe("exporter-curl", () => {
         authentication: {
           location: "query",
           key: "foo",
-          value: "bar",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app?param=hi&foo=bar'`].join(" \\\n  "));
-  });
+          value: "bar"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app?param=hi&foo=bar'`].join(" \\\n  "))
+  })
 
   test("API key auth header default", async () => {
     expect(
@@ -410,11 +396,11 @@ describe("exporter-curl", () => {
         url: "https://yaak.app",
         authenticationType: "apikey",
         authentication: {
-          location: "header",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`, `--header 'X-Api-Key: '`].join(" \\\n  "));
-  });
+          location: "header"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`, `--header 'X-Api-Key: '`].join(" \\\n  "))
+  })
 
   test("API key auth query", async () => {
     expect(
@@ -424,11 +410,11 @@ describe("exporter-curl", () => {
         authentication: {
           location: "query",
           key: "foo",
-          value: "bar-baz",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app?foo=bar-baz'`].join(" \\\n  "));
-  });
+          value: "bar-baz"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app?foo=bar-baz'`].join(" \\\n  "))
+  })
 
   test("API key auth query with existing", async () => {
     expect(
@@ -438,11 +424,11 @@ describe("exporter-curl", () => {
         authentication: {
           location: "query",
           key: "hi",
-          value: "there",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app?foo=bar&baz=qux&hi=there'`].join(" \\\n  "));
-  });
+          value: "there"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app?foo=bar&baz=qux&hi=there'`].join(" \\\n  "))
+  })
 
   test("API key auth query default", async () => {
     expect(
@@ -450,11 +436,11 @@ describe("exporter-curl", () => {
         url: "https://yaak.app?foo=bar&baz=qux",
         authenticationType: "apikey",
         authentication: {
-          location: "query",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app?foo=bar&baz=qux&token='`].join(" \\\n  "));
-  });
+          location: "query"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app?foo=bar&baz=qux&token='`].join(" \\\n  "))
+  })
 
   test("Stale body data", async () => {
     expect(
@@ -462,9 +448,9 @@ describe("exporter-curl", () => {
         url: "https://yaak.app",
         bodyType: "none",
         body: {
-          text: "ignore me",
-        },
-      }),
-    ).toEqual([`curl 'https://yaak.app'`].join(" \\\n  "));
-  });
-});
+          text: "ignore me"
+        }
+      })
+    ).toEqual([`curl 'https://yaak.app'`].join(" \\\n  "))
+  })
+})

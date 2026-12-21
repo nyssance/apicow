@@ -1,22 +1,23 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
-import http from "node:http";
-import type { Context } from "@yaakapp/api";
+import type { IncomingMessage, ServerResponse } from "node:http"
+import http from "node:http"
 
-export const DEFAULT_LOCALHOST_PORT = 8765;
-const CALLBACK_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+import type { Context } from "@yaakapp/api"
+
+export const DEFAULT_LOCALHOST_PORT = 8765
+const CALLBACK_TIMEOUT_MS = 5 * 60 * 1000 // 5 minutes
 
 /** Singleton: only one callback server runs at a time across all OAuth flows. */
-let activeServer: CallbackServerResult | null = null;
+let activeServer: CallbackServerResult | null = null
 
 export interface CallbackServerResult {
   /** The port the server is listening on */
-  port: number;
+  port: number
   /** The full redirect URI to register with the OAuth provider */
-  redirectUri: string;
+  redirectUri: string
   /** Promise that resolves with the callback URL when received */
-  waitForCallback: () => Promise<string>;
+  waitForCallback: () => Promise<string>
   /** Stop the server */
-  stop: () => void;
+  stop: () => void
 }
 
 /**
@@ -27,148 +28,148 @@ export interface CallbackServerResult {
  */
 export function startCallbackServer(options: {
   /** Specific port to use, or 0 for random available port */
-  port?: number;
+  port?: number
   /** Path for the callback endpoint */
-  path?: string;
+  path?: string
   /** Timeout in milliseconds (default 5 minutes) */
-  timeoutMs?: number;
+  timeoutMs?: number
 }): Promise<CallbackServerResult> {
   // Stop any previously active server before starting a new one
   if (activeServer) {
-    console.log("[oauth2] Stopping previous callback server before starting new one");
-    activeServer.stop();
-    activeServer = null;
+    console.log("[oauth2] Stopping previous callback server before starting new one")
+    activeServer.stop()
+    activeServer = null
   }
 
-  const { port = 0, path = "/callback", timeoutMs = CALLBACK_TIMEOUT_MS } = options;
+  const { port = 0, path = "/callback", timeoutMs = CALLBACK_TIMEOUT_MS } = options
 
   return new Promise((resolve, reject) => {
-    let callbackResolve: ((url: string) => void) | null = null;
-    let callbackReject: ((err: Error) => void) | null = null;
-    let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
-    let stopped = false;
+    let callbackResolve: ((url: string) => void) | null = null
+    let callbackReject: ((err: Error) => void) | null = null
+    let timeoutHandle: ReturnType<typeof setTimeout> | null = null
+    let stopped = false
     // Register the result before opening a browser: navigation may complete
     // before openExternalUrl resolves and the consumer starts waiting.
     const callbackPromise = new Promise<string>((res, rej) => {
-      callbackResolve = res;
-      callbackReject = rej;
-    });
+      callbackResolve = res
+      callbackReject = rej
+    })
     // stop/timeout can precede the consumer; preserve rejection without an
     // unhandled rejection while the browser-opening operation is still pending.
-    void callbackPromise.catch(() => {});
+    void callbackPromise.catch(() => {})
 
     const server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
-      const reqUrl = new URL(req.url ?? "/", `http://${req.headers.host}`);
+      const reqUrl = new URL(req.url ?? "/", `http://${req.headers.host}`)
 
       // Only handle the callback path
       if (reqUrl.pathname !== path && reqUrl.pathname !== `${path}/`) {
-        res.writeHead(404, { "Content-Type": "text/plain" });
-        res.end("Not Found");
-        return;
+        res.writeHead(404, { "Content-Type": "text/plain" })
+        res.end("Not Found")
+        return
       }
 
       if (req.method === "POST") {
         // POST: read JSON body with the final callback URL and resolve
-        let body = "";
+        let body = ""
         req.on("data", (chunk: Buffer) => {
-          body += chunk.toString();
-        });
+          body += chunk.toString()
+        })
         req.on("end", () => {
           try {
-            const { url: callbackUrl } = JSON.parse(body);
+            const { url: callbackUrl } = JSON.parse(body)
             if (!callbackUrl || typeof callbackUrl !== "string") {
-              res.writeHead(400, { "Content-Type": "text/plain" });
-              res.end("Missing url in request body");
-              return;
+              res.writeHead(400, { "Content-Type": "text/plain" })
+              res.end("Missing url in request body")
+              return
             }
 
             // Send success response
-            res.writeHead(200, { "Content-Type": "text/plain" });
-            res.end("OK");
+            res.writeHead(200, { "Content-Type": "text/plain" })
+            res.end("OK")
 
             // Resolve the callback promise
             if (callbackResolve) {
-              callbackResolve(callbackUrl);
-              callbackResolve = null;
-              callbackReject = null;
+              callbackResolve(callbackUrl)
+              callbackResolve = null
+              callbackReject = null
             }
 
             // Stop the server after a short delay to ensure response is sent
-            setTimeout(() => stopServer(), 100);
+            setTimeout(() => stopServer(), 100)
           } catch {
-            res.writeHead(400, { "Content-Type": "text/plain" });
-            res.end("Invalid JSON");
+            res.writeHead(400, { "Content-Type": "text/plain" })
+            res.end("Invalid JSON")
           }
-        });
-        return;
+        })
+        return
       }
 
       // GET: serve intermediate page that reads the fragment and POSTs back
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(getFragmentForwardingHtml());
-    });
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
+      res.end(getFragmentForwardingHtml())
+    })
 
     server.on("error", (err: Error) => {
       if (!stopped) {
-        reject(err);
+        reject(err)
       }
-    });
+    })
 
     const stopServer = () => {
-      if (stopped) return;
-      stopped = true;
+      if (stopped) return
+      stopped = true
 
       // Clear the singleton reference
       if (activeServer?.stop === stopServer) {
-        activeServer = null;
+        activeServer = null
       }
 
       if (timeoutHandle) {
-        clearTimeout(timeoutHandle);
-        timeoutHandle = null;
+        clearTimeout(timeoutHandle)
+        timeoutHandle = null
       }
 
-      server.close();
+      server.close()
 
       if (callbackReject) {
-        callbackReject(new Error("Callback server stopped"));
-        callbackResolve = null;
-        callbackReject = null;
+        callbackReject(new Error("Callback server stopped"))
+        callbackResolve = null
+        callbackReject = null
       }
-    };
+    }
 
     server.listen(port, "127.0.0.1", () => {
-      const address = server.address();
+      const address = server.address()
       if (!address || typeof address === "string") {
-        reject(new Error("Failed to get server address"));
-        return;
+        reject(new Error("Failed to get server address"))
+        return
       }
 
-      const actualPort = address.port;
-      const redirectUri = `http://127.0.0.1:${actualPort}${path}`;
+      const actualPort = address.port
+      const redirectUri = `http://127.0.0.1:${actualPort}${path}`
 
-      console.log(`[oauth2] Callback server listening on ${redirectUri}`);
+      console.log(`[oauth2] Callback server listening on ${redirectUri}`)
 
       const result: CallbackServerResult = {
         port: actualPort,
         redirectUri,
         waitForCallback: () => callbackPromise,
-        stop: stopServer,
-      };
+        stop: stopServer
+      }
 
       timeoutHandle = setTimeout(() => {
         if (callbackReject) {
-          callbackReject(new Error("Authorization timed out"));
-          callbackResolve = null;
-          callbackReject = null;
+          callbackReject(new Error("Authorization timed out"))
+          callbackResolve = null
+          callbackReject = null
         }
-        stopServer();
-      }, timeoutMs);
+        stopServer()
+      }, timeoutMs)
 
-      activeServer = result;
-      resolve(result);
-    });
-  });
+      activeServer = result
+      resolve(result)
+    })
+  })
 }
 
 /**
@@ -177,9 +178,9 @@ export function startCallbackServer(options: {
  */
 export function stopActiveServer(): void {
   if (activeServer) {
-    console.log("[oauth2] Stopping active callback server during dispose");
-    activeServer.stop();
-    activeServer = null;
+    console.log("[oauth2] Stopping active callback server during dispose")
+    activeServer.stop()
+    activeServer = null
   }
 }
 
@@ -194,51 +195,51 @@ export async function getRedirectUrlViaExternalBrowser(
   ctx: Context,
   authorizationUrl: URL,
   options: {
-    callbackType: "localhost" | "hosted";
-    callbackPort?: number;
-  },
+    callbackType: "localhost" | "hosted"
+    callbackPort?: number
+  }
 ): Promise<{ callbackUrl: string; redirectUri: string }> {
-  const { callbackType, callbackPort } = options;
+  const { callbackType, callbackPort } = options
 
-  const port = callbackPort ?? DEFAULT_LOCALHOST_PORT;
+  const port = callbackPort ?? DEFAULT_LOCALHOST_PORT
 
-  console.log(`[oauth2] Starting callback server (type: ${callbackType}, port: ${port})`);
+  console.log(`[oauth2] Starting callback server (type: ${callbackType}, port: ${port})`)
 
   const server = await startCallbackServer({
     port,
-    path: "/callback",
-  });
+    path: "/callback"
+  })
 
   try {
     // Legacy hosted selections also use loopback; ApiCow never relays OAuth credentials
     // through an upstream service. The form displays this URI for provider registration.
-    const oauthRedirectUri = server.redirectUri;
+    const oauthRedirectUri = server.redirectUri
 
     // Set the redirect URI on the authorization URL
-    authorizationUrl.searchParams.set("redirect_uri", oauthRedirectUri);
+    authorizationUrl.searchParams.set("redirect_uri", oauthRedirectUri)
 
-    const authorizationUrlStr = authorizationUrl.toString();
-    console.log("[oauth2] Opening external browser:", authorizationUrlStr);
+    const authorizationUrlStr = authorizationUrl.toString()
+    console.log("[oauth2] Opening external browser:", authorizationUrlStr)
 
     // Show toast to inform user
     await ctx.toast.show({
       message: "Opening browser for authorization...",
       icon: "info",
-      timeout: 3000,
-    });
+      timeout: 3000
+    })
 
     // Open the system browser
-    await ctx.window.openExternalUrl(authorizationUrlStr);
+    await ctx.window.openExternalUrl(authorizationUrlStr)
 
     // Wait for the callback
-    console.log("[oauth2] Waiting for callback on", server.redirectUri);
-    const callbackUrl = await server.waitForCallback();
+    console.log("[oauth2] Waiting for callback on", server.redirectUri)
+    const callbackUrl = await server.waitForCallback()
 
-    console.log("[oauth2] Received callback:", callbackUrl);
+    console.log("[oauth2] Received callback:", callbackUrl)
 
-    return { callbackUrl, redirectUri: oauthRedirectUri };
+    return { callbackUrl, redirectUri: oauthRedirectUri }
   } finally {
-    server.stop();
+    server.stop()
   }
 }
 
@@ -339,5 +340,5 @@ function getFragmentForwardingHtml(): string {
   })();
   </script>
 </body>
-</html>`;
+</html>`
 }

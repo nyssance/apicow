@@ -1,13 +1,14 @@
-import { getIdentifier } from "@tauri-apps/api/app";
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import { emit as tauriEmit, listen as tauriListen } from "@tauri-apps/api/event";
-import { basename, resolveResource } from "@tauri-apps/api/path";
-import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { clear, readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
-import { open, save as saveDialog } from "@tauri-apps/plugin-dialog";
-import { readDir, readFile, readTextFile } from "@tauri-apps/plugin-fs";
-import { openUrl, revealItemsInDir } from "@tauri-apps/plugin-opener";
-import { type as osType } from "@tauri-apps/plugin-os";
+import { getIdentifier } from "@tauri-apps/api/app"
+import { convertFileSrc, invoke } from "@tauri-apps/api/core"
+import { emit as tauriEmit, listen as tauriListen } from "@tauri-apps/api/event"
+import { basename, resolveResource } from "@tauri-apps/api/path"
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow"
+import { clear, readText, writeText } from "@tauri-apps/plugin-clipboard-manager"
+import { open, save as saveDialog } from "@tauri-apps/plugin-dialog"
+import { readDir, readFile, readTextFile } from "@tauri-apps/plugin-fs"
+import { openUrl, revealItemsInDir } from "@tauri-apps/plugin-opener"
+import { type as osType } from "@tauri-apps/plugin-os"
+
 import type {
   DragDropEvent,
   OpenDialogOptions,
@@ -16,8 +17,8 @@ import type {
   PlatformWindow,
   RpcPayload,
   RpcStreamHandle,
-  Unsubscribe,
-} from "../types";
+  Unsubscribe
+} from "../types"
 
 /**
  * The desktop host: the yaak-rpc envelope carried by Tauri's `invoke` and
@@ -31,21 +32,21 @@ import type {
  * awaiting. Unsubscribing before the subscription lands is honoured once it does.
  */
 function toSyncUnsubscribe(pending: Promise<Unsubscribe>): Unsubscribe {
-  let unsubscribe: Unsubscribe | null = null;
-  let cancelled = false;
+  let unsubscribe: Unsubscribe | null = null
+  let cancelled = false
 
   pending
     .then((fn) => {
-      if (cancelled) fn();
-      else unsubscribe = fn;
+      if (cancelled) fn()
+      else unsubscribe = fn
     })
-    .catch(console.error);
+    .catch(console.error)
 
   return () => {
-    cancelled = true;
-    unsubscribe?.();
-    unsubscribe = null;
-  };
+    cancelled = true
+    unsubscribe?.()
+    unsubscribe = null
+  }
 }
 
 const ALL_CAPABILITIES: PlatformCapabilities = {
@@ -67,11 +68,11 @@ const ALL_CAPABILITIES: PlatformCapabilities = {
   clipboardRead: true,
   systemFonts: true,
   license: true,
-  agents: true,
-};
+  agents: true
+}
 
 function createWindow(): PlatformWindow {
-  const webview = getCurrentWebviewWindow();
+  const webview = getCurrentWebviewWindow()
 
   return {
     label: webview.label,
@@ -84,13 +85,10 @@ function createWindow(): PlatformWindow {
     isFullscreen: () => webview.isFullscreen(),
     setZoom: (scale) => webview.setZoom(scale),
     theme: () => webview.theme(),
-    onThemeChanged: (callback) =>
-      toSyncUnsubscribe(webview.onThemeChanged((e) => callback(e.payload))),
-    onFocusChanged: (callback) =>
-      toSyncUnsubscribe(webview.onFocusChanged((e) => callback(e.payload))),
-    onDragDrop: (callback) =>
-      toSyncUnsubscribe(webview.onDragDropEvent((e) => callback(e.payload as DragDropEvent))),
-  };
+    onThemeChanged: (callback) => toSyncUnsubscribe(webview.onThemeChanged((e) => callback(e.payload))),
+    onFocusChanged: (callback) => toSyncUnsubscribe(webview.onFocusChanged((e) => callback(e.payload))),
+    onDragDrop: (callback) => toSyncUnsubscribe(webview.onDragDropEvent((e) => callback(e.payload as DragDropEvent)))
+  }
 }
 
 async function rpc<T>(cmd: string, payload?: RpcPayload): Promise<T> {
@@ -99,12 +97,12 @@ async function rpc<T>(cmd: string, payload?: RpcPayload): Promise<T> {
     // their Tauri plugins and ride outside the envelope. Everything else goes
     // through the single `rpc` command and the RpcRouter behind it.
     if (cmd.startsWith("plugin:")) {
-      return await invoke<T>(cmd, payload);
+      return await invoke<T>(cmd, payload)
     }
-    return await invoke<T>("rpc", { cmd, payload: payload ?? {} });
+    return await invoke<T>("rpc", { cmd, payload: payload ?? {} })
   } catch (err) {
-    console.warn("Platform command error", cmd, err);
-    throw err;
+    console.warn("Platform command error", cmd, err)
+    throw err
   }
 }
 
@@ -117,7 +115,7 @@ async function rpc<T>(cmd: string, payload?: RpcPayload): Promise<T> {
  * can do that a tab cannot.
  */
 function storedBodyPath(id: string): Promise<string | null> {
-  return rpc<string | null>("cmd_http_response_body_path", { responseId: id });
+  return rpc<string | null>("cmd_http_response_body_path", { responseId: id })
 }
 
 /**
@@ -126,15 +124,15 @@ function storedBodyPath(id: string): Promise<string | null> {
  * to care.
  */
 function toBase64(bytes: Uint8Array): string {
-  let binary = "";
+  let binary = ""
   for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
   }
-  return btoa(binary);
+  return btoa(binary)
 }
 
 export function createTauriPlatform(): Platform {
-  const window = createWindow();
+  const window = createWindow()
 
   return {
     capabilities: ALL_CAPABILITIES,
@@ -144,13 +142,13 @@ export function createTauriPlatform(): Platform {
     clipboard: {
       writeText: (text) => writeText(text),
       readText: () => readText(),
-      clear: () => clear(),
+      clear: () => clear()
     },
 
     dialog: {
       // Overloaded on the interface; one implementation covers both shapes.
       open: ((options?: OpenDialogOptions) => open(options)) as Platform["dialog"]["open"],
-      save: (options) => saveDialog(options ?? {}),
+      save: (options) => saveDialog(options ?? {})
     },
 
     files: {
@@ -161,28 +159,28 @@ export function createTauriPlatform(): Platform {
       resolveResource: (path) => resolveResource(path),
 
       async save(suggestedName, content, filters) {
-        const path = await saveDialog({ defaultPath: suggestedName, filters });
-        if (path == null) return null;
+        const path = await saveDialog({ defaultPath: suggestedName, filters })
+        if (path == null) return null
         // Not the fs plugin: its ACL is read-only and scoped to the app's own
         // directories, and a path the user just picked is neither. The engine
         // writes it, which is where the desktop has always written it — and it
         // speaks base64, so content that is already base64 goes straight over.
-        const data = content instanceof Uint8Array ? toBase64(content) : content.base64;
-        await rpc("cmd_save_base64_to_binary", { filepath: path, data });
-        return path;
-      },
+        const data = content instanceof Uint8Array ? toBase64(content) : content.base64
+        await rpc("cmd_save_base64_to_binary", { filepath: path, data })
+        return path
+      }
     },
 
     blobs: {
       async read(id) {
-        const path = await storedBodyPath(id);
-        return path == null ? null : readFile(path);
+        const path = await storedBodyPath(id)
+        return path == null ? null : readFile(path)
       },
 
       async url(id) {
-        const path = await storedBodyPath(id);
-        return path == null ? null : convertFileSrc(path);
-      },
+        const path = await storedBodyPath(id)
+        return path == null ? null : convertFileSrc(path)
+      }
     },
 
     rpc,
@@ -190,21 +188,21 @@ export function createTauriPlatform(): Platform {
     async rpcStream<T, M>(
       cmd: string,
       payload: RpcPayload,
-      onMessage: (message: M) => void,
+      onMessage: (message: M) => void
     ): Promise<RpcStreamHandle<T>> {
       // The caller mints the stream id, and the subscription is awaited before
       // the command dispatches: registration is its own IPC round trip, and the
       // command may emit its first message while it runs.
-      const streamId = crypto.randomUUID();
+      const streamId = crypto.randomUUID()
       const unlisten = await tauriListen<M>(`stream_${streamId}`, (e) => onMessage(e.payload), {
-        target: { kind: "Window", label: window.label },
-      });
+        target: { kind: "Window", label: window.label }
+      })
       try {
-        const result = await rpc<T>(cmd, { ...payload, streamId });
-        return { result, unlisten };
+        const result = await rpc<T>(cmd, { ...payload, streamId })
+        return { result, unlisten }
       } catch (err) {
-        unlisten();
-        throw err;
+        unlisten()
+        throw err
       }
     },
 
@@ -213,9 +211,9 @@ export function createTauriPlatform(): Platform {
         tauriListen<T>(event, (e) => callback(e.payload), {
           // Receives events broadcast to every window as well as ones addressed
           // to this one, which is how the backend sends both kinds today.
-          target: { kind: "Window", label: window.label },
-        }),
-      );
+          target: { kind: "Window", label: window.label }
+        })
+      )
     },
 
     emit: (event, payload) => tauriEmit(event, payload),
@@ -224,6 +222,6 @@ export function createTauriPlatform(): Platform {
     revealItemInDir: (path) => revealItemsInDir([path]),
 
     osType: () => osType(),
-    appIdentifier: () => getIdentifier(),
-  };
+    appIdentifier: () => getIdentifier()
+  }
 }

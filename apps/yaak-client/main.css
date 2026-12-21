@@ -6,7 +6,7 @@
   html,
   body,
   #root {
-    @apply w-full h-full overflow-hidden text-text bg-surface;
+    @apply text-text bg-surface h-full w-full overflow-hidden;
   }
 
   :root {
@@ -38,7 +38,7 @@
   :not(input):not(textarea),
   :not(input):not(textarea)::after,
   :not(input):not(textarea)::before {
-    @apply select-none cursor-default;
+    @apply cursor-default select-none;
   }
 
   input,
@@ -60,7 +60,7 @@
   :not(iframe) {
     &::-webkit-scrollbar,
     &::-webkit-scrollbar-corner {
-      @apply w-[8px] h-[8px] bg-transparent;
+      @apply h-[8px] w-[8px] bg-transparent;
     }
 
     &::-webkit-scrollbar-track {

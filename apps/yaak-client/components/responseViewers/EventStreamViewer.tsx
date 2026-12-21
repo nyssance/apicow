@@ -1,37 +1,35 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpResponse } from "@yaakapp-internal/models";
-import { extractSseValueAtPath, type ServerSentEvent } from "@yaakapp-internal/sse";
-import { HStack, Icon, InlineCode, SplitLayout, VStack, IconTooltip } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import type { CSSProperties, ReactNode } from "react";
-import { Fragment, useMemo, useState } from "react";
-import { useKeyValue } from "../../hooks/useKeyValue";
-import { useFormatText } from "../../hooks/useFormatText";
-import { useResponseBodyEventSource } from "../../hooks/useResponseBodyEventSource";
-import { useResponseBodySseSummary } from "../../hooks/useResponseBodySseSummary";
-import {
-  sseSummaryResultKeyPathAutocomplete,
-  useSseSummaryResultKeyPath,
-} from "../../hooks/useSseSummaryResultKeyPath";
-import { isJSON } from "../../lib/contentType";
-import { EmptyStateText } from "../EmptyStateText";
-import { Markdown } from "../Markdown";
-import { Button } from "../core/Button";
-import type { DropdownItem } from "../core/Dropdown";
-import { Dropdown } from "../core/Dropdown";
-import type { EditorProps } from "../core/Editor/Editor";
-import { Editor } from "../core/Editor/LazyEditor";
-import { EventDetailHeader, EventViewer } from "../core/EventViewer";
-import { EventViewerRow } from "../core/EventViewerRow";
-import { IconButton } from "../core/IconButton";
-import { Input } from "../core/Input";
-import { Select } from "../core/Select";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpResponse } from "@yaakapp-internal/models"
+import { extractSseValueAtPath, type ServerSentEvent } from "@yaakapp-internal/sse"
+import { HStack, Icon, IconTooltip, InlineCode, SplitLayout, VStack } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import type { CSSProperties, ReactNode } from "react"
+import { Fragment, useMemo, useState } from "react"
+
+import { useFormatText } from "../../hooks/useFormatText"
+import { useKeyValue } from "../../hooks/useKeyValue"
+import { useResponseBodyEventSource } from "../../hooks/useResponseBodyEventSource"
+import { useResponseBodySseSummary } from "../../hooks/useResponseBodySseSummary"
+import { sseSummaryResultKeyPathAutocomplete, useSseSummaryResultKeyPath } from "../../hooks/useSseSummaryResultKeyPath"
+import { isJSON } from "../../lib/contentType"
+import { Button } from "../core/Button"
+import type { DropdownItem } from "../core/Dropdown"
+import { Dropdown } from "../core/Dropdown"
+import type { EditorProps } from "../core/Editor/Editor"
+import { Editor } from "../core/Editor/LazyEditor"
+import { EventDetailHeader, EventViewer } from "../core/EventViewer"
+import { EventViewerRow } from "../core/EventViewerRow"
+import { IconButton } from "../core/IconButton"
+import { Input } from "../core/Input"
+import { Select } from "../core/Select"
+import { EmptyStateText } from "../EmptyStateText"
+import { Markdown } from "../Markdown"
 
 interface Props {
-  response: HttpResponse;
+  response: HttpResponse
 }
 
-const DEFAULT_EXTRACTED_TEXT_RATIO = 0.28;
+const DEFAULT_EXTRACTED_TEXT_RATIO = 0.28
 
 export function EventStreamViewer({ response }: Props) {
   return (
@@ -40,41 +38,41 @@ export function EventStreamViewer({ response }: Props) {
     >
       <ActualEventStreamViewer response={response} />
     </Fragment>
-  );
+  )
 }
 
 function ActualEventStreamViewer({ response }: Props) {
-  const [showLarge, setShowLarge] = useState<boolean>(false);
-  const [showingLarge, setShowingLarge] = useState<boolean>(false);
+  const [showLarge, setShowLarge] = useState<boolean>(false)
+  const [showingLarge, setShowingLarge] = useState<boolean>(false)
   const filterEventPreviewsSetting = useKeyValue<boolean>({
     namespace: "no_sync",
     key: ["sse_filter_event_previews", response.requestId],
-    fallback: false,
-  });
+    fallback: false
+  })
   const applyToDetailsSetting = useKeyValue<boolean>({
     namespace: "no_sync",
     key: ["sse_apply_to_details", response.requestId],
-    fallback: false,
-  });
+    fallback: false
+  })
   const renderMarkdownSetting = useKeyValue<boolean>({
     namespace: "no_sync",
     key: ["sse_render_markdown", response.requestId],
-    fallback: false,
-  });
-  const summarySettings = useSseSummaryResultKeyPath({ response });
-  const events = useResponseBodyEventSource(response);
-  const summary = useResponseBodySseSummary(response, summarySettings.resultKeyPath);
-  const showExtractedText = summarySettings.resultKeyPath != null;
+    fallback: false
+  })
+  const summarySettings = useSseSummaryResultKeyPath({ response })
+  const events = useResponseBodyEventSource(response)
+  const summary = useResponseBodySseSummary(response, summarySettings.resultKeyPath)
+  const showExtractedText = summarySettings.resultKeyPath != null
   const showResultKeyPathWarning =
     showExtractedText &&
     summary.data != null &&
     summary.data.fragmentCount === 0 &&
     !summary.isFetching &&
-    summary.error == null;
+    summary.error == null
 
-  const filterEventPreviews = showExtractedText && filterEventPreviewsSetting.value === true;
-  const applyToDetails = showExtractedText && applyToDetailsSetting.value === true;
-  const renderMarkdown = showExtractedText && renderMarkdownSetting.value === true;
+  const filterEventPreviews = showExtractedText && filterEventPreviewsSetting.value === true
+  const applyToDetails = showExtractedText && applyToDetailsSetting.value === true
+  const renderMarkdown = showExtractedText && renderMarkdownSetting.value === true
   const settingsItems = useMemo<DropdownItem[]>(
     () => [
       {
@@ -82,36 +80,24 @@ function ActualEventStreamViewer({ response }: Props) {
         keepOpenOnSelect: true,
         onSelect: () => filterEventPreviewsSetting.set(filterEventPreviewsSetting.value !== true),
         leftSlot: (
-          <Icon
-            icon={
-              filterEventPreviewsSetting.value === true
-                ? "check_square_checked"
-                : "check_square_unchecked"
-            }
-          />
-        ),
+          <Icon icon={filterEventPreviewsSetting.value === true ? "check_square_checked" : "check_square_unchecked"} />
+        )
       },
       {
         label: t("Apply to Details"),
         keepOpenOnSelect: true,
         onSelect: () => applyToDetailsSetting.set(applyToDetailsSetting.value !== true),
         leftSlot: (
-          <Icon
-            icon={
-              applyToDetailsSetting.value === true
-                ? "check_square_checked"
-                : "check_square_unchecked"
-            }
-          />
-        ),
-      },
+          <Icon icon={applyToDetailsSetting.value === true ? "check_square_checked" : "check_square_unchecked"} />
+        )
+      }
     ],
-    [applyToDetailsSetting, filterEventPreviewsSetting],
-  );
+    [applyToDetailsSetting, filterEventPreviewsSetting]
+  )
 
   return (
-    <div className="h-full min-h-0 grid grid-rows-[auto_minmax(0,1fr)]">
-      <HStack space={2} alignItems="center" className="pt-1 pb-1 border-b border-border-subtle">
+    <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)]">
+      <HStack space={2} alignItems="center" className="border-border-subtle border-b pt-1 pb-1">
         <div className={classNames(summarySettings.enabled ? "w-44 shrink-0" : "min-w-40 flex-1")}>
           <Select
             name={`sse-summary-result-key-path-enabled::${response.requestId}`}
@@ -121,7 +107,7 @@ function ActualEventStreamViewer({ response }: Props) {
             value={summarySettings.enabled ? "jsonpath" : "off"}
             options={[
               { label: t("Full events"), value: "off" },
-              { label: "JSONPath", value: "jsonpath" },
+              { label: "JSONPath", value: "jsonpath" }
             ]}
             onChange={(value) => summarySettings.setEnabled(value === "jsonpath")}
           />
@@ -155,12 +141,7 @@ function ActualEventStreamViewer({ response }: Props) {
               />
             </div>
             <Dropdown items={settingsItems}>
-              <IconButton
-                size="xs"
-                variant="border"
-                icon="settings"
-                title={t("Extracted text settings")}
-              />
+              <IconButton size="xs" variant="border" icon="settings" title={t("Extracted text settings")} />
             </Dropdown>
           </>
         )}
@@ -183,9 +164,7 @@ function ActualEventStreamViewer({ response }: Props) {
                 <EventViewerRow
                   isActive={isActive}
                   onClick={onClick}
-                  icon={
-                    <Icon color="info" title={t("Server Message")} icon="arrow_big_down_dash" />
-                  }
+                  icon={<Icon color="info" title={t("Server Message")} icon="arrow_big_down_dash" />}
                   content={
                     <HStack space={2} className="items-center">
                       <EventLabels event={event} index={index} isActive={isActive} />
@@ -230,7 +209,7 @@ function ActualEventStreamViewer({ response }: Props) {
         }
       />
     </div>
-  );
+  )
 }
 
 function SseSummaryFooter({
@@ -241,18 +220,18 @@ function SseSummaryFooter({
   renderMarkdown,
   resultKeyPath,
   style,
-  summary,
+  summary
 }: {
-  error: string | null;
-  fragmentCount: number;
-  isLoading: boolean;
-  onRenderMarkdownChange: (renderMarkdown: boolean) => void;
-  renderMarkdown: boolean;
-  resultKeyPath: string;
-  style: CSSProperties;
-  summary: string;
+  error: string | null
+  fragmentCount: number
+  isLoading: boolean
+  onRenderMarkdownChange: (renderMarkdown: boolean) => void
+  renderMarkdown: boolean
+  resultKeyPath: string
+  style: CSSProperties
+  summary: string
 }) {
-  const hasSummary = fragmentCount > 0;
+  const hasSummary = fragmentCount > 0
   const actions = useMemo(
     () => [
       {
@@ -262,45 +241,39 @@ function SseSummaryFooter({
         value: renderMarkdown ? "markdown" : "text",
         options: [
           { label: t("Text"), value: "text" },
-          { label: "Markdown", value: "markdown" },
+          { label: "Markdown", value: "markdown" }
         ],
-        onChange: (value: string) => onRenderMarkdownChange(value === "markdown"),
-      },
+        onChange: (value: string) => onRenderMarkdownChange(value === "markdown")
+      }
     ],
-    [onRenderMarkdownChange, renderMarkdown],
-  );
+    [onRenderMarkdownChange, renderMarkdown]
+  )
 
   return (
     <div
       style={style}
-      className="min-h-0 overflow-hidden border-t border-border-subtle bg-surface grid grid-rows-[auto_minmax(0,1fr)]"
+      className="border-border-subtle bg-surface grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden border-t"
     >
       <div className="pt-2">
-        <EventDetailHeader
-          actions={actions}
-          title={t("Extracted Text")}
-          copyText={hasSummary ? summary : undefined}
-        />
+        <EventDetailHeader actions={actions} title={t("Extracted Text")} copyText={hasSummary ? summary : undefined} />
       </div>
       <div
         className={classNames(
-          "min-h-0 py-2 overflow-auto",
-          (error != null || isLoading || (hasSummary && !renderMarkdown)) && "text-xs",
+          "min-h-0 overflow-auto py-2",
+          (error != null || isLoading || (hasSummary && !renderMarkdown)) && "text-xs"
         )}
       >
         {error != null ? (
           <span className="text-danger">{error}</span>
         ) : isLoading ? (
-          <span className="italic text-text-subtlest">{t("Loading extracted text...")}</span>
+          <span className="text-text-subtlest italic">{t("Loading extracted text...")}</span>
         ) : hasSummary ? (
           renderMarkdown ? (
             <div className="min-h-0">
-              <Markdown className="select-auto cursor-auto">{summary}</Markdown>
+              <Markdown className="cursor-auto select-auto">{summary}</Markdown>
             </div>
           ) : (
-            <pre className="font-mono whitespace-pre-wrap wrap-break-word select-auto cursor-auto">
-              {summary}
-            </pre>
+            <pre className="cursor-auto font-mono wrap-break-word whitespace-pre-wrap select-auto">{summary}</pre>
           )
         ) : (
           <EmptyStateText className="gap-1.5">
@@ -310,19 +283,15 @@ function SseSummaryFooter({
         )}
       </div>
     </div>
-  );
+  )
 }
 
-function getEventPreview(
-  event: ServerSentEvent,
-  resultKeyPath: string | null,
-  filterEventPreview: boolean,
-): string {
+function getEventPreview(event: ServerSentEvent, resultKeyPath: string | null, filterEventPreview: boolean): string {
   if (filterEventPreview && resultKeyPath != null) {
-    return (extractSseValueAtPath(event.data, resultKeyPath) ?? event.data).slice(0, 1000);
+    return (extractSseValueAtPath(event.data, resultKeyPath) ?? event.data).slice(0, 1000)
   }
 
-  return event.data.slice(0, 1000);
+  return event.data.slice(0, 1000)
 }
 
 function EventDetail({
@@ -334,48 +303,48 @@ function EventDetail({
   showingLarge,
   setShowLarge,
   setShowingLarge,
-  onClose,
+  onClose
 }: {
-  applyJsonPath: boolean;
-  event: ServerSentEvent;
-  index: number;
-  resultKeyPath: string | null;
-  showLarge: boolean;
-  showingLarge: boolean;
-  setShowLarge: (v: boolean) => void;
-  setShowingLarge: (v: boolean) => void;
-  onClose: () => void;
+  applyJsonPath: boolean
+  event: ServerSentEvent
+  index: number
+  resultKeyPath: string | null
+  showLarge: boolean
+  showingLarge: boolean
+  setShowLarge: (v: boolean) => void
+  setShowingLarge: (v: boolean) => void
+  onClose: () => void
 }) {
   const detailText = useMemo(
     () =>
       applyJsonPath && resultKeyPath != null
         ? (extractSseValueAtPath(event.data, resultKeyPath) ?? event.data)
         : event.data,
-    [applyJsonPath, event.data, resultKeyPath],
-  );
+    [applyJsonPath, event.data, resultKeyPath]
+  )
   const language = useMemo<"text" | "json">(() => {
-    if (!detailText) return "text";
-    return isJSON(detailText) ? "json" : "text";
-  }, [detailText]);
+    if (!detailText) return "text"
+    return isJSON(detailText) ? "json" : "text"
+  }, [detailText])
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex h-full flex-col">
       <EventDetailHeader
         title={t("Message Received")}
         prefix={<EventLabels event={event} index={index} />}
         onClose={onClose}
       />
       {!showLarge && detailText.length > 1000 * 1000 ? (
-        <VStack space={2} className="italic text-text-subtlest">
+        <VStack space={2} className="text-text-subtlest italic">
           {t("Message previews larger than 1MB are hidden")}
           <div>
             <Button
               onClick={() => {
-                setShowingLarge(true);
+                setShowingLarge(true)
                 setTimeout(() => {
-                  setShowLarge(true);
-                  setShowingLarge(false);
-                }, 500);
+                  setShowLarge(true)
+                  setShowingLarge(false)
+                }, 500)
               }}
               isLoading={showingLarge}
               color="secondary"
@@ -390,39 +359,39 @@ function EventDetail({
         <FormattedEditor language={language} text={detailText} />
       )}
     </div>
-  );
+  )
 }
 
 function FormattedEditor({ text, language }: { text: string; language: EditorProps["language"] }) {
-  const formatted = useFormatText({ text, language, pretty: true });
-  if (formatted == null) return null;
-  return <Editor readOnly defaultValue={formatted} language={language} stateKey={null} />;
+  const formatted = useFormatText({ text, language, pretty: true })
+  if (formatted == null) return null
+  return <Editor readOnly defaultValue={formatted} language={language} stateKey={null} />
 }
 
 function EventLabels({
   className,
   event,
   index,
-  isActive,
+  isActive
 }: {
-  event: ServerSentEvent;
-  index: number;
-  className?: string;
-  isActive?: boolean;
+  event: ServerSentEvent
+  index: number
+  className?: string
+  isActive?: boolean
 }) {
   return (
     <HStack space={1.5} alignItems="center" className={className}>
       <EventLabel isActive={isActive}>{event.id ?? index}</EventLabel>
       {event.eventType && <EventLabel isActive={isActive}>{event.eventType}</EventLabel>}
     </HStack>
-  );
+  )
 }
 
 function EventLabel({ children, isActive }: { children: ReactNode; isActive?: boolean }) {
   return (
     <InlineCode className={classNames("py-0", isActive && "relative overflow-hidden")}>
-      {isActive && <span className="absolute inset-0 bg-text opacity-5 pointer-events-none" />}
+      {isActive && <span className="bg-text pointer-events-none absolute inset-0 opacity-5" />}
       <span className="relative">{children}</span>
     </InlineCode>
-  );
+  )
 }

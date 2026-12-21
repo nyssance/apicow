@@ -1,184 +1,182 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { GitStatus, GitStatusEntry } from "@yaakapp-internal/git";
-import { useGit } from "@yaakapp-internal/git";
+import type { GitStatus, GitStatusEntry } from "@yaakapp-internal/git"
+import { useGit } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
 import type {
   Environment,
   Folder,
   GrpcRequest,
   HttpRequest,
   WebsocketRequest,
-  Workspace,
-} from "@yaakapp-internal/models";
-import { Banner, HStack, Icon, InlineCode, SplitLayout } from "@yaakapp-internal/ui";
-import { type ComponentProps, useCallback, useMemo, useState } from "react";
-import { modelToYaml } from "../../lib/diffYaml";
-import { trackFeatureUsage } from "../../lib/featureFeedback";
-import { resolvedModelName } from "../../lib/resolvedModelName";
-import { showConfirm } from "../../lib/confirm";
-import { showErrorToast } from "../../lib/toast";
-import { sync } from "../../init/sync";
-import { Button } from "../core/Button";
-import { Chip } from "../core/Chip";
-import type { CheckboxProps } from "../core/Checkbox";
-import { Checkbox } from "../core/Checkbox";
-import type { CheckboxTreeNode } from "../core/CheckboxTree";
-import { CheckboxTree } from "../core/CheckboxTree";
-import { DiffViewer } from "../core/Editor/DiffViewer";
-import { Input } from "../core/Input";
-import { Separator } from "../core/Separator";
-import { EmptyStateText } from "../EmptyStateText";
-import { useGitCallbacks } from "./callbacks";
-import { handlePushResult } from "./git-util";
+  Workspace
+} from "@yaakapp-internal/models"
+import { Banner, HStack, Icon, InlineCode, SplitLayout } from "@yaakapp-internal/ui"
+import { type ComponentProps, useCallback, useMemo, useState } from "react"
+
+import { sync } from "../../init/sync"
+import { showConfirm } from "../../lib/confirm"
+import { modelToYaml } from "../../lib/diffYaml"
+import { trackFeatureUsage } from "../../lib/featureFeedback"
+import { resolvedModelName } from "../../lib/resolvedModelName"
+import { showErrorToast } from "../../lib/toast"
+import { Button } from "../core/Button"
+import type { CheckboxProps } from "../core/Checkbox"
+import { Checkbox } from "../core/Checkbox"
+import type { CheckboxTreeNode } from "../core/CheckboxTree"
+import { CheckboxTree } from "../core/CheckboxTree"
+import { Chip } from "../core/Chip"
+import { DiffViewer } from "../core/Editor/DiffViewer"
+import { Input } from "../core/Input"
+import { Separator } from "../core/Separator"
+import { EmptyStateText } from "../EmptyStateText"
+import { useGitCallbacks } from "./callbacks"
+import { handlePushResult } from "./git-util"
 
 interface Props {
-  syncDir: string;
-  onDone: () => void;
-  workspace: Workspace;
+  syncDir: string
+  onDone: () => void
+  workspace: Workspace
 }
 
 interface CommitTreeNode {
-  model: HttpRequest | GrpcRequest | WebsocketRequest | Folder | Environment | Workspace;
-  status: GitStatusEntry;
-  children: CommitTreeNode[];
-  ancestors: CommitTreeNode[];
+  model: HttpRequest | GrpcRequest | WebsocketRequest | Folder | Environment | Workspace
+  status: GitStatusEntry
+  children: CommitTreeNode[]
+  ancestors: CommitTreeNode[]
 }
 
 export function GitCommitDialog({ syncDir, onDone, workspace }: Props) {
-  const callbacks = useGitCallbacks(syncDir);
-  const [{ status }, { commit, commitAndPush, add, unstage, restore }] = useGit(syncDir, callbacks);
-  const [isPushing, setIsPushing] = useState(false);
-  const [commitError, setCommitError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string>("");
-  const [selectedEntry, setSelectedEntry] = useState<GitStatusEntry | null>(null);
+  const callbacks = useGitCallbacks(syncDir)
+  const [{ status }, { commit, commitAndPush, add, unstage, restore }] = useGit(syncDir, callbacks)
+  const [isPushing, setIsPushing] = useState(false)
+  const [commitError, setCommitError] = useState<string | null>(null)
+  const [message, setMessage] = useState<string>("")
+  const [selectedEntry, setSelectedEntry] = useState<GitStatusEntry | null>(null)
 
   const handleCreateCommit = async () => {
-    setCommitError(null);
+    setCommitError(null)
     try {
-      await commit.mutateAsync({ message });
-      trackFeatureUsage("git-sync");
-      onDone();
+      await commit.mutateAsync({ message })
+      trackFeatureUsage("git-sync")
+      onDone()
     } catch (err) {
-      setCommitError(String(err));
+      setCommitError(String(err))
     }
-  };
+  }
 
   const handleCreateCommitAndPush = async () => {
-    setIsPushing(true);
+    setIsPushing(true)
     try {
-      const r = await commitAndPush.mutateAsync({ message });
-      handlePushResult(r);
-      trackFeatureUsage("git-sync");
-      onDone();
+      const r = await commitAndPush.mutateAsync({ message })
+      handlePushResult(r)
+      trackFeatureUsage("git-sync")
+      onDone()
     } catch (err) {
       showErrorToast({
         id: "git-commit-and-push-error",
         title: t("Error committing and pushing"),
-        message: String(err),
-      });
+        message: String(err)
+      })
     } finally {
-      setIsPushing(false);
+      setIsPushing(false)
     }
-  };
+  }
 
   const { internalEntries, externalEntries, allEntries } = useMemo(() => {
-    const allEntries = [];
-    const yaakEntries = [];
-    const externalEntries = [];
+    const allEntries = []
+    const yaakEntries = []
+    const externalEntries = []
 
     for (const entry of status.data?.entries ?? []) {
-      allEntries.push(entry);
+      allEntries.push(entry)
       if (entry.next == null && entry.prev == null) {
-        externalEntries.push(entry);
+        externalEntries.push(entry)
       } else {
-        yaakEntries.push(entry);
+        yaakEntries.push(entry)
       }
     }
-    return { internalEntries: yaakEntries, externalEntries, allEntries };
-  }, [status.data?.entries]);
+    return { internalEntries: yaakEntries, externalEntries, allEntries }
+  }, [status.data?.entries])
 
-  const hasAddedAnything = allEntries.find((e) => e.staged) != null;
-  const hasAnythingToAdd = allEntries.find((e) => e.status !== "current") != null;
+  const hasAddedAnything = allEntries.find((e) => e.staged) != null
+  const hasAnythingToAdd = allEntries.find((e) => e.status !== "current") != null
 
   const tree: CommitTreeNode | null = useMemo(() => {
-    const next = (
-      model: CommitTreeNode["model"],
-      ancestors: CommitTreeNode[],
-    ): CommitTreeNode | null => {
-      const statusEntry = internalEntries?.find((s) => s.relaPath.includes(model.id));
+    const next = (model: CommitTreeNode["model"], ancestors: CommitTreeNode[]): CommitTreeNode | null => {
+      const statusEntry = internalEntries?.find((s) => s.relaPath.includes(model.id))
       if (statusEntry == null) {
-        return null;
+        return null
       }
 
       const node: CommitTreeNode = {
         model,
         status: statusEntry,
         children: [],
-        ancestors,
-      };
+        ancestors
+      }
 
       for (const entry of internalEntries) {
-        const childModel = entry.next ?? entry.prev;
+        const childModel = entry.next ?? entry.prev
 
         // Should never happen because we're iterating internalEntries
-        if (childModel == null) continue;
+        if (childModel == null) continue
 
         // TODO: Figure out why not all of these show up
         if ("folderId" in childModel && childModel.folderId != null) {
           if (childModel.folderId === model.id) {
-            const c = next(childModel, [...ancestors, node]);
-            if (c != null) node.children.push(c);
+            const c = next(childModel, [...ancestors, node])
+            if (c != null) node.children.push(c)
           }
         } else if ("workspaceId" in childModel && childModel.workspaceId === model.id) {
-          const c = next(childModel, [...ancestors, node]);
-          if (c != null) node.children.push(c);
+          const c = next(childModel, [...ancestors, node])
+          if (c != null) node.children.push(c)
         } else {
           // Do nothing
         }
       }
 
-      return node;
-    };
+      return node
+    }
 
-    return next(workspace, []);
-  }, [workspace, internalEntries]);
+    return next(workspace, [])
+  }, [workspace, internalEntries])
 
   const treeNode: CheckboxTreeNode<CommitTreeNode> | null = useMemo(() => {
     const toTreeNode = (n: CommitTreeNode): CheckboxTreeNode<CommitTreeNode> => ({
       key: n.status.relaPath + n.status.status + n.status.staged,
       data: n,
-      children: n.children.map(toTreeNode),
-    });
-    return tree == null ? null : toTreeNode(tree);
-  }, [tree]);
+      children: n.children.map(toTreeNode)
+    })
+    return tree == null ? null : toTreeNode(tree)
+  }, [tree])
 
   const checkNode = useCallback(
     (treeNode: CommitTreeNode) => {
-      const checked = nodeCheckedStatus(treeNode);
-      const newChecked = checked === "indeterminate" ? true : !checked;
-      setCheckedAndChildren(treeNode, newChecked, unstage.mutate, add.mutate);
+      const checked = nodeCheckedStatus(treeNode)
+      const newChecked = checked === "indeterminate" ? true : !checked
+      setCheckedAndChildren(treeNode, newChecked, unstage.mutate, add.mutate)
       // TODO: Also ensure parents are added properly
     },
-    [add.mutate, unstage.mutate],
-  );
+    [add.mutate, unstage.mutate]
+  )
 
   const checkEntry = useCallback(
     (entry: GitStatusEntry) => {
-      if (entry.staged) unstage.mutate({ relaPaths: [entry.relaPath] });
-      else add.mutate({ relaPaths: [entry.relaPath] });
+      if (entry.staged) unstage.mutate({ relaPaths: [entry.relaPath] })
+      else add.mutate({ relaPaths: [entry.relaPath] })
     },
-    [add.mutate, unstage.mutate],
-  );
+    [add.mutate, unstage.mutate]
+  )
 
   const handleSelectChild = useCallback(
     (entry: GitStatusEntry) => {
       if (entry === selectedEntry) {
-        setSelectedEntry(null);
+        setSelectedEntry(null)
       } else {
-        setSelectedEntry(entry);
+        setSelectedEntry(entry)
       }
     },
-    [selectedEntry],
-  );
+    [selectedEntry]
+  )
 
   const handleDiscardChanges = useCallback(
     async (entry: GitStatusEntry) => {
@@ -187,19 +185,19 @@ export function GitCommitDialog({ syncDir, onDone, workspace }: Props) {
         title: t("Discard Changes"),
         description: t("Do you really want to discard uncommitted changes for the selected item?"),
         confirmText: t("Discard"),
-        color: "danger",
-      });
-      if (!confirmed) return;
+        color: "danger"
+      })
+      if (!confirmed) return
 
-      await restore.mutateAsync({ relaPaths: [entry.relaPath] });
-      await sync({ force: true });
-      setSelectedEntry(null);
+      await restore.mutateAsync({ relaPaths: [entry.relaPath] })
+      await sync({ force: true })
+      setSelectedEntry(null)
     },
-    [restore],
-  );
+    [restore]
+  )
 
   if (tree == null || treeNode == null) {
-    return null;
+    return null
   }
 
   if (!hasAnythingToAdd) {
@@ -207,7 +205,7 @@ export function GitCommitDialog({ syncDir, onDone, workspace }: Props) {
       <div className="h-full px-6 pb-4">
         <EmptyStateText>{t("No changes since last commit")}</EmptyStateText>
       </div>
-    );
+    )
   }
 
   return (
@@ -217,24 +215,19 @@ export function GitCommitDialog({ syncDir, onDone, workspace }: Props) {
         layout="horizontal"
         defaultRatio={0.6}
         firstSlot={({ style }) => (
-          <div style={style} className="h-full px-4 flex flex-col gap-3">
+          <div style={style} className="flex h-full flex-col gap-3 px-4">
             <SplitLayout
               className="min-h-0 flex-1"
               storageKey="commit-vertical"
               layout="vertical"
               defaultRatio={0.35}
               firstSlot={({ style: innerStyle }) => (
-                <div
-                  style={innerStyle}
-                  className="h-full overflow-y-auto pb-3 pr-0.5 transform-cpu"
-                >
+                <div style={innerStyle} className="h-full transform-cpu overflow-y-auto pr-0.5 pb-3">
                   <CheckboxTree
                     node={treeNode}
                     checked={(n) => nodeCheckedStatus(n.data)}
                     onCheck={(n) => checkNode(n.data)}
-                    checkboxTitle={(n) =>
-                      t(nodeCheckedStatus(n.data) ? "Unstage change" : "Stage change")
-                    }
+                    checkboxTitle={(n) => t(nodeCheckedStatus(n.data) ? "Unstage change" : "Stage change")}
                     isRelevant={(n) => n.data.status.status !== "current"}
                     canSelectRow={(n) => n.data.status.status !== "current"}
                     onSelectRow={(n) => handleSelectChild(n.data.status)}
@@ -259,7 +252,7 @@ export function GitCommitDialog({ syncDir, onDone, workspace }: Props) {
               secondSlot={({ style: innerStyle }) => (
                 <div style={innerStyle} className="grid grid-rows-[minmax(0,1fr)_auto] gap-3 pb-2">
                   <Input
-                    className="text-base! font-sans rounded-md"
+                    className="rounded-md font-sans text-base!"
                     placeholder={t("Commit message...")}
                     onChange={setMessage}
                     stateKey={null}
@@ -298,7 +291,7 @@ export function GitCommitDialog({ syncDir, onDone, workspace }: Props) {
           </div>
         )}
         secondSlot={({ style }) => (
-          <div style={style} className="h-full px-4 border-l border-l-border-subtle">
+          <div style={style} className="border-l-border-subtle h-full border-l px-4">
             {selectedEntry ? (
               <DiffPanel entry={selectedEntry} onDiscardChanges={handleDiscardChanges} />
             ) : (
@@ -308,7 +301,7 @@ export function GitCommitDialog({ syncDir, onDone, workspace }: Props) {
         )}
       />
     </div>
-  );
+  )
 }
 
 function CommitTreeRow({ node }: { node: CommitTreeNode }) {
@@ -319,51 +312,43 @@ function CommitTreeRow({ node }: { node: CommitTreeNode }) {
       node.model.model !== "websocket_request" ? (
         <Icon
           color="secondary"
-          icon={
-            node.model.model === "folder"
-              ? "folder"
-              : node.model.model === "environment"
-                ? "variable"
-                : "house"
-          }
+          icon={node.model.model === "folder" ? "folder" : node.model.model === "environment" ? "variable" : "house"}
         />
       ) : (
         <span aria-hidden className="w-4" />
       )}
-      <div className="truncate flex-1">{resolvedModelName(node.model)}</div>
-      {node.status.status !== "current" && (
-        <Chip color={statusColor(node.status.status)}>{t(node.status.status)}</Chip>
-      )}
+      <div className="flex-1 truncate">{resolvedModelName(node.model)}</div>
+      {node.status.status !== "current" && <Chip color={statusColor(node.status.status)}>{t(node.status.status)}</Chip>}
     </>
-  );
+  )
 }
 
 function ExternalTreeNode({
   entry,
   relaDir,
-  onCheck,
+  onCheck
 }: {
-  entry: GitStatusEntry;
-  relaDir: string;
-  onCheck: (entry: GitStatusEntry) => void;
+  entry: GitStatusEntry
+  relaDir: string
+  onCheck: (entry: GitStatusEntry) => void
 }) {
   if (entry.status === "current") {
-    return null;
+    return null
   }
 
   // Show paths relative to the sync directory when inside it
   const displayPath = entry.relaPath.startsWith(`${relaDir}/`)
     ? entry.relaPath.slice(relaDir.length + 1)
-    : entry.relaPath;
+    : entry.relaPath
 
   return (
     <Checkbox
       fullWidth
-      className="h-xs w-full hover:bg-surface-highlight rounded-sm px-1 group"
+      className="h-xs hover:bg-surface-highlight group w-full rounded-sm px-1"
       checked={entry.staged}
       onChange={() => onCheck(entry)}
       title={
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-1 w-full items-center">
+        <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
           <Icon color="secondary" icon="file_code" />
           <div className="truncate">{displayPath}</div>
           <Chip className="ml-auto" color={statusColor(entry.status)}>
@@ -372,110 +357,104 @@ function ExternalTreeNode({
         </div>
       }
     />
-  );
+  )
 }
 
 function nodeCheckedStatus(root: CommitTreeNode): CheckboxProps["checked"] {
-  let numVisited = 0;
-  let numChecked = 0;
-  let numCurrent = 0;
+  let numVisited = 0
+  let numChecked = 0
+  let numCurrent = 0
 
   const visitChildren = (n: CommitTreeNode) => {
-    numVisited += 1;
+    numVisited += 1
     if (n.status.status === "current") {
-      numCurrent += 1;
+      numCurrent += 1
     } else if (n.status.staged) {
-      numChecked += 1;
+      numChecked += 1
     }
     for (const child of n.children) {
-      visitChildren(child);
+      visitChildren(child)
     }
-  };
+  }
 
-  visitChildren(root);
+  visitChildren(root)
 
   if (numVisited === numChecked + numCurrent) {
-    return true;
+    return true
   }
   if (numChecked === 0) {
-    return false;
+    return false
   }
-  return "indeterminate";
+  return "indeterminate"
 }
 
 function setCheckedAndChildren(
   node: CommitTreeNode,
   checked: boolean,
   unstage: (args: { relaPaths: string[] }) => void,
-  add: (args: { relaPaths: string[] }) => void,
+  add: (args: { relaPaths: string[] }) => void
 ) {
-  const toAdd: string[] = [];
-  const toUnstage: string[] = [];
+  const toAdd: string[] = []
+  const toUnstage: string[] = []
 
   const next = (node: CommitTreeNode) => {
     for (const child of node.children) {
-      next(child);
+      next(child)
     }
 
     if (node.status.status === "current") {
       // Nothing required
     } else if (checked && !node.status.staged) {
-      toAdd.push(node.status.relaPath);
+      toAdd.push(node.status.relaPath)
     } else if (!checked && node.status.staged) {
-      toUnstage.push(node.status.relaPath);
+      toUnstage.push(node.status.relaPath)
     }
-  };
+  }
 
-  next(node);
+  next(node)
 
-  if (toAdd.length > 0) add({ relaPaths: toAdd });
-  if (toUnstage.length > 0) unstage({ relaPaths: toUnstage });
+  if (toAdd.length > 0) add({ relaPaths: toAdd })
+  if (toUnstage.length > 0) unstage({ relaPaths: toUnstage })
 }
 
 function DiffPanel({
   entry,
-  onDiscardChanges,
+  onDiscardChanges
 }: {
-  entry: GitStatusEntry;
-  onDiscardChanges: (entry: GitStatusEntry) => void | Promise<void>;
+  entry: GitStatusEntry
+  onDiscardChanges: (entry: GitStatusEntry) => void | Promise<void>
 }) {
-  const prevYaml = modelToYaml(entry.prev);
-  const nextYaml = modelToYaml(entry.next);
+  const prevYaml = modelToYaml(entry.prev)
+  const nextYaml = modelToYaml(entry.next)
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="text-text-subtle mb-2 px-1 grid items-center gap-2 grid-cols-[minmax(0,1fr)_auto]">
+    <div className="flex h-full flex-col">
+      <div className="text-text-subtle mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-1">
         <div className="min-w-0 truncate">
           {resolvedModelName(entry.next ?? entry.prev)} ({entry.status})
         </div>
-        <Button
-          className="ml-auto"
-          color="warning"
-          size="2xs"
-          variant="border"
-          onClick={() => onDiscardChanges(entry)}
-        >
+        <Button className="ml-auto" color="warning" size="2xs" variant="border" onClick={() => onDiscardChanges(entry)}>
           {t("Discard Changes")}
         </Button>
       </div>
-      <DiffViewer original={prevYaml ?? ""} modified={nextYaml ?? ""} className="flex-1 min-h-0" />
+      <DiffViewer original={prevYaml ?? ""} modified={nextYaml ?? ""} className="min-h-0 flex-1" />
     </div>
-  );
+  )
 }
 
 function statusColor(status: GitStatus): ComponentProps<typeof Chip>["color"] {
   switch (status) {
     case "modified":
-      return "info";
+      return "info"
     case "untracked":
-      return "success";
+      return "success"
     case "removed":
-      return "danger";
+      return "danger"
     case "conflict":
-      return "warning";
+      return "warning"
     case "current":
     case "renamed":
     case "type_change":
-      return "default";
+      return "default"
   }
 }

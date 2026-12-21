@@ -1,8 +1,21 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { Cookie } from "@yaakapp-internal/models";
-import { cookieJarsAtom, patchModel } from "@yaakapp-internal/models";
-import { formatDate } from "date-fns/format";
-import { useAtomValue } from "jotai";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { Cookie } from "@yaakapp-internal/models"
+import { cookieJarsAtom, patchModel } from "@yaakapp-internal/models"
+import {
+  Icon,
+  KeyValueRows,
+  SplitLayout,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  TruncatedWideTableCell
+} from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { formatDate } from "date-fns/format"
+import { useAtomValue } from "jotai"
 import {
   type ComponentProps,
   type CSSProperties,
@@ -11,140 +24,128 @@ import {
   type RefObject,
   useMemo,
   useRef,
-  useState,
-} from "react";
-import { showDialog } from "../lib/dialog";
-import { jotaiStore } from "../lib/jotai";
-import { cookieDomain } from "../lib/model_util";
-import {
-  Icon,
-  SplitLayout,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeaderCell,
-  TableRow,
-  TruncatedWideTableCell,
-  KeyValueRows,
-} from "@yaakapp-internal/ui";
-import { IconButton } from "./core/IconButton";
-import { Checkbox } from "./core/Checkbox";
-import classNames from "classnames";
-import { EventDetailHeader } from "./core/EventViewer";
-import { KeyValueRow } from "./core/KeyValueRow";
-import { EmptyStateText } from "./EmptyStateText";
-import { PlainInput } from "./core/PlainInput";
-import { Select } from "./core/Select";
-import { showAlert } from "../lib/alert";
+  useState
+} from "react"
+
+import { showAlert } from "../lib/alert"
+import { showDialog } from "../lib/dialog"
+import { jotaiStore } from "../lib/jotai"
+import { cookieDomain } from "../lib/model_util"
+import { Checkbox } from "./core/Checkbox"
+import { EventDetailHeader } from "./core/EventViewer"
+import { IconButton } from "./core/IconButton"
+import { KeyValueRow } from "./core/KeyValueRow"
+import { PlainInput } from "./core/PlainInput"
+import { Select } from "./core/Select"
+import { EmptyStateText } from "./EmptyStateText"
 
 interface Props {
-  cookieJarId: string | null;
+  cookieJarId: string | null
 }
 
 export const CookieDialog = ({ cookieJarId }: Props) => {
-  const cookieJars = useAtomValue(cookieJarsAtom);
-  const cookieJar = cookieJars?.find((c) => c.id === cookieJarId);
-  const [filter, setFilter] = useState("");
-  const [filterUpdateKey, setFilterUpdateKey] = useState(0);
-  const [selectedCookieKey, setSelectedCookieKey] = useState<string | null>(null);
-  const [editingCookieKey, setEditingCookieKey] = useState<string | null>(null);
-  const [draftCookie, setDraftCookie] = useState<Cookie | null>(null);
-  const [draftExpiresInput, setDraftExpiresInput] = useState("");
-  const editorFormRef = useRef<HTMLFormElement>(null);
+  const cookieJars = useAtomValue(cookieJarsAtom)
+  const cookieJar = cookieJars?.find((c) => c.id === cookieJarId)
+  const [filter, setFilter] = useState("")
+  const [filterUpdateKey, setFilterUpdateKey] = useState(0)
+  const [selectedCookieKey, setSelectedCookieKey] = useState<string | null>(null)
+  const [editingCookieKey, setEditingCookieKey] = useState<string | null>(null)
+  const [draftCookie, setDraftCookie] = useState<Cookie | null>(null)
+  const [draftExpiresInput, setDraftExpiresInput] = useState("")
+  const editorFormRef = useRef<HTMLFormElement>(null)
   const filteredCookies = useMemo(() => {
-    return cookieJar?.cookies.filter((cookie) => cookieMatchesFilter(cookie, filter)) ?? [];
-  }, [cookieJar?.cookies, filter]);
+    return cookieJar?.cookies.filter((cookie) => cookieMatchesFilter(cookie, filter)) ?? []
+  }, [cookieJar?.cookies, filter])
   const selectedCookie = useMemo(
     () =>
       selectedCookieKey == null
         ? null
         : (filteredCookies.find((cookie) => cookieKey(cookie) === selectedCookieKey) ?? null),
-    [filteredCookies, selectedCookieKey],
-  );
-  const detailCookie = draftCookie ?? selectedCookie;
-  const isCreatingCookie = editingCookieKey === NEW_COOKIE_KEY;
-  const isEditingCookie = draftCookie != null;
+    [filteredCookies, selectedCookieKey]
+  )
+  const detailCookie = draftCookie ?? selectedCookie
+  const isCreatingCookie = editingCookieKey === NEW_COOKIE_KEY
+  const isEditingCookie = draftCookie != null
 
   const handleAddCookie = () => {
-    setSelectedCookieKey(null);
-    setEditingCookieKey(NEW_COOKIE_KEY);
-    setDraftCookie(newCookieDraft());
-    setDraftExpiresInput("");
-  };
+    setSelectedCookieKey(null)
+    setEditingCookieKey(NEW_COOKIE_KEY)
+    setDraftCookie(newCookieDraft())
+    setDraftExpiresInput("")
+  }
 
   const handleEditCookie = () => {
     if (selectedCookie == null) {
-      return;
+      return
     }
 
-    setEditingCookieKey(cookieKey(selectedCookie));
-    setDraftCookie(selectedCookie);
-    setDraftExpiresInput(cookieExpiresInputValue(selectedCookie));
-  };
+    setEditingCookieKey(cookieKey(selectedCookie))
+    setDraftCookie(selectedCookie)
+    setDraftExpiresInput(cookieExpiresInputValue(selectedCookie))
+  }
 
   const handleCancelEdit = () => {
     if (isCreatingCookie) {
-      setSelectedCookieKey(null);
+      setSelectedCookieKey(null)
     }
-    setEditingCookieKey(null);
-    setDraftCookie(null);
-    setDraftExpiresInput("");
-  };
+    setEditingCookieKey(null)
+    setDraftCookie(null)
+    setDraftExpiresInput("")
+  }
 
   const handleCloseDetails = () => {
     if (isEditingCookie) {
-      handleCancelEdit();
-      return;
+      handleCancelEdit()
+      return
     }
 
-    setSelectedCookieKey(null);
-  };
+    setSelectedCookieKey(null)
+  }
 
   const handleSaveCookie = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+    event.preventDefault()
 
     if (cookieJar == null || draftCookie == null) {
-      return;
+      return
     }
 
-    let nextCookie = normalizeCookie(draftCookie);
+    let nextCookie = normalizeCookie(draftCookie)
     if (nextCookie.expires !== "SessionEnd") {
-      const expires = cookieExpiresFromInput(draftExpiresInput);
+      const expires = cookieExpiresFromInput(draftExpiresInput)
       if (expires == null) {
         showAlert({
           id: "invalid-cookie-expires",
           title: t("Invalid Cookie"),
-          body: "Cookie expiration must be a valid date.",
-        });
-        return;
+          body: "Cookie expiration must be a valid date."
+        })
+        return
       }
 
-      nextCookie = { ...nextCookie, expires };
+      nextCookie = { ...nextCookie, expires }
     }
 
-    const nextCookieKey = cookieKey(nextCookie);
+    const nextCookieKey = cookieKey(nextCookie)
     const nextCookies = cookieJar.cookies.filter((cookie) => {
-      const key = cookieKey(cookie);
+      const key = cookieKey(cookie)
       if (editingCookieKey != null && key === editingCookieKey) {
-        return false;
+        return false
       }
-      return key !== nextCookieKey;
-    });
+      return key !== nextCookieKey
+    })
 
-    void patchModel(cookieJar, { cookies: [...nextCookies, nextCookie] });
-    setSelectedCookieKey(nextCookieKey);
-    setEditingCookieKey(null);
-    setDraftCookie(null);
-    setDraftExpiresInput("");
-  };
+    void patchModel(cookieJar, { cookies: [...nextCookies, nextCookie] })
+    setSelectedCookieKey(nextCookieKey)
+    setEditingCookieKey(null)
+    setDraftCookie(null)
+    setDraftExpiresInput("")
+  }
 
   if (cookieJar == null) {
-    return <div>{t("No cookie jar selected")}</div>;
+    return <div>{t("No cookie jar selected")}</div>
   }
 
   return (
-    <div className="pb-2 grid grid-rows-[auto_minmax(0,1fr)] space-y-2">
+    <div className="grid grid-rows-[auto_minmax(0,1fr)] space-y-2 pb-2">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
         <PlainInput
           name="cookie-filter"
@@ -157,12 +158,12 @@ export const CookieDialog = ({ cookieJarId }: Props) => {
           rightSlot={
             filter.length > 0 && (
               <IconButton
-                className="bg-transparent! h-auto! min-h-full opacity-50 hover:opacity-100 -mr-1"
+                className="-mr-1 h-auto! min-h-full bg-transparent! opacity-50 hover:opacity-100"
                 icon="x"
                 title={t("Clear filter")}
                 onClick={() => {
-                  setFilter("");
-                  setFilterUpdateKey((key) => key + 1);
+                  setFilter("")
+                  setFilterUpdateKey((key) => key + 1)
                 }}
               />
             )
@@ -171,9 +172,7 @@ export const CookieDialog = ({ cookieJarId }: Props) => {
         <IconButton icon="plus" size="sm" title={t("Add cookie")} onClick={handleAddCookie} />
       </div>
       {cookieJar.cookies.length === 0 && detailCookie == null ? (
-        <EmptyStateText>
-          {t("Cookies will appear when a response includes a Set-Cookie header.")}
-        </EmptyStateText>
+        <EmptyStateText>{t("Cookies will appear when a response includes a Set-Cookie header.")}</EmptyStateText>
       ) : filteredCookies.length === 0 && detailCookie == null ? (
         <EmptyStateText>{t("No cookies match the current filter.")}</EmptyStateText>
       ) : (
@@ -208,20 +207,20 @@ export const CookieDialog = ({ cookieJarId }: Props) => {
                         className="text-text-subtle"
                         title={t("Clear all cookies")}
                         onClick={() => {
-                          setSelectedCookieKey(null);
-                          setEditingCookieKey(null);
-                          setDraftCookie(null);
-                          setDraftExpiresInput("");
-                          void patchModel(cookieJar, { cookies: [] });
+                          setSelectedCookieKey(null)
+                          setEditingCookieKey(null)
+                          setDraftCookie(null)
+                          setDraftExpiresInput("")
+                          void patchModel(cookieJar, { cookies: [] })
                         }}
                       />
                     </TableHeaderCell>
                   </TableRow>
                 </TableHead>
-                <TableBody className="[&_td]:select-auto [&_td]:cursor-auto">
+                <TableBody className="[&_td]:cursor-auto [&_td]:select-auto">
                   {filteredCookies.map((c: Cookie) => {
-                    const key = cookieKey(c);
-                    const isSelected = key === selectedCookieKey;
+                    const key = cookieKey(c)
+                    const isSelected = key === selectedCookieKey
 
                     return (
                       <TableRow
@@ -229,36 +228,26 @@ export const CookieDialog = ({ cookieJarId }: Props) => {
                         className={classNames(
                           "group/tr cursor-default",
                           isSelected && "[&_td]:bg-surface-highlight",
-                          !isSelected && "hover:[&_td]:bg-surface-hover",
+                          !isSelected && "hover:[&_td]:bg-surface-hover"
                         )}
                         onClick={() => {
-                          setSelectedCookieKey(key);
-                          setEditingCookieKey(null);
-                          setDraftCookie(null);
-                          setDraftExpiresInput("");
+                          setSelectedCookieKey(key)
+                          setEditingCookieKey(null)
+                          setDraftCookie(null)
+                          setDraftExpiresInput("")
                         }}
                       >
-                        <TableCell className={classNames("pl-2", isSelected && "rounded-l")}>
-                          {c.name}
-                        </TableCell>
-                        <TruncatedWideTableCell className="min-w-40">
-                          {c.value}
-                        </TruncatedWideTableCell>
+                        <TableCell className={classNames("pl-2", isSelected && "rounded-l")}>{c.name}</TableCell>
+                        <TruncatedWideTableCell className="min-w-40">{c.value}</TruncatedWideTableCell>
                         <TableCell>{cookieDomain(c)}</TableCell>
                         <TableCell>{c.path}</TableCell>
                         <TableCell>{cookieExpires(c)}</TableCell>
                         <TableCell>{cookieSize(c)}</TableCell>
                         <TableCell>
-                          <Icon
-                            icon={c.httpOnly ? "check" : "x"}
-                            className={classNames(!c.httpOnly && "opacity-10")}
-                          />
+                          <Icon icon={c.httpOnly ? "check" : "x"} className={classNames(!c.httpOnly && "opacity-10")} />
                         </TableCell>
                         <TableCell>
-                          <Icon
-                            icon={c.secure ? "check" : "x"}
-                            className={classNames(!c.secure && "opacity-10")}
-                          />
+                          <Icon icon={c.secure ? "check" : "x"} className={classNames(!c.secure && "opacity-10")} />
                         </TableCell>
                         <TableCell>{c.sameSite}</TableCell>
                         <TableCell className="rounded-r pr-2">
@@ -267,27 +256,25 @@ export const CookieDialog = ({ cookieJarId }: Props) => {
                             size="xs"
                             iconSize="sm"
                             title={t("Delete")}
-                            className="text-text-subtlest ml-auto group-hover/tr:text-text transition-colors"
+                            className="text-text-subtlest group-hover/tr:text-text ml-auto transition-colors"
                             onClick={(event) => {
-                              event.stopPropagation();
+                              event.stopPropagation()
                               if (isSelected) {
-                                setSelectedCookieKey(null);
+                                setSelectedCookieKey(null)
                               }
                               if (editingCookieKey === key) {
-                                setEditingCookieKey(null);
-                                setDraftCookie(null);
-                                setDraftExpiresInput("");
+                                setEditingCookieKey(null)
+                                setDraftCookie(null)
+                                setDraftExpiresInput("")
                               }
                               void patchModel(cookieJar, {
-                                cookies: cookieJar.cookies.filter(
-                                  (c2: Cookie) => cookieKey(c2) !== key,
-                                ),
-                              });
+                                cookies: cookieJar.cookies.filter((c2: Cookie) => cookieKey(c2) !== key)
+                              })
                             }}
                           />
                         </TableCell>
                       </TableRow>
-                    );
+                    )
                   })}
                 </TableBody>
               </Table>
@@ -312,20 +299,20 @@ export const CookieDialog = ({ cookieJarId }: Props) => {
                               {
                                 key: "save",
                                 label: isCreatingCookie ? t("Create") : t("Save"),
-                                onClick: () => editorFormRef.current?.requestSubmit(),
+                                onClick: () => editorFormRef.current?.requestSubmit()
                               },
                               {
                                 key: "cancel",
                                 label: t("Cancel"),
-                                onClick: handleCancelEdit,
-                              },
+                                onClick: handleCancelEdit
+                              }
                             ]
                           : [
                               {
                                 key: "edit",
                                 label: t("Edit"),
-                                onClick: handleEditCookie,
-                              },
+                                onClick: handleEditCookie
+                              }
                             ]
                       }
                       onClose={handleCloseDetails}
@@ -346,57 +333,57 @@ export const CookieDialog = ({ cookieJarId }: Props) => {
         />
       )}
     </div>
-  );
-};
+  )
+}
 
 function CookieDetailsPane({
   children,
   formRef,
   isEditing,
   onSubmit,
-  style,
+  style
 }: {
-  children: ReactNode;
-  formRef: RefObject<HTMLFormElement | null>;
-  isEditing: boolean;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  style: CSSProperties;
+  children: ReactNode
+  formRef: RefObject<HTMLFormElement | null>
+  isEditing: boolean
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  style: CSSProperties
 }) {
-  const className = "grid grid-rows-[auto_minmax(0,1fr)] bg-surface border-t border-border pt-2";
+  const className = "grid grid-rows-[auto_minmax(0,1fr)] bg-surface border-t border-border pt-2"
 
   if (isEditing) {
     return (
       <form ref={formRef} style={style} className={className} onSubmit={onSubmit}>
         {children}
       </form>
-    );
+    )
   }
 
   return (
     <div style={style} className={className}>
       {children}
     </div>
-  );
+  )
 }
 
 CookieDialog.show = (cookieJarId: string | null) => {
-  const cookieJar = jotaiStore.get(cookieJarsAtom)?.find((jar) => jar.id === cookieJarId);
+  const cookieJar = jotaiStore.get(cookieJarsAtom)?.find((jar) => jar.id === cookieJarId)
   if (cookieJar == null) {
     showAlert({
       id: "invalid-jar",
       body: `Failed to find cookie jar for ID: ${cookieJarId}`,
-      title: t("Invalid Cookie Jar"),
-    });
-    return;
+      title: t("Invalid Cookie Jar")
+    })
+    return
   }
 
   showDialog({
     id: "cookies",
     title: t("{{p0}} Cookies", { p0: String(cookieJar.name) }),
     size: "full",
-    render: () => <CookieDialog cookieJarId={cookieJarId} />,
-  });
-};
+    render: () => <CookieDialog cookieJarId={cookieJarId} />
+  })
+}
 
 function CookieDetails({ cookie }: { cookie: Cookie }) {
   return (
@@ -404,38 +391,32 @@ function CookieDetails({ cookie }: { cookie: Cookie }) {
       <KeyValueRows selectable>
         <CookieKeyValueRow label={t("Name")}>{cookie.name}</CookieKeyValueRow>
         <CookieKeyValueRow label={t("Value")} enableCopy copyText={cookie.value}>
-          <pre className="whitespace-pre-wrap break-all">{cookie.value}</pre>
+          <pre className="break-all whitespace-pre-wrap">{cookie.value}</pre>
         </CookieKeyValueRow>
         <CookieKeyValueRow label={t("Domain")}>{cookieDomain(cookie)}</CookieKeyValueRow>
         <CookieKeyValueRow label={t("Path")}>{cookie.path}</CookieKeyValueRow>
         <CookieKeyValueRow label={t("Expires")}>{cookieExpires(cookie)}</CookieKeyValueRow>
         <CookieKeyValueRow label={t("Size")}>{cookieSize(cookie)}</CookieKeyValueRow>
-        <CookieKeyValueRow label={t("HTTP Only")}>
-          {cookie.httpOnly ? t("Yes") : t("No")}
-        </CookieKeyValueRow>
-        <CookieKeyValueRow label={t("Secure")}>
-          {cookie.secure ? t("Yes") : t("No")}
-        </CookieKeyValueRow>
-        {cookie.sameSite && (
-          <CookieKeyValueRow label={t("Same Site")}>{cookie.sameSite}</CookieKeyValueRow>
-        )}
+        <CookieKeyValueRow label={t("HTTP Only")}>{cookie.httpOnly ? t("Yes") : t("No")}</CookieKeyValueRow>
+        <CookieKeyValueRow label={t("Secure")}>{cookie.secure ? t("Yes") : t("No")}</CookieKeyValueRow>
+        {cookie.sameSite && <CookieKeyValueRow label={t("Same Site")}>{cookie.sameSite}</CookieKeyValueRow>}
       </KeyValueRows>
     </div>
-  );
+  )
 }
 
 function CookieEditor({
   cookie,
   expiresInputValue,
   onChange,
-  onExpiresInputChange,
+  onExpiresInputChange
 }: {
-  cookie: Cookie;
-  expiresInputValue: string;
-  onChange: (cookie: Cookie) => void;
-  onExpiresInputChange: (value: string) => void;
+  cookie: Cookie
+  expiresInputValue: string
+  onChange: (cookie: Cookie) => void
+  onExpiresInputChange: (value: string) => void
 }) {
-  const sessionCookie = cookie.expires === "SessionEnd";
+  const sessionCookie = cookie.expires === "SessionEnd"
 
   return (
     <div className="overflow-y-auto">
@@ -450,10 +431,7 @@ function CookieEditor({
           />
         </CookieKeyValueRow>
         <CookieKeyValueRow label={t("Value")}>
-          <CookieTextarea
-            value={cookie.value}
-            onChange={(value) => onChange({ ...cookie, value })}
-          />
+          <CookieTextarea value={cookie.value} onChange={(value) => onChange({ ...cookie, value })} />
         </CookieKeyValueRow>
         <CookieKeyValueRow align="middle" label={t("Domain")}>
           <CookieTextInput
@@ -465,11 +443,7 @@ function CookieEditor({
           />
         </CookieKeyValueRow>
         <CookieKeyValueRow align="middle" label={t("Path")}>
-          <CookieTextInput
-            value={cookie.path}
-            placeholder="/"
-            onChange={(path) => onChange({ ...cookie, path })}
-          />
+          <CookieTextInput value={cookie.path} placeholder="/" onChange={(path) => onChange({ ...cookie, path })} />
         </CookieKeyValueRow>
         <CookieKeyValueRow label={t("Expires")}>
           <div className="grid gap-1">
@@ -478,31 +452,31 @@ function CookieEditor({
               title={t("Session cookie")}
               onChange={(checked) => {
                 if (checked) {
-                  onChange({ ...cookie, expires: "SessionEnd" });
-                  return;
+                  onChange({ ...cookie, expires: "SessionEnd" })
+                  return
                 }
 
                 const expiresInput =
                   cookieExpiresFromInput(expiresInputValue) == null
                     ? defaultCookieExpiresInputValue()
-                    : expiresInputValue;
+                    : expiresInputValue
 
-                onExpiresInputChange(expiresInput);
+                onExpiresInputChange(expiresInput)
                 onChange({
                   ...cookie,
-                  expires: cookieExpiresFromInput(expiresInput)!,
-                });
+                  expires: cookieExpiresFromInput(expiresInput)!
+                })
               }}
             />
             <CookieTextInput
               value={sessionCookie ? "" : expiresInputValue}
               disabled={sessionCookie}
               onChange={(value) => {
-                onExpiresInputChange(value);
+                onExpiresInputChange(value)
 
-                const expires = cookieExpiresFromInput(value);
+                const expires = cookieExpiresFromInput(value)
                 if (expires != null) {
-                  onChange({ ...cookie, expires });
+                  onChange({ ...cookie, expires })
                 }
               }}
             />
@@ -537,23 +511,23 @@ function CookieEditor({
               { label: t("n/a"), value: "" },
               { label: t("Lax"), value: "Lax" },
               { label: t("Strict"), value: "Strict" },
-              { label: t("None"), value: "None" },
+              { label: t("None"), value: "None" }
             ]}
             onChange={(sameSite) =>
               onChange({
                 ...cookie,
-                sameSite: sameSite === "" ? null : (sameSite as Cookie["sameSite"]),
+                sameSite: sameSite === "" ? null : (sameSite as Cookie["sameSite"])
               })
             }
           />
         </CookieKeyValueRow>
       </KeyValueRows>
     </div>
-  );
+  )
 }
 
 function CookieKeyValueRow({ labelClassName, ...props }: ComponentProps<typeof KeyValueRow>) {
-  return <KeyValueRow labelClassName={classNames("w-28", labelClassName)} {...props} />;
+  return <KeyValueRow labelClassName={classNames("w-28", labelClassName)} {...props} />
 }
 
 function CookieTextInput({
@@ -563,15 +537,15 @@ function CookieTextInput({
   pattern,
   placeholder,
   required,
-  value,
+  value
 }: {
-  autoFocus?: boolean;
-  disabled?: boolean;
-  onChange: (value: string) => void;
-  pattern?: string;
-  placeholder?: string;
-  required?: boolean;
-  value: string;
+  autoFocus?: boolean
+  disabled?: boolean
+  onChange: (value: string) => void
+  pattern?: string
+  placeholder?: string
+  required?: boolean
+  value: string
 }) {
   return (
     <input
@@ -587,7 +561,7 @@ function CookieTextInput({
       type="text"
       value={value}
     />
-  );
+  )
 }
 
 function CookieTextarea({ onChange, value }: { onChange: (value: string) => void; value: string }) {
@@ -599,22 +573,22 @@ function CookieTextarea({ onChange, value }: { onChange: (value: string) => void
       onChange={(event) => onChange(event.target.value)}
       value={value}
     />
-  );
+  )
 }
 
-const NEW_COOKIE_KEY = "__new-cookie__";
-const NON_EMPTY_INPUT_PATTERN = ".*\\S.*";
+const NEW_COOKIE_KEY = "__new-cookie__"
+const NON_EMPTY_INPUT_PATTERN = ".*\\S.*"
 const cookieInputClassName = classNames(
-  "x-theme-input w-full min-w-0 min-h-sm rounded-md bg-transparent",
-  "border border-border-subtle outline-hidden",
-  "px-2 text-xs font-mono cursor-text placeholder:text-placeholder",
+  "x-theme-input min-h-sm w-full min-w-0 rounded-md bg-transparent",
+  "border-border-subtle border outline-hidden",
+  "placeholder:text-placeholder cursor-text px-2 font-mono text-xs",
   "focus:border-border-focus invalid:border-danger",
-  "disabled:opacity-disabled disabled:border-dotted",
-);
+  "disabled:opacity-disabled disabled:border-dotted"
+)
 
 function cookieSize(cookie: Cookie) {
-  const encoder = new TextEncoder();
-  return encoder.encode(cookie.name).length + encoder.encode(cookie.value).length;
+  const encoder = new TextEncoder()
+  return encoder.encode(cookie.name).length + encoder.encode(cookie.value).length
 }
 
 function newCookieDraft(): Cookie {
@@ -626,8 +600,8 @@ function newCookieDraft(): Cookie {
     path: "/",
     secure: false,
     httpOnly: false,
-    sameSite: null,
-  };
+    sameSite: null
+  }
 }
 
 function normalizeCookie(cookie: Cookie): Cookie {
@@ -635,103 +609,101 @@ function normalizeCookie(cookie: Cookie): Cookie {
     ...cookie,
     domain: normalizeCookieDomain(cookie.domain),
     name: cookie.name.trim(),
-    path: cookie.path.trim() || "/",
-  };
+    path: cookie.path.trim() || "/"
+  }
 }
 
 function normalizeCookieDomain(domain: Cookie["domain"]): Cookie["domain"] {
   if (domain === "NotPresent" || domain === "Empty") {
-    return domain;
+    return domain
   }
 
   if ("Suffix" in domain) {
-    return { Suffix: domain.Suffix.trim() };
+    return { Suffix: domain.Suffix.trim() }
   }
 
-  return { HostOnly: domain.HostOnly.trim() };
+  return { HostOnly: domain.HostOnly.trim() }
 }
 
 function cookieDomainInputValue(cookie: Cookie) {
-  const domain = cookieDomain(cookie);
-  return domain === "n/a" ? "" : domain;
+  const domain = cookieDomain(cookie)
+  return domain === "n/a" ? "" : domain
 }
 
 function cookieWithDomain(cookie: Cookie, domain: string): Cookie {
-  const trimmedDomain = domain.trim();
+  const trimmedDomain = domain.trim()
   if (trimmedDomain.length === 0) {
-    return { ...cookie, domain: "NotPresent" };
+    return { ...cookie, domain: "NotPresent" }
   }
 
   if (cookie.domain !== "NotPresent" && cookie.domain !== "Empty" && "Suffix" in cookie.domain) {
-    return { ...cookie, domain: { Suffix: trimmedDomain } };
+    return { ...cookie, domain: { Suffix: trimmedDomain } }
   }
 
-  return { ...cookie, domain: { HostOnly: trimmedDomain } };
+  return { ...cookie, domain: { HostOnly: trimmedDomain } }
 }
 
 function cookieExpires(cookie: Cookie) {
   if (cookie.expires === "SessionEnd") {
-    return "Session";
+    return "Session"
   }
 
-  const expiresSeconds = Number(cookie.expires.AtUtc);
+  const expiresSeconds = Number(cookie.expires.AtUtc)
   if (!Number.isFinite(expiresSeconds)) {
-    return cookie.expires.AtUtc;
+    return cookie.expires.AtUtc
   }
 
-  const date = new Date(expiresSeconds * 1000);
-  return formatDate(date, "MMM d, yyyy, h:mm:ss a");
+  const date = new Date(expiresSeconds * 1000)
+  return formatDate(date, "MMM d, yyyy, h:mm:ss a")
 }
 
 function cookieExpiresInputValue(cookie: Cookie) {
   if (cookie.expires === "SessionEnd") {
-    return "";
+    return ""
   }
 
-  const expiresSeconds = Number(cookie.expires.AtUtc);
+  const expiresSeconds = Number(cookie.expires.AtUtc)
   if (!Number.isFinite(expiresSeconds)) {
-    return "";
+    return ""
   }
 
-  return new Date(expiresSeconds * 1000).toISOString();
+  return new Date(expiresSeconds * 1000).toISOString()
 }
 
 function defaultCookieExpiresInputValue() {
-  return new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  return new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
 }
 
 function cookieExpiresFromInput(value: string): Cookie["expires"] | null {
-  const time = new Date(value).getTime();
+  const time = new Date(value).getTime()
   if (!Number.isFinite(time)) {
-    return null;
+    return null
   }
 
-  return { AtUtc: `${Math.floor(time / 1000)}` };
+  return { AtUtc: `${Math.floor(time / 1000)}` }
 }
 
 function cookieMatchesFilter(cookie: Cookie, filter: string) {
-  const query = filter.trim().toLowerCase();
+  const query = filter.trim().toLowerCase()
   if (query.length === 0) {
-    return true;
+    return true
   }
 
-  return [cookie.name, cookie.value, cookieDomain(cookie)].some((value) =>
-    value.toLowerCase().includes(query),
-  );
+  return [cookie.name, cookie.value, cookieDomain(cookie)].some((value) => value.toLowerCase().includes(query))
 }
 
 function cookieKey(cookie: Cookie) {
-  return [cookie.name, cookieDomainKey(cookie.domain), cookie.path].join("|");
+  return [cookie.name, cookieDomainKey(cookie.domain), cookie.path].join("|")
 }
 
 function cookieDomainKey(domain: Cookie["domain"]) {
   if (typeof domain !== "string" && "HostOnly" in domain) {
-    return `HostOnly:${domain.HostOnly}`;
+    return `HostOnly:${domain.HostOnly}`
   }
 
   if (typeof domain !== "string" && "Suffix" in domain) {
-    return `Suffix:${domain.Suffix}`;
+    return `Suffix:${domain.Suffix}`
   }
 
-  return domain;
+  return domain
 }

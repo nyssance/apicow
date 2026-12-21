@@ -1,6 +1,7 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { UncommittedChangesStrategy } from "@yaakapp-internal/git";
-import { showConfirm } from "../../lib/confirm";
+import type { UncommittedChangesStrategy } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
+
+import { showConfirm } from "../../lib/confirm"
 
 export async function promptUncommittedChangesStrategy(): Promise<UncommittedChangesStrategy> {
   const confirmed = await showConfirm({
@@ -8,7 +9,7 @@ export async function promptUncommittedChangesStrategy(): Promise<UncommittedCha
     title: t("Uncommitted Changes"),
     description: t("You have uncommitted changes. Commit or reset your changes before pulling."),
     confirmText: t("Reset and Pull"),
-    color: "danger",
-  });
-  return confirmed ? "reset" : "cancel";
+    color: "danger"
+  })
+  return confirmed ? "reset" : "cancel"
 }

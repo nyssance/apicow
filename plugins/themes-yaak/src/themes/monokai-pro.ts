@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const monokaiPro: Theme = {
   id: "monokai-pro",
@@ -15,14 +15,14 @@ export const monokaiPro: Theme = {
     success: "hsl(90,59%,66%)",
     notice: "hsl(45,100%,70%)",
     warning: "hsl(20,96%,70%)",
-    danger: "hsl(345,100%,69%)",
+    danger: "hsl(345,100%,69%)"
   },
   components: {
     appHeader: {
       surface: "hsl(300,5%,13%)",
       text: "hsl(0,1%,75%)",
       textSubtle: "hsl(300,0%,57%)",
-      textSubtlest: "hsl(300,1%,44%)",
+      textSubtlest: "hsl(300,1%,44%)"
     },
     button: {
       primary: "hsl(250,77%,70%)",
@@ -31,10 +31,10 @@ export const monokaiPro: Theme = {
       success: "hsl(90,59%,59%)",
       notice: "hsl(45,100%,63%)",
       warning: "hsl(20,96%,63%)",
-      danger: "hsl(345,100%,62%)",
-    },
-  },
-};
+      danger: "hsl(345,100%,62%)"
+    }
+  }
+}
 
 export const monokaiProClassic: Theme = {
   id: "monokai-pro-classic",
@@ -51,14 +51,14 @@ export const monokaiProClassic: Theme = {
     success: "hsl(80,76%,53%)",
     notice: "hsl(54,70%,68%)",
     warning: "hsl(32,98%,56%)",
-    danger: "hsl(338,95%,56%)",
+    danger: "hsl(338,95%,56%)"
   },
   components: {
     appHeader: {
       surface: "hsl(72,9%,11%)",
       text: "hsl(202,8%,72%)",
       textSubtle: "hsl(213,4%,48%)",
-      textSubtlest: "hsl(223,6%,44%)",
+      textSubtlest: "hsl(223,6%,44%)"
     },
     button: {
       primary: "hsl(261,100%,68%)",
@@ -67,10 +67,10 @@ export const monokaiProClassic: Theme = {
       success: "hsl(80,76%,48%)",
       notice: "hsl(54,71%,61%)",
       warning: "hsl(32,98%,50%)",
-      danger: "hsl(338,95%,50%)",
-    },
-  },
-};
+      danger: "hsl(338,95%,50%)"
+    }
+  }
+}
 
 export const monokaiProMachine: Theme = {
   id: "monokai-pro-machine",
@@ -87,14 +87,14 @@ export const monokaiProMachine: Theme = {
     success: "hsl(98,67%,69%)",
     notice: "hsl(52,100%,72%)",
     warning: "hsl(28,100%,72%)",
-    danger: "hsl(353,100%,71%)",
+    danger: "hsl(353,100%,71%)"
   },
   components: {
     appHeader: {
       surface: "hsl(196,16%,14%)",
       text: "hsl(202,8%,72%)",
       textSubtle: "hsl(213,4%,48%)",
-      textSubtlest: "hsl(223,6%,44%)",
+      textSubtlest: "hsl(223,6%,44%)"
     },
     button: {
       primary: "hsl(258,86%,72%)",
@@ -103,10 +103,10 @@ export const monokaiProMachine: Theme = {
       success: "hsl(98,67%,62%)",
       notice: "hsl(52,100%,65%)",
       warning: "hsl(28,100%,65%)",
-      danger: "hsl(353,100%,64%)",
-    },
-  },
-};
+      danger: "hsl(353,100%,64%)"
+    }
+  }
+}
 
 export const monokaiProOctagon: Theme = {
   id: "monokai-pro-octagon",
@@ -123,14 +123,14 @@ export const monokaiProOctagon: Theme = {
     success: "hsl(75,60%,61%)",
     notice: "hsl(44,100%,71%)",
     warning: "hsl(23,100%,68%)",
-    danger: "hsl(352,100%,70%)",
+    danger: "hsl(352,100%,70%)"
   },
   components: {
     appHeader: {
       surface: "hsl(235,18%,14%)",
       text: "hsl(202,8%,72%)",
       textSubtle: "hsl(213,4%,48%)",
-      textSubtlest: "hsl(223,6%,44%)",
+      textSubtlest: "hsl(223,6%,44%)"
     },
     button: {
       primary: "hsl(292,26%,63%)",
@@ -139,10 +139,10 @@ export const monokaiProOctagon: Theme = {
       success: "hsl(75,54%,55%)",
       notice: "hsl(44,90%,64%)",
       warning: "hsl(23,90%,61%)",
-      danger: "hsl(352,90%,63%)",
-    },
-  },
-};
+      danger: "hsl(352,90%,63%)"
+    }
+  }
+}
 
 export const monokaiProRistretto: Theme = {
   id: "monokai-pro-ristretto",
@@ -159,14 +159,14 @@ export const monokaiProRistretto: Theme = {
     success: "hsl(88,57%,66%)",
     notice: "hsl(41,92%,70%)",
     warning: "hsl(13,85%,70%)",
-    danger: "hsl(349,97%,70%)",
+    danger: "hsl(349,97%,70%)"
   },
   components: {
     appHeader: {
       surface: "hsl(0,8%,12%)",
       text: "hsl(355,9%,74%)",
       textSubtle: "hsl(354,4%,56%)",
-      textSubtlest: "hsl(353,4%,43%)",
+      textSubtlest: "hsl(353,4%,43%)"
     },
     button: {
       primary: "hsl(239,63%,71%)",
@@ -175,10 +175,10 @@ export const monokaiProRistretto: Theme = {
       success: "hsl(88,57%,59%)",
       notice: "hsl(41,92%,63%)",
       warning: "hsl(13,86%,63%)",
-      danger: "hsl(349,97%,63%)",
-    },
-  },
-};
+      danger: "hsl(349,97%,63%)"
+    }
+  }
+}
 
 export const monokaiProSpectrum: Theme = {
   id: "monokai-pro-spectrum",
@@ -195,14 +195,14 @@ export const monokaiProSpectrum: Theme = {
     success: "hsl(133,54%,66%)",
     notice: "hsl(51,96%,69%)",
     warning: "hsl(23,98%,66%)",
-    danger: "hsl(343,96%,68%)",
+    danger: "hsl(343,96%,68%)"
   },
   components: {
     appHeader: {
       surface: "hsl(0,0%,10%)",
       text: "hsl(264,7%,73%)",
       textSubtle: "hsl(266,3%,55%)",
-      textSubtlest: "hsl(264,2%,41%)",
+      textSubtlest: "hsl(264,2%,41%)"
     },
     button: {
       primary: "hsl(247,61%,65%)",
@@ -211,7 +211,7 @@ export const monokaiProSpectrum: Theme = {
       success: "hsl(133,54%,59%)",
       notice: "hsl(51,96%,62%)",
       warning: "hsl(23,98%,59%)",
-      danger: "hsl(343,96%,61%)",
-    },
-  },
-};
+      danger: "hsl(343,96%,61%)"
+    }
+  }
+}

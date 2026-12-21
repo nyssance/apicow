@@ -1,16 +1,16 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { GenericCompletionOption } from "@yaakapp-internal/plugins";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { GenericCompletionOption } from "@yaakapp-internal/plugins"
 
 export const headerNames: (GenericCompletionOption | string)[] = [
   {
     type: "constant",
     label: "Content-Type",
-    info: "The original media type of the resource (prior to any content encoding applied for sending)",
+    info: "The original media type of the resource (prior to any content encoding applied for sending)"
   },
   {
     type: "constant",
     label: "Content-Length",
-    info: "The size of the message body, in bytes, sent to the recipient",
+    info: "The size of the message body, in bytes, sent to the recipient"
   },
   {
     type: "constant",
@@ -20,7 +20,7 @@ export const headerNames: (GenericCompletionOption | string)[] = [
       "The server uses content negotiation to select one of the proposals and informs " +
       "the client of the choice with the Content-Type response header. Browsers set required " +
       "values for this header based on the context of the request. For example, a browser uses " +
-      "different values in a request when fetching a CSS stylesheet, image, video, or a script.",
+      "different values in a request when fetching a CSS stylesheet, image, video, or a script."
   },
   {
     type: "constant",
@@ -28,7 +28,7 @@ export const headerNames: (GenericCompletionOption | string)[] = [
     info:
       "The content encoding (usually a compression algorithm) that the client can understand. " +
       "The server uses content negotiation to select one of the proposals and informs the client " +
-      "of that choice with the Content-Encoding response header.",
+      "of that choice with the Content-Encoding response header."
   },
   {
     type: "constant",
@@ -36,12 +36,12 @@ export const headerNames: (GenericCompletionOption | string)[] = [
     info:
       "The natural language and locale that the client prefers. The server uses content " +
       "negotiation to select one of the proposals and informs the client of the choice with " +
-      "the Content-Language response header.",
+      "the Content-Language response header."
   },
   {
     type: "constant",
     label: t("Authorization"),
-    info: "Provide credentials that authenticate a user agent with a server, allowing access to a protected resource.",
+    info: "Provide credentials that authenticate a user agent with a server, allowing access to a protected resource."
   },
   "Cache-Control",
   "Cookie",
@@ -67,5 +67,5 @@ export const headerNames: (GenericCompletionOption | string)[] = [
   "User-Agent",
   "Upgrade",
   "Via",
-  "Warning",
-];
+  "Warning"
+]

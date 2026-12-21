@@ -1,5 +1,5 @@
-import type { Extension, TransactionSpec } from "@codemirror/state";
-import { EditorSelection, EditorState, Transaction } from "@codemirror/state";
+import type { Extension, TransactionSpec } from "@codemirror/state"
+import { EditorSelection, EditorState, Transaction } from "@codemirror/state"
 
 /**
  * A CodeMirror extension that forces single-line input by stripping
@@ -15,33 +15,31 @@ import { EditorSelection, EditorState, Transaction } from "@codemirror/state";
  * @returns A CodeMirror extension that enforces single-line editing.
  */
 export function singleLineExtensions(): Extension {
-  return EditorState.transactionFilter.of(
-    (tr: Transaction): TransactionSpec | readonly TransactionSpec[] => {
-      if (!tr.isUserEvent("input") || tr.isUserEvent("input.type.compose")) return tr;
+  return EditorState.transactionFilter.of((tr: Transaction): TransactionSpec | readonly TransactionSpec[] => {
+    if (!tr.isUserEvent("input") || tr.isUserEvent("input.type.compose")) return tr
 
-      const changes: { from: number; to: number; insert: string }[] = [];
+    const changes: { from: number; to: number; insert: string }[] = []
 
-      tr.changes.iterChanges((_fromA, toA, fromB, _toB, inserted) => {
-        let insert = "";
-        for (const line of inserted.iterLines()) {
-          insert += line.replace(/\n/g, "");
-        }
+    tr.changes.iterChanges((_fromA, toA, fromB, _toB, inserted) => {
+      let insert = ""
+      for (const line of inserted.iterLines()) {
+        insert += line.replace(/\n/g, "")
+      }
 
-        if (insert !== inserted.toString()) {
-          changes.push({ from: fromB, to: toA, insert });
-        }
-      });
+      if (insert !== inserted.toString()) {
+        changes.push({ from: fromB, to: toA, insert })
+      }
+    })
 
-      const lastChange = changes[changes.length - 1];
-      if (lastChange == null) return tr;
+    const lastChange = changes[changes.length - 1]
+    if (lastChange == null) return tr
 
-      const selection = EditorSelection.cursor(lastChange.from + lastChange.insert.length);
+    const selection = EditorSelection.cursor(lastChange.from + lastChange.insert.length)
 
-      return {
-        changes,
-        selection,
-        userEvent: tr.annotation(Transaction.userEvent) ?? undefined,
-      };
-    },
-  );
+    return {
+      changes,
+      selection,
+      userEvent: tr.annotation(Transaction.userEvent) ?? undefined
+    }
+  })
 }

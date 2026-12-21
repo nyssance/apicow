@@ -1,53 +1,50 @@
-import { syntaxTree } from "@codemirror/language";
-import type { Range } from "@codemirror/state";
-import type { DecorationSet, ViewUpdate } from "@codemirror/view";
-import { Decoration, EditorView, ViewPlugin, WidgetType } from "@codemirror/view";
+import { syntaxTree } from "@codemirror/language"
+import type { Range } from "@codemirror/state"
+import type { DecorationSet, ViewUpdate } from "@codemirror/view"
+import { Decoration, EditorView, ViewPlugin, WidgetType } from "@codemirror/view"
 
 class PathPlaceholderWidget extends WidgetType {
-  readonly #clickListenerCallback: () => void;
+  readonly #clickListenerCallback: () => void
 
-  readonly rawText: string;
-  readonly startPos: number;
-  readonly onClick: () => void;
+  readonly rawText: string
+  readonly startPos: number
+  readonly onClick: () => void
 
   constructor(rawText: string, startPos: number, onClick: () => void) {
-    super();
-    this.rawText = rawText;
-    this.startPos = startPos;
-    this.onClick = onClick;
+    super()
+    this.rawText = rawText
+    this.startPos = startPos
+    this.onClick = onClick
     this.#clickListenerCallback = () => {
-      this.onClick?.();
-    };
+      this.onClick?.()
+    }
   }
 
   override eq(other: PathPlaceholderWidget) {
-    return this.startPos === other.startPos && this.rawText === other.rawText;
+    return this.startPos === other.startPos && this.rawText === other.rawText
   }
 
   toDOM() {
-    const elt = document.createElement("span");
-    elt.className = "x-theme-templateTag x-theme-templateTag--secondary template-tag";
-    elt.textContent = this.rawText;
-    elt.addEventListener("click", this.#clickListenerCallback);
-    return elt;
+    const elt = document.createElement("span")
+    elt.className = "x-theme-templateTag x-theme-templateTag--secondary template-tag"
+    elt.textContent = this.rawText
+    elt.addEventListener("click", this.#clickListenerCallback)
+    return elt
   }
 
   override destroy(dom: HTMLElement) {
-    dom.removeEventListener("click", this.#clickListenerCallback);
-    super.destroy(dom);
+    dom.removeEventListener("click", this.#clickListenerCallback)
+    super.destroy(dom)
   }
 
   override ignoreEvent() {
-    return false;
+    return false
   }
 }
 
-function pathParameters(
-  view: EditorView,
-  onClickPathParameter: (name: string) => void,
-): DecorationSet {
-  const widgets: Range<Decoration>[] = [];
-  const tree = syntaxTree(view.state);
+function pathParameters(view: EditorView, onClickPathParameter: (name: string) => void): DecorationSet {
+  const widgets: Range<Decoration>[] = []
+  const tree = syntaxTree(view.state)
   for (const { from, to } of view.visibleRanges) {
     tree.iterate({
       from,
@@ -56,54 +53,54 @@ function pathParameters(
         if (node.name === "Text") {
           // Find the `url` node and then jump into it to find the placeholders
           for (let i = node.from; i < node.to; i++) {
-            const innerTree = tree.resolveInner(i);
+            const innerTree = tree.resolveInner(i)
             if (innerTree.node.name === "url") {
               innerTree.node.cursor().iterate((node) => {
-                if (node.name !== "Placeholder") return;
-                const globalFrom = node.from;
-                const globalTo = node.to;
-                const rawText = view.state.doc.sliceString(globalFrom, globalTo);
-                const onClick = () => onClickPathParameter(rawText);
-                const widget = new PathPlaceholderWidget(rawText, globalFrom, onClick);
-                const deco = Decoration.replace({ widget, inclusive: false });
-                widgets.push(deco.range(globalFrom, globalTo));
-              });
-              break;
+                if (node.name !== "Placeholder") return
+                const globalFrom = node.from
+                const globalTo = node.to
+                const rawText = view.state.doc.sliceString(globalFrom, globalTo)
+                const onClick = () => onClickPathParameter(rawText)
+                const widget = new PathPlaceholderWidget(rawText, globalFrom, onClick)
+                const deco = Decoration.replace({ widget, inclusive: false })
+                widgets.push(deco.range(globalFrom, globalTo))
+              })
+              break
             }
           }
         }
-      },
-    });
+      }
+    })
   }
 
   // Widgets must be sorted start to end
-  widgets.sort((a, b) => a.from - b.from);
+  widgets.sort((a, b) => a.from - b.from)
 
-  return Decoration.set(widgets);
+  return Decoration.set(widgets)
 }
 
 export function pathParametersPlugin(onClickPathParameter: (name: string) => void) {
   return ViewPlugin.fromClass(
     class {
-      decorations: DecorationSet;
+      decorations: DecorationSet
 
       constructor(view: EditorView) {
-        this.decorations = pathParameters(view, onClickPathParameter);
+        this.decorations = pathParameters(view, onClickPathParameter)
       }
 
       update(update: ViewUpdate) {
-        this.decorations = pathParameters(update.view, onClickPathParameter);
+        this.decorations = pathParameters(update.view, onClickPathParameter)
       }
     },
     {
       decorations(v) {
-        return v.decorations;
+        return v.decorations
       },
       provide(plugin) {
         return EditorView.atomicRanges.of((view) => {
-          return view.plugin(plugin)?.decorations || Decoration.none;
-        });
-      },
-    },
-  );
+          return view.plugin(plugin)?.decorations || Decoration.none
+        })
+      }
+    }
+  )
 }

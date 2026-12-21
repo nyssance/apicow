@@ -1,12 +1,13 @@
-import { LanguageSupport, LRLanguage } from "@codemirror/language";
-import { parser } from "./timeline";
+import { LanguageSupport, LRLanguage } from "@codemirror/language"
+
+import { parser } from "./timeline"
 
 export const timelineLanguage = LRLanguage.define({
   name: "timeline",
   parser,
-  languageData: {},
-});
+  languageData: {}
+})
 
 export function timeline() {
-  return new LanguageSupport(timelineLanguage);
+  return new LanguageSupport(timelineLanguage)
 }

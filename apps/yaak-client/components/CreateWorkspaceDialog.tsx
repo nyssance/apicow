@@ -1,32 +1,33 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { gitMutations } from "@yaakapp-internal/git";
-import type { WorkspaceMeta } from "@yaakapp-internal/models";
-import { createGlobalModel, updateModel } from "@yaakapp-internal/models";
-import { VStack, Label } from "@yaakapp-internal/ui";
-import { useId, useState } from "react";
-import { router } from "../lib/router";
-import { setupOrConfigureEncryption } from "../lib/setupOrConfigureEncryption";
-import { rpc } from "../lib/rpc";
-import { showErrorToast } from "../lib/toast";
-import { Checkbox } from "./core/Checkbox";
-import { DialogFooter } from "./core/Dialog";
-import { PlainInput } from "./core/PlainInput";
-import { EncryptionHelp } from "./EncryptionHelp";
-import { gitCallbacks } from "./git/callbacks";
-import { SyncToFilesystemSetting } from "./SyncToFilesystemSetting";
+import { gitMutations } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { WorkspaceMeta } from "@yaakapp-internal/models"
+import { createGlobalModel, updateModel } from "@yaakapp-internal/models"
+import { Label, VStack } from "@yaakapp-internal/ui"
+import { useId, useState } from "react"
+
+import { router } from "../lib/router"
+import { rpc } from "../lib/rpc"
+import { setupOrConfigureEncryption } from "../lib/setupOrConfigureEncryption"
+import { showErrorToast } from "../lib/toast"
+import { Checkbox } from "./core/Checkbox"
+import { DialogFooter } from "./core/Dialog"
+import { PlainInput } from "./core/PlainInput"
+import { EncryptionHelp } from "./EncryptionHelp"
+import { gitCallbacks } from "./git/callbacks"
+import { SyncToFilesystemSetting } from "./SyncToFilesystemSetting"
 
 interface Props {
-  hide: () => void;
+  hide: () => void
 }
 
 export function CreateWorkspaceDialog({ hide }: Props) {
-  const [name, setName] = useState<string>("");
+  const [name, setName] = useState<string>("")
   const [syncConfig, setSyncConfig] = useState<{
-    filePath: string | null;
-    initGit?: boolean;
-  }>({ filePath: null, initGit: false });
-  const [setupEncryption, setSetupEncryption] = useState<boolean>(false);
-  const formId = useId();
+    filePath: string | null
+    initGit?: boolean
+  }>({ filePath: null, initGit: false })
+  const [setupEncryption, setSetupEncryption] = useState<boolean>(false)
+  const formId = useId()
   return (
     <VStack
       as="form"
@@ -34,19 +35,19 @@ export function CreateWorkspaceDialog({ hide }: Props) {
       space={3}
       alignItems="start"
       onSubmit={async (e) => {
-        e.preventDefault();
-        const workspaceId = await createGlobalModel({ model: "workspace", name });
-        if (workspaceId == null) return;
+        e.preventDefault()
+        const workspaceId = await createGlobalModel({ model: "workspace", name })
+        if (workspaceId == null) return
 
         // Do getWorkspaceMeta instead of naively creating one because it might have
         // been created already when the store refreshes the workspace meta after
         const workspaceMeta = await rpc<WorkspaceMeta>("cmd_get_workspace_meta", {
-          workspaceId,
-        });
+          workspaceId
+        })
         await updateModel({
           ...workspaceMeta,
-          settingSyncDir: syncConfig.filePath,
-        });
+          settingSyncDir: syncConfig.filePath
+        })
 
         if (syncConfig.initGit && syncConfig.filePath) {
           gitMutations(syncConfig.filePath, gitCallbacks(syncConfig.filePath))
@@ -55,42 +56,34 @@ export function CreateWorkspaceDialog({ hide }: Props) {
               showErrorToast({
                 id: "git-init-error",
                 title: t("Error initializing Git"),
-                message: String(err),
-              });
-            });
+                message: String(err)
+              })
+            })
         }
 
         // Navigate to workspace
         await router.navigate({
           to: "/workspaces/$workspaceId",
-          params: { workspaceId },
-        });
+          params: { workspaceId }
+        })
 
-        hide();
+        hide()
 
         if (setupEncryption) {
-          setupOrConfigureEncryption();
+          setupOrConfigureEncryption()
         }
       }}
     >
       <PlainInput required label={t("Name")} defaultValue={name} onChange={setName} />
 
-      <SyncToFilesystemSetting
-        onChange={setSyncConfig}
-        onCreateNewWorkspace={hide}
-        value={syncConfig}
-      />
+      <SyncToFilesystemSetting onChange={setSyncConfig} onCreateNewWorkspace={hide} value={syncConfig} />
       <div>
         <Label htmlFor={null} help={<EncryptionHelp />}>
           {t("Workspace encryption")}
         </Label>
-        <Checkbox
-          checked={setupEncryption}
-          onChange={setSetupEncryption}
-          title={t("Enable Encryption")}
-        />
+        <Checkbox checked={setupEncryption} onChange={setSetupEncryption} title={t("Enable Encryption")} />
       </div>
       <DialogFooter actions={[{ label: t("Create Workspace"), color: "primary", form: formId }]} />
     </VStack>
-  );
+  )
 }

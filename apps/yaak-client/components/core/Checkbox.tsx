@@ -1,18 +1,18 @@
-import { HStack, Icon, IconTooltip } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import type { ReactNode } from "react";
+import { HStack, Icon, IconTooltip } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import type { ReactNode } from "react"
 
 export interface CheckboxProps {
-  checked: boolean | "indeterminate";
-  title: ReactNode;
-  onChange: (checked: boolean) => void;
-  className?: string;
-  disabled?: boolean;
-  inputWrapperClassName?: string;
-  hideLabel?: boolean;
-  fullWidth?: boolean;
-  help?: ReactNode;
-  size?: "sm" | "md";
+  checked: boolean | "indeterminate"
+  title: ReactNode
+  onChange: (checked: boolean) => void
+  className?: string
+  disabled?: boolean
+  inputWrapperClassName?: string
+  hideLabel?: boolean
+  fullWidth?: boolean
+  help?: ReactNode
+  size?: "sm" | "md"
 }
 
 export function Checkbox({
@@ -25,30 +25,25 @@ export function Checkbox({
   hideLabel,
   fullWidth,
   help,
-  size = "sm",
+  size = "sm"
 }: CheckboxProps) {
   return (
-    <HStack
-      as="label"
-      alignItems="center"
-      space={2}
-      className={classNames(className, "text-text mr-auto")}
-    >
-      <div className={classNames(inputWrapperClassName, "x-theme-input", "relative flex mr-0.5")}>
+    <HStack as="label" alignItems="center" space={2} className={classNames(className, "text-text mr-auto")}>
+      <div className={classNames(inputWrapperClassName, "x-theme-input", "relative mr-0.5 flex")}>
         <input
           aria-hidden
           className={classNames(
-            "appearance-none shrink-0 border border-border",
-            size === "sm" && "w-4 h-4",
-            size === "md" && "w-5 h-5",
-            "rounded-sm outline-hidden ring-0",
+            "border-border shrink-0 appearance-none border",
+            size === "sm" && "h-4 w-4",
+            size === "md" && "h-5 w-5",
+            "rounded-sm ring-0 outline-hidden",
             !disabled && "hocus:border-border-focus hocus:bg-focus/[5%]",
-            disabled && "border-dotted",
+            disabled && "border-dotted"
           )}
           type="checkbox"
           disabled={disabled}
           onChange={() => {
-            onChange(checked === "indeterminate" ? true : !checked);
+            onChange(checked === "indeterminate" ? true : !checked)
           }}
         />
         <div className="absolute inset-0 flex items-center justify-center">
@@ -60,13 +55,9 @@ export function Checkbox({
         </div>
       </div>
       {!hideLabel && (
-        <div
-          className={classNames("text-sm", fullWidth && "w-full", disabled && "opacity-disabled")}
-        >
-          {title}
-        </div>
+        <div className={classNames("text-sm", fullWidth && "w-full", disabled && "opacity-disabled")}>{title}</div>
       )}
       {help && <IconTooltip content={help} />}
     </HStack>
-  );
+  )
 }

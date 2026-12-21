@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const cobalt2: Theme = {
   id: "cobalt2",
@@ -16,23 +16,23 @@ export const cobalt2: Theme = {
     success: "#3AD900",
     notice: "#FFEE80",
     warning: "#FF9D00",
-    danger: "#FF628C",
+    danger: "#FF628C"
   },
   components: {
     sidebar: {
       surface: "#13283a",
-      border: "#102332",
+      border: "#102332"
     },
     input: {
-      border: "#1f4561",
+      border: "#1f4561"
     },
     appHeader: {
       surface: "#13283a",
-      border: "#112636",
+      border: "#112636"
     },
     responsePane: {
       surface: "#13283a",
-      border: "#112636",
+      border: "#112636"
     },
     button: {
       primary: "#ffc600",
@@ -41,7 +41,7 @@ export const cobalt2: Theme = {
       success: "#3AD900",
       notice: "#ecdc6a",
       warning: "#FF9D00",
-      danger: "#FF628C",
-    },
-  },
-};
+      danger: "#FF628C"
+    }
+  }
+}

@@ -10,7 +10,10 @@
     { "name": "Users" },
     { "name": "Posts" },
     { "name": "Todos" },
-    { "name": "Auth", "description": "Two ways to stay logged in: a bearer token you send yourself, or a session cookie the cookie jar sends for you." }
+    {
+      "name": "Auth",
+      "description": "Two ways to stay logged in: a bearer token you send yourself, or a session cookie the cookie jar sends for you."
+    }
   ],
   "paths": {
     "/users": {
@@ -97,10 +100,7 @@
         "tags": ["Posts"],
         "operationId": "listPosts",
         "summary": "List posts",
-        "parameters": [
-          { "$ref": "#/components/parameters/UserId" },
-          { "$ref": "#/components/parameters/Limit" }
-        ],
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }, { "$ref": "#/components/parameters/Limit" }],
         "responses": {
           "200": {
             "description": "Matching posts",

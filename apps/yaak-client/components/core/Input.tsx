@@ -1,4 +1,4 @@
-import { t } from "@yaakapp-internal/lib/i18n";
+import { t } from "@yaakapp-internal/lib/i18n"
 import {
   HStack,
   Icon,
@@ -7,37 +7,28 @@ import {
   Input as BaseUiInput,
   type InputHandle,
   type InputProps as BaseUiInputProps,
-  useStateWithDeps,
-} from "@yaakapp-internal/ui";
-import type { CodeEditorProps } from "@yaakapp-internal/ui/editor";
-import classNames from "classnames";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { createFastMutation } from "../../hooks/useFastMutation";
-import { useIsEncryptionEnabled } from "../../hooks/useIsEncryptionEnabled";
-import { copyToClipboard } from "../../lib/copy";
-import {
-  analyzeTemplate,
-  convertTemplateToInsecure,
-  convertTemplateToSecure,
-} from "../../lib/encryption";
-import {
-  setupOrConfigureEncryption,
-  withEncryptionEnabled,
-} from "../../lib/setupOrConfigureEncryption";
-import { Button } from "./Button";
-import type { DropdownItem } from "./Dropdown";
-import { Dropdown } from "./Dropdown";
-import type { EditorProps } from "./Editor/Editor";
-import type { GenericCompletion } from "./Editor/genericCompletion";
-import { Editor } from "./Editor/LazyEditor";
-import { IconButton } from "./IconButton";
+  useStateWithDeps
+} from "@yaakapp-internal/ui"
+import type { CodeEditorProps } from "@yaakapp-internal/ui/editor"
+import classNames from "classnames"
+import { useCallback, useEffect, useMemo, useRef } from "react"
 
-export type { InputHandle };
+import { createFastMutation } from "../../hooks/useFastMutation"
+import { useIsEncryptionEnabled } from "../../hooks/useIsEncryptionEnabled"
+import { copyToClipboard } from "../../lib/copy"
+import { analyzeTemplate, convertTemplateToInsecure, convertTemplateToSecure } from "../../lib/encryption"
+import { setupOrConfigureEncryption, withEncryptionEnabled } from "../../lib/setupOrConfigureEncryption"
+import { Button } from "./Button"
+import type { DropdownItem } from "./Dropdown"
+import { Dropdown } from "./Dropdown"
+import type { EditorProps } from "./Editor/Editor"
+import type { GenericCompletion } from "./Editor/genericCompletion"
+import { Editor } from "./Editor/LazyEditor"
+import { IconButton } from "./IconButton"
 
-export type InputProps = Omit<
-  BaseUiInputProps,
-  "language" | "extensions" | "renderEditor" | "renderOptionsPicker"
-> &
+export type { InputHandle }
+
+export type InputProps = Omit<BaseUiInputProps, "language" | "extensions" | "renderEditor" | "renderOptionsPicker"> &
   Pick<
     EditorProps,
     | "language"
@@ -53,16 +44,16 @@ export type InputProps = Omit<
      * wanting the affordance (the URL bar completes from history, and a chevron there would be
      * noise). Renders nothing when there are no options to show.
      */
-    showOptionsPicker?: boolean;
-  };
+    showOptionsPicker?: boolean
+  }
 
 export function Input({ type, ...props }: InputProps) {
   // If it's a password and template functions are supported (ie. secure(...)) then
   // use the encrypted input component.
   if (type === "password" && props.autocompleteFunctions) {
-    return <EncryptionInput {...props} />;
+    return <EncryptionInput {...props} />
   }
-  return <BaseInput type={type} {...props} />;
+  return <BaseInput type={type} {...props} />
 }
 
 function BaseInput({
@@ -87,27 +78,16 @@ function BaseInput({
         forcedEnvironmentId={forcedEnvironmentId}
       />
     ),
-    [
-      language,
-      autocomplete,
-      autocompleteFunctions,
-      autocompleteVariables,
-      extraExtensions,
-      forcedEnvironmentId,
-    ],
-  );
+    [language, autocomplete, autocompleteFunctions, autocompleteVariables, extraExtensions, forcedEnvironmentId]
+  )
 
-  const pickerOptions = showOptionsPicker && !props.disabled ? (autocomplete?.options ?? []) : [];
+  const pickerOptions = showOptionsPicker && !props.disabled ? (autocomplete?.options ?? []) : []
   const renderOptionsPicker =
     pickerOptions.length > 0
-      ? (insert: (value: string) => void) => (
-          <OptionsPickerDropdown options={pickerOptions} onSelect={insert} />
-        )
-      : undefined;
+      ? (insert: (value: string) => void) => <OptionsPickerDropdown options={pickerOptions} onSelect={insert} />
+      : undefined
 
-  return (
-    <BaseUiInput {...props} renderEditor={renderEditor} renderOptionsPicker={renderOptionsPicker} />
-  );
+  return <BaseUiInput {...props} renderEditor={renderEditor} renderOptionsPicker={renderOptionsPicker} />
 }
 
 /**
@@ -122,19 +102,19 @@ function BaseInput({
  */
 function OptionsPickerDropdown({
   options,
-  onSelect,
+  onSelect
 }: {
-  options: GenericCompletion[];
-  onSelect: (value: string) => void;
+  options: GenericCompletion[]
+  onSelect: (value: string) => void
 }) {
   const items = useMemo<DropdownItem[]>(
     () =>
       options.map((o) => ({
         label: o.label,
-        onSelect: () => onSelect(typeof o.apply === "string" ? o.apply : o.label),
+        onSelect: () => onSelect(typeof o.apply === "string" ? o.apply : o.label)
       })),
-    [options, onSelect],
-  );
+    [options, onSelect]
+  )
 
   return (
     <Dropdown items={items}>
@@ -144,13 +124,13 @@ function OptionsPickerDropdown({
         size="xs"
         icon="chevron_down"
         title={t("Show suggestions")}
-        className="mr-0.5 h-auto! my-0.5 text-text-subtlest @max-[24rem]:hidden"
+        className="text-text-subtlest my-0.5 mr-0.5 h-auto! @max-[24rem]:hidden"
       />
     </Dropdown>
-  );
+  )
 }
 
-type PasswordFieldType = "text" | "encrypted";
+type PasswordFieldType = "text" | "encrypted"
 
 function EncryptionInput({
   defaultValue,
@@ -161,42 +141,42 @@ function EncryptionInput({
   setRef,
   ...props
 }: InputProps) {
-  const isEncryptionEnabled = useIsEncryptionEnabled();
+  const isEncryptionEnabled = useIsEncryptionEnabled()
   const [state, setState] = useStateWithDeps<{
-    fieldType: PasswordFieldType;
-    value: string | null;
-    security: ReturnType<typeof analyzeTemplate> | null;
-    obscured: boolean;
-    error: string | null;
+    fieldType: PasswordFieldType
+    value: string | null
+    security: ReturnType<typeof analyzeTemplate> | null
+    obscured: boolean
+    error: string | null
   }>(
     {
       fieldType: isEncryptionEnabled ? "encrypted" : "text",
       value: null,
       security: null,
       obscured: true,
-      error: null,
+      error: null
     },
-    [ogForceUpdateKey],
-  );
+    [ogForceUpdateKey]
+  )
 
-  const forceUpdateKey = `${ogForceUpdateKey}::${state.fieldType}::${state.value === null}`;
-  const inputRef = useRef<InputHandle>(null);
+  const forceUpdateKey = `${ogForceUpdateKey}::${state.fieldType}::${state.value === null}`
+  const inputRef = useRef<InputHandle>(null)
 
   useEffect(() => {
     if (state.value != null) {
       // We already configured it
-      return;
+      return
     }
 
-    const security = analyzeTemplate(defaultValue ?? "");
+    const security = analyzeTemplate(defaultValue ?? "")
     if (analyzeTemplate(defaultValue ?? "") === "global_secured") {
       // Lazily update value to decrypted representation
       templateToInsecure.mutate(defaultValue ?? "", {
         onSuccess: (value) => {
-          setState({ fieldType: "encrypted", security, value, obscured: true, error: null });
+          setState({ fieldType: "encrypted", security, value, obscured: true, error: null })
           // We're calling this here because we want the input to be fully initialized so the caller
           // can do stuff like change the selection.
-          requestAnimationFrame(() => setRef?.(inputRef.current));
+          requestAnimationFrame(() => setRef?.(inputRef.current))
         },
         onError: (value) => {
           setState({
@@ -204,14 +184,14 @@ function EncryptionInput({
             security,
             value: null,
             error: String(value),
-            obscured: true,
-          });
-        },
-      });
+            obscured: true
+          })
+        }
+      })
     } else if (isEncryptionEnabled && !defaultValue) {
       // Default to encrypted field for new encrypted inputs
-      setState({ fieldType: "encrypted", security, value: "", obscured: true, error: null });
-      requestAnimationFrame(() => setRef?.(inputRef.current));
+      setState({ fieldType: "encrypted", security, value: "", obscured: true, error: null })
+      requestAnimationFrame(() => setRef?.(inputRef.current))
     } else if (isEncryptionEnabled) {
       // Don't obscure plain text when encryption is enabled
       setState({
@@ -219,9 +199,9 @@ function EncryptionInput({
         security,
         value: defaultValue ?? "",
         obscured: false,
-        error: null,
-      });
-      requestAnimationFrame(() => setRef?.(inputRef.current));
+        error: null
+      })
+      requestAnimationFrame(() => setRef?.(inputRef.current))
     } else {
       // Don't obscure plain text when encryption is disabled
       setState({
@@ -229,57 +209,57 @@ function EncryptionInput({
         security,
         value: defaultValue ?? "",
         obscured: true,
-        error: null,
-      });
-      requestAnimationFrame(() => setRef?.(inputRef.current));
+        error: null
+      })
+      requestAnimationFrame(() => setRef?.(inputRef.current))
     }
-  }, [defaultValue, isEncryptionEnabled, setRef, setState, state.value]);
+  }, [defaultValue, isEncryptionEnabled, setRef, setState, state.value])
 
   const handleChange = useCallback(
     (value: string, fieldType: PasswordFieldType) => {
       if (fieldType === "encrypted") {
-        templateToSecure.mutate(value, { onSuccess: (value) => onChange?.(value) });
+        templateToSecure.mutate(value, { onSuccess: (value) => onChange?.(value) })
       } else {
-        onChange?.(value);
+        onChange?.(value)
       }
       setState((s) => {
         // We can't analyze when encrypted because we don't have the raw value, so assume it's secured
-        const security = fieldType === "encrypted" ? "global_secured" : analyzeTemplate(value);
+        const security = fieldType === "encrypted" ? "global_secured" : analyzeTemplate(value)
         // Reset obscured value when the field type is being changed
-        const obscured = fieldType === s.fieldType ? s.obscured : fieldType !== "text";
-        return { fieldType, value, security, obscured, error: s.error };
-      });
+        const obscured = fieldType === s.fieldType ? s.obscured : fieldType !== "text"
+        return { fieldType, value, security, obscured, error: s.error }
+      })
     },
-    [onChange, setState],
-  );
+    [onChange, setState]
+  )
 
   const handleInputChange = useCallback(
     (value: string) => {
       if (state.fieldType != null) {
-        handleChange(value, state.fieldType);
+        handleChange(value, state.fieldType)
       }
     },
-    [handleChange, state],
-  );
+    [handleChange, state]
+  )
 
   const setInputRef = useCallback((h: InputHandle | null) => {
-    inputRef.current = h;
-  }, []);
+    inputRef.current = h
+  }, [])
 
   const handleFieldTypeChange = useCallback(
     (newFieldType: PasswordFieldType) => {
-      const { value, fieldType } = state;
+      const { value, fieldType } = state
       if (value == null || fieldType === newFieldType) {
-        return;
+        return
       }
 
       withEncryptionEnabled(async () => {
-        const newValue = await convertTemplateToInsecure(value);
-        handleChange(newValue, newFieldType);
-      });
+        const newValue = await convertTemplateToInsecure(value)
+        handleChange(newValue, newFieldType)
+      })
     },
-    [handleChange, state],
-  );
+    [handleChange, state]
+  )
 
   const dropdownItems = useMemo<DropdownItem[]>(
     () => [
@@ -287,51 +267,44 @@ function EncryptionInput({
         label: state.obscured ? t("Show") : t("Hide"),
         disabled: isEncryptionEnabled && state.fieldType === "text",
         leftSlot: <Icon icon={state.obscured ? "eye" : "eye_closed"} />,
-        onSelect: () => setState((s) => ({ ...s, obscured: !s.obscured })),
+        onSelect: () => setState((s) => ({ ...s, obscured: !s.obscured }))
       },
       {
         label: t("Copy"),
         leftSlot: <Icon icon="copy" />,
         hidden: !state.value,
-        onSelect: () => copyToClipboard(state.value ?? ""),
+        onSelect: () => copyToClipboard(state.value ?? "")
       },
       { type: "separator" },
       {
         label: state.fieldType === "text" ? t("Encrypt Field") : t("Decrypt Field"),
         leftSlot: <Icon icon={state.fieldType === "text" ? "lock" : "lock_open"} />,
-        onSelect: () => handleFieldTypeChange(state.fieldType === "text" ? "encrypted" : "text"),
-      },
+        onSelect: () => handleFieldTypeChange(state.fieldType === "text" ? "encrypted" : "text")
+      }
     ],
-    [
-      handleFieldTypeChange,
-      isEncryptionEnabled,
-      setState,
-      state.fieldType,
-      state.obscured,
-      state.value,
-    ],
-  );
+    [handleFieldTypeChange, isEncryptionEnabled, setState, state.fieldType, state.obscured, state.value]
+  )
 
-  let tint: InputProps["tint"];
+  let tint: InputProps["tint"]
   if (!isEncryptionEnabled) {
-    tint = undefined;
+    tint = undefined
   } else if (state.fieldType === "encrypted") {
-    tint = "info";
+    tint = "info"
   } else if (state.security === "local_secured") {
-    tint = "secondary";
+    tint = "secondary"
   } else if (state.security === "insecure") {
-    tint = "notice";
+    tint = "notice"
   }
 
   const rightSlot = useMemo(() => {
-    let icon: IconProps["icon"];
+    let icon: IconProps["icon"]
     if (isEncryptionEnabled) {
-      icon = state.security === "insecure" ? "shield_off" : "shield_check";
+      icon = state.security === "insecure" ? "shield_off" : "shield_check"
     } else {
-      icon = state.obscured ? "eye_closed" : "eye";
+      icon = state.obscured ? "eye_closed" : "eye"
     }
     return (
-      <HStack className="h-auto m-0.5">
+      <HStack className="m-0.5 h-auto">
         <Dropdown items={dropdownItems}>
           <Button
             size="sm"
@@ -339,9 +312,9 @@ function EncryptionInput({
             color={tint}
             aria-label={t("Configure encryption")}
             className={classNames(
-              "flex items-center justify-center h-full! px-1!",
+              "flex h-full! items-center justify-center px-1!",
               "opacity-70", // Makes it a bit subtler
-              props.disabled && "opacity-disabled!",
+              props.disabled && "opacity-disabled!"
             )}
           >
             <HStack space={0.5}>
@@ -351,10 +324,10 @@ function EncryptionInput({
           </Button>
         </Dropdown>
       </HStack>
-    );
-  }, [dropdownItems, isEncryptionEnabled, props.disabled, state.obscured, state.security, tint]);
+    )
+  }, [dropdownItems, isEncryptionEnabled, props.disabled, state.obscured, state.security, tint])
 
-  const type = state.obscured ? "password" : "text";
+  const type = state.obscured ? "password" : "text"
 
   if (state.error) {
     return (
@@ -365,12 +338,12 @@ function EncryptionInput({
         className="text-sm"
         rightSlot={<IconTooltip tabIndex={-1} content={state.error} icon="alert_triangle" />}
         onClick={() => {
-          setupOrConfigureEncryption();
+          setupOrConfigureEncryption()
         }}
       >
         {state.error.replace(/^Render Error: /i, "")}
       </Button>
-    );
+    )
   }
 
   return (
@@ -389,16 +362,16 @@ function EncryptionInput({
       className="pr-1.5" // To account for encryption dropdown
       {...props}
     />
-  );
+  )
 }
 
 const templateToSecure = createFastMutation({
   mutationKey: ["template-to-secure"],
-  mutationFn: convertTemplateToSecure,
-});
+  mutationFn: convertTemplateToSecure
+})
 
 const templateToInsecure = createFastMutation({
   mutationKey: ["template-to-insecure"],
   mutationFn: convertTemplateToInsecure,
-  disableToastError: true,
-});
+  disableToastError: true
+})

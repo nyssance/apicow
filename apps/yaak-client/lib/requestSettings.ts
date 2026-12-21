@@ -1,7 +1,7 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { AnyModel, Workspace } from "@yaakapp-internal/models";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { AnyModel, Workspace } from "@yaakapp-internal/models"
 
-type ModelType = AnyModel["model"];
+type ModelType = AnyModel["model"]
 
 type WorkspaceRequestSettings = Pick<
   Workspace,
@@ -12,28 +12,26 @@ type WorkspaceRequestSettings = Pick<
   | "settingSendCookies"
   | "settingStoreCookies"
   | "settingValidateCertificates"
->;
+>
 
-type ModelForType<T extends ModelType> = Extract<AnyModel, { model: T }>;
+type ModelForType<T extends ModelType> = Extract<AnyModel, { model: T }>
 
 type ModelTypeWithSetting<K extends RequestSettingKey> = {
-  [M in ModelType]: K extends keyof ModelForType<M> ? M : never;
-}[ModelType];
+  [M in ModelType]: K extends keyof ModelForType<M> ? M : never
+}[ModelType]
 
 export type RequestSettingDefinition<K extends RequestSettingKey = RequestSettingKey> = {
-  defaultValue: WorkspaceRequestSettings[K];
-  description: string;
-  modelKey: K;
-  models: readonly ModelTypeWithSetting<K>[];
-  title: string;
-};
+  defaultValue: WorkspaceRequestSettings[K]
+  description: string
+  modelKey: K
+  models: readonly ModelTypeWithSetting<K>[]
+  title: string
+}
 
-export type RequestSettingKey = keyof WorkspaceRequestSettings;
+export type RequestSettingKey = keyof WorkspaceRequestSettings
 
-function defineRequestSetting<const K extends RequestSettingKey>(
-  setting: RequestSettingDefinition<K>,
-) {
-  return setting;
+function defineRequestSetting<const K extends RequestSettingKey>(setting: RequestSettingDefinition<K>) {
+  return setting
 }
 
 export const SETTING_REQUEST_TIMEOUT = defineRequestSetting({
@@ -41,62 +39,60 @@ export const SETTING_REQUEST_TIMEOUT = defineRequestSetting({
   description: t("Maximum request duration in milliseconds. Set to 0 to disable."),
   modelKey: "settingRequestTimeout",
   models: ["workspace", "folder", "http_request"],
-  title: t("Request Timeout"),
-});
+  title: t("Request Timeout")
+})
 
 export const SETTING_REQUEST_MESSAGE_SIZE = defineRequestSetting({
   defaultValue: 64 * 1024 * 1024,
   description: t("Maximum gRPC or WebSocket message size in MB. Set to 0 to disable."),
   modelKey: "settingRequestMessageSize",
   models: ["workspace", "folder", "websocket_request", "grpc_request"],
-  title: t("Message Size Limit"),
-});
+  title: t("Message Size Limit")
+})
 
 export const SETTING_VALIDATE_CERTIFICATES = defineRequestSetting({
   defaultValue: true,
   description: t("When disabled, skip validation of server certificates."),
   modelKey: "settingValidateCertificates",
   models: ["workspace", "folder", "http_request", "websocket_request", "grpc_request"],
-  title: t("Validate TLS certificates"),
-});
+  title: t("Validate TLS certificates")
+})
 
 export const SETTING_FOLLOW_REDIRECTS = defineRequestSetting({
   defaultValue: true,
   description: t("Follow HTTP redirects automatically."),
   modelKey: "settingFollowRedirects",
   models: ["workspace", "folder", "http_request"],
-  title: t("Follow redirects"),
-});
+  title: t("Follow redirects")
+})
 
 export const SETTING_HTTP_VERSION = defineRequestSetting({
   defaultValue: "auto",
-  description: t(
-    "Force HTTP/1.1 or HTTP/2 for servers that don't negotiate the version correctly.",
-  ),
+  description: t("Force HTTP/1.1 or HTTP/2 for servers that don't negotiate the version correctly."),
   modelKey: "settingHttpVersion",
   models: ["workspace", "folder", "http_request"],
-  title: t("HTTP version"),
-});
+  title: t("HTTP version")
+})
 
 export const SETTING_SEND_COOKIES = defineRequestSetting({
   defaultValue: true,
   description: t("Attach matching cookies from the active cookie jar to outgoing requests."),
   modelKey: "settingSendCookies",
   models: ["workspace", "folder", "http_request", "websocket_request"],
-  title: t("Automatically send cookies"),
-});
+  title: t("Automatically send cookies")
+})
 
 export const SETTING_STORE_COOKIES = defineRequestSetting({
   defaultValue: true,
   description: t("Save cookies from Set-Cookie response headers to the active cookie jar."),
   modelKey: "settingStoreCookies",
   models: ["workspace", "folder", "http_request", "websocket_request"],
-  title: t("Automatically store cookies"),
-});
+  title: t("Automatically store cookies")
+})
 
 export function modelSupportsSetting<K extends RequestSettingKey>(
   model: Pick<AnyModel, "model">,
-  setting: RequestSettingDefinition<K>,
+  setting: RequestSettingDefinition<K>
 ) {
-  return setting.models.some((modelType) => modelType === model.model);
+  return setting.models.some((modelType) => modelType === model.model)
 }

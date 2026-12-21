@@ -1,4 +1,4 @@
-import type { PluginDefinition } from "@yaakapp/api";
+import type { PluginDefinition } from "@yaakapp/api"
 
 export const plugin: PluginDefinition = {
   authentication: {
@@ -10,21 +10,21 @@ export const plugin: PluginDefinition = {
         type: "text",
         name: "username",
         label: "Username",
-        optional: true,
+        optional: true
       },
       {
         type: "text",
         name: "password",
         label: "Password",
         optional: true,
-        password: true,
-      },
+        password: true
+      }
     ],
     async onApply(_ctx, { values }) {
-      const username = values.username ?? "";
-      const password = values.password ?? "";
-      const value = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
-      return { setHeaders: [{ name: "Authorization", value }] };
-    },
-  },
-};
+      const username = values.username ?? ""
+      const password = values.password ?? ""
+      const value = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`
+      return { setHeaders: [{ name: "Authorization", value }] }
+    }
+  }
+}

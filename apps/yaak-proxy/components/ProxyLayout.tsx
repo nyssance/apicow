@@ -1,34 +1,32 @@
-import { HeaderSize, IconButton, SidebarLayout, SplitLayout } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { useAtom, useAtomValue } from "jotai";
-import { useState } from "react";
-import { useLocalStorage } from "react-use";
-import { flowLayoutAtom } from "../lib/atoms";
-import { getOsType } from "../lib/tauri";
-import { FlowDetail } from "./FlowDetail";
-import { FlowList } from "./FlowList";
-import { ProxyStatus } from "./ProxyStatus";
-import { filteredExchangesAtom, selectedSidebarLabelAtom, Sidebar } from "./Sidebar";
+import { HeaderSize, IconButton, SidebarLayout, SplitLayout } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtom, useAtomValue } from "jotai"
+import { useState } from "react"
+import { useLocalStorage } from "react-use"
+
+import { flowLayoutAtom } from "../lib/atoms"
+import { getOsType } from "../lib/tauri"
+import { FlowDetail } from "./FlowDetail"
+import { FlowList } from "./FlowList"
+import { ProxyStatus } from "./ProxyStatus"
+import { filteredExchangesAtom, selectedSidebarLabelAtom, Sidebar } from "./Sidebar"
 
 export function ProxyLayout() {
-  const os = getOsType();
-  const exchanges = useAtomValue(filteredExchangesAtom);
-  const title = useAtomValue(selectedSidebarLabelAtom);
-  const [flowLayout, setFlowLayout] = useAtom(flowLayoutAtom);
-  const [sidebarWidth, setSidebarWidth] = useLocalStorage("sidebar_width", 250);
-  const [sidebarHidden, setSidebarHidden] = useLocalStorage("sidebar_hidden", false);
-  const [floatingSidebarHidden, setFloatingSidebarHidden] = useLocalStorage(
-    "floating_sidebar_hidden",
-    true,
-  );
-  const [floating, setFloating] = useState(false);
-  const isHidden = floating ? (floatingSidebarHidden ?? true) : (sidebarHidden ?? false);
+  const os = getOsType()
+  const exchanges = useAtomValue(filteredExchangesAtom)
+  const title = useAtomValue(selectedSidebarLabelAtom)
+  const [flowLayout, setFlowLayout] = useAtom(flowLayoutAtom)
+  const [sidebarWidth, setSidebarWidth] = useLocalStorage("sidebar_width", 250)
+  const [sidebarHidden, setSidebarHidden] = useLocalStorage("sidebar_hidden", false)
+  const [floatingSidebarHidden, setFloatingSidebarHidden] = useLocalStorage("floating_sidebar_hidden", true)
+  const [floating, setFloating] = useState(false)
+  const isHidden = floating ? (floatingSidebarHidden ?? true) : (sidebarHidden ?? false)
 
   return (
     <div
       className={classNames(
-        "h-full w-full grid grid-rows-[auto_minmax(0,1fr)]",
-        os === "linux" && "border border-border-subtle",
+        "grid h-full w-full grid-rows-[auto_minmax(0,1fr)]",
+        os === "linux" && "border-border-subtle border"
       )}
     >
       <HeaderSize
@@ -40,8 +38,8 @@ export function ProxyLayout() {
         interfaceScale={1}
         className="x-theme-appHeader bg-surface"
       >
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center w-full h-full pointer-events-none">
-          <div className="flex items-center pl-1 pointer-events-auto">
+        <div className="pointer-events-none grid h-full w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center">
+          <div className="pointer-events-auto flex items-center pl-1">
             <IconButton
               size="sm"
               title="Toggle sidebar"
@@ -49,16 +47,16 @@ export function ProxyLayout() {
               iconColor="secondary"
               onClick={() => {
                 if (floating) {
-                  setFloatingSidebarHidden(!floatingSidebarHidden);
+                  setFloatingSidebarHidden(!floatingSidebarHidden)
                 } else {
-                  setSidebarHidden(!sidebarHidden);
+                  setSidebarHidden(!sidebarHidden)
                 }
               }}
             />
           </div>
           <div
             data-tauri-drag-region
-            className="pointer-events-none flex items-center justify-center gap-2 text-sm px-2 min-w-0"
+            className="pointer-events-none flex min-w-0 items-center justify-center gap-2 px-2 text-sm"
           >
             <span className="truncate">{title}</span>
             <span className="text-text-subtlest shrink-0">
@@ -73,9 +71,7 @@ export function ProxyLayout() {
               title={`Change to ${flowLayout === "horizontal" ? "vertical" : "horizontal"} layout`}
               size="sm"
               iconColor="secondary"
-              onClick={() =>
-                setFlowLayout((prev) => (prev === "horizontal" ? "vertical" : "horizontal"))
-              }
+              onClick={() => setFlowLayout((prev) => (prev === "horizontal" ? "vertical" : "horizontal"))}
             />
           </div>
         </div>
@@ -93,8 +89,8 @@ export function ProxyLayout() {
             <div
               className={classNames(
                 "x-theme-sidebar",
-                "h-full bg-surface border-r border-border-subtle",
-                "grid grid-rows-[auto_1fr]",
+                "bg-surface border-border-subtle h-full border-r",
+                "grid grid-rows-[auto_1fr]"
               )}
             >
               <HeaderSize
@@ -127,12 +123,7 @@ export function ProxyLayout() {
           layout={flowLayout}
           defaultRatio={0.55}
           firstSlot={({ style, orientation }) => (
-            <FlowList
-              flows={exchanges}
-              sideBySide={orientation === "horizontal"}
-              style={style}
-              className="pt-1"
-            />
+            <FlowList flows={exchanges} sideBySide={orientation === "horizontal"} style={style} className="pt-1" />
           )}
           secondSlot={({ style, orientation }) => (
             <FlowDetail style={style} sideBySide={orientation === "horizontal"} />
@@ -140,5 +131,5 @@ export function ProxyLayout() {
         />
       </SidebarLayout>
     </div>
-  );
+  )
 }

@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const materialOcean: Theme = {
   id: "material-ocean",
@@ -16,20 +16,20 @@ export const materialOcean: Theme = {
     success: "hsl(84, 60%, 73%)",
     notice: "hsl(43, 100%, 70%)",
     warning: "hsl(14, 85%, 70%)",
-    danger: "hsl(1, 77%, 59%)",
+    danger: "hsl(1, 77%, 59%)"
   },
   components: {
     sidebar: {
       surface: "hsl(230, 25%, 12%)",
-      border: "hsl(230, 20%, 18%)",
+      border: "hsl(230, 20%, 18%)"
     },
     appHeader: {
       surface: "hsl(230, 25%, 10%)",
-      border: "hsl(230, 20%, 16%)",
+      border: "hsl(230, 20%, 16%)"
     },
     responsePane: {
       surface: "hsl(230, 25%, 12%)",
-      border: "hsl(230, 20%, 18%)",
+      border: "hsl(230, 20%, 18%)"
     },
     button: {
       primary: "hsl(262, 100%, 68%)",
@@ -37,7 +37,7 @@ export const materialOcean: Theme = {
       success: "hsl(84, 60%, 66%)",
       notice: "hsl(43, 100%, 63%)",
       warning: "hsl(14, 85%, 63%)",
-      danger: "hsl(1, 77%, 52%)",
-    },
-  },
-};
+      danger: "hsl(1, 77%, 52%)"
+    }
+  }
+}

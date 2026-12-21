@@ -1,44 +1,42 @@
-import { useQuery } from "@tanstack/react-query";
-import type {
-  GetTemplateFunctionSummaryResponse,
-  TemplateFunction,
-} from "@yaakapp-internal/plugins";
-import { atom, useAtomValue, useSetAtom } from "jotai";
-import { useMemo, useState } from "react";
-import type { TwigCompletionOption } from "../components/core/Editor/twig/completion";
-import { rpc } from "../lib/rpc";
-import { usePluginsKey } from "./usePlugins";
+import { useQuery } from "@tanstack/react-query"
+import type { GetTemplateFunctionSummaryResponse, TemplateFunction } from "@yaakapp-internal/plugins"
+import { atom, useAtomValue, useSetAtom } from "jotai"
+import { useMemo, useState } from "react"
 
-const templateFunctionsAtom = atom<TemplateFunction[]>([]);
+import type { TwigCompletionOption } from "../components/core/Editor/twig/completion"
+import { rpc } from "../lib/rpc"
+import { usePluginsKey } from "./usePlugins"
+
+const templateFunctionsAtom = atom<TemplateFunction[]>([])
 
 export function useTemplateFunctionCompletionOptions(
   onClick: (fn: TemplateFunction, ragTag: string, pos: number) => void,
-  enabled: boolean,
+  enabled: boolean
 ) {
-  const templateFunctions = useAtomValue(templateFunctionsAtom);
+  const templateFunctions = useAtomValue(templateFunctionsAtom)
   return useMemo<TwigCompletionOption[]>(() => {
     if (!enabled) {
-      return [];
+      return []
     }
     return templateFunctions.map((fn) => {
-      const argsLabel = fn.args.length > 0 ? "…" : "";
+      const argsLabel = fn.args.length > 0 ? "…" : ""
       const fn2: TwigCompletionOption = {
         type: "function",
         onClick: (rawTag: string, startPos: number) => onClick(fn, rawTag, startPos),
         label: `${fn.name}(${argsLabel})`,
         invalid: false,
         value: null,
-        ...fn,
-      };
-      return fn2;
-    });
-  }, [enabled, onClick, templateFunctions]);
+        ...fn
+      }
+      return fn2
+    })
+  }, [enabled, onClick, templateFunctions])
 }
 
 export function useSubscribeTemplateFunctions() {
-  const pluginsKey = usePluginsKey();
-  const [numFns, setNumFns] = useState<number>(0);
-  const setAtom = useSetAtom(templateFunctionsAtom);
+  const pluginsKey = usePluginsKey()
+  const [numFns, setNumFns] = useState<number>(0)
+  const setAtom = useSetAtom(templateFunctionsAtom)
 
   useQuery({
     queryKey: ["template_functions", pluginsKey],
@@ -49,13 +47,11 @@ export function useSubscribeTemplateFunctions() {
     refetchInterval: numFns > 0 ? Number.POSITIVE_INFINITY : 1000,
     refetchOnMount: true,
     queryFn: async () => {
-      const result = await rpc<GetTemplateFunctionSummaryResponse[]>(
-        "cmd_template_function_summaries",
-      );
-      setNumFns(result.length);
-      const functions = result.flatMap((r) => r.functions) ?? [];
-      setAtom(functions);
-      return functions;
-    },
-  });
+      const result = await rpc<GetTemplateFunctionSummaryResponse[]>("cmd_template_function_summaries")
+      setNumFns(result.length)
+      const functions = result.flatMap((r) => r.functions) ?? []
+      setAtom(functions)
+      return functions
+    }
+  })
 }

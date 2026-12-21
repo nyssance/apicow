@@ -1,14 +1,9 @@
-import { formatSize } from "@yaakapp-internal/lib/formatSize";
-import type { Flow } from "@yaakapp-internal/proxy-lib";
-import {
-  DetailsBanner,
-  formatMillis,
-  HeadersTable,
-  KeyValueRow,
-  KeyValueRows,
-} from "@yaakapp-internal/ui";
-import { useMemo } from "react";
-import { EmptyState } from "./FlowBodyViewer";
+import { formatSize } from "@yaakapp-internal/lib/formatSize"
+import type { Flow } from "@yaakapp-internal/proxy-lib"
+import { DetailsBanner, formatMillis, HeadersTable, KeyValueRow, KeyValueRows } from "@yaakapp-internal/ui"
+import { useMemo } from "react"
+
+import { EmptyState } from "./FlowBodyViewer"
 
 const startedFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -18,24 +13,22 @@ const startedFormat = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
   second: "2-digit",
   fractionalSecondDigits: 3,
-  timeZoneName: "short",
-});
+  timeZoneName: "short"
+})
 
-const bytesFormat = new Intl.NumberFormat("en-US");
+const bytesFormat = new Intl.NumberFormat("en-US")
 
 export function FlowHeaders({ flow }: { flow: Flow }) {
   const versions =
     flow.upstreamHttpVersion == null
       ? `${flow.clientHttpVersion} from the app`
-      : `${flow.clientHttpVersion} from the app, ${flow.upstreamHttpVersion} to the server`;
+      : `${flow.clientHttpVersion} from the app, ${flow.upstreamHttpVersion} to the server`
 
   return (
-    <div className="overflow-auto h-full pb-4 gap-y-3 flex flex-col pr-0.5">
+    <div className="flex h-full flex-col gap-y-3 overflow-auto pr-0.5 pb-4">
       <DetailsBanner defaultOpen storageKey="flow.info" summary={<h2>Info</h2>}>
         <KeyValueRows>
-          <KeyValueRow label="Started">
-            {startedFormat.format(new Date(`${flow.startedAt}Z`))}
-          </KeyValueRow>
+          <KeyValueRow label="Started">{startedFormat.format(new Date(`${flow.startedAt}Z`))}</KeyValueRow>
           <KeyValueRow label="URL">{flow.url}</KeyValueRow>
           <KeyValueRow label="Remote Address">{flow.remoteAddr ?? <Missing />}</KeyValueRow>
           <KeyValueRow label="Version">{versions}</KeyValueRow>
@@ -51,9 +44,7 @@ export function FlowHeaders({ flow }: { flow: Flow }) {
           <KeyValueRow label="Size">
             <span>
               {formatSize(flow.requestSize)} sent, {formatSize(flow.responseSize)} received{" "}
-              <span className="text-text-subtlest">
-                ({bytesFormat.format(flow.responseSize)} B)
-              </span>
+              <span className="text-text-subtlest">({bytesFormat.format(flow.responseSize)} B)</span>
             </span>
           </KeyValueRow>
         </KeyValueRows>
@@ -72,18 +63,18 @@ export function FlowHeaders({ flow }: { flow: Flow }) {
         storageKey="flow.response_headers"
       />
     </div>
-  );
+  )
 }
 
 export function FlowQuery({ flow }: { flow: Flow }) {
-  const params = useMemo(() => queryParams(flow.url), [flow.url]);
+  const params = useMemo(() => queryParams(flow.url), [flow.url])
 
   if (params.length === 0) {
-    return <EmptyState>No query parameters</EmptyState>;
+    return <EmptyState>No query parameters</EmptyState>
   }
 
   return (
-    <div className="overflow-auto h-full pb-4">
+    <div className="h-full overflow-auto pb-4">
       <KeyValueRows>
         {params.map(([name, value], i) => (
           // oxlint-disable-next-line react/no-array-index-key -- a name can repeat
@@ -93,17 +84,17 @@ export function FlowQuery({ flow }: { flow: Flow }) {
         ))}
       </KeyValueRows>
     </div>
-  );
+  )
 }
 
 export function queryParams(url: string): [string, string][] {
   try {
-    return [...new URL(url).searchParams.entries()];
+    return [...new URL(url).searchParams.entries()]
   } catch {
-    return [];
+    return []
   }
 }
 
 function Missing() {
-  return <span className="text-text-subtlest">--</span>;
+  return <span className="text-text-subtlest">--</span>
 }

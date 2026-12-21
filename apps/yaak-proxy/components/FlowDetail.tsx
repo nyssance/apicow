@@ -1,5 +1,5 @@
-import { formatSize } from "@yaakapp-internal/lib/formatSize";
-import type { Flow } from "@yaakapp-internal/proxy-lib";
+import { formatSize } from "@yaakapp-internal/lib/formatSize"
+import type { Flow } from "@yaakapp-internal/proxy-lib"
 import {
   Banner,
   Button,
@@ -12,43 +12,41 @@ import {
   Icon,
   SizeTag,
   type TabButtonRenderProps,
-  type TabItem,
   TabContent,
-  Tabs,
-} from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { atom, useAtomValue } from "jotai";
-import type { CSSProperties } from "react";
-import { useMemo, useState } from "react";
-import { selectedFlowIdAtom } from "../lib/atoms";
-import { findHeader, mimeEssence } from "../lib/body";
-import { statusReason } from "../lib/statusReason";
-import { flowsAtom } from "../lib/store";
-import { EmptyState, FlowBodyViewer, useFlowBody } from "./FlowBodyViewer";
-import { FlowHeaders, FlowQuery, queryParams } from "./FlowHeaders";
+  type TabItem,
+  Tabs
+} from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { atom, useAtomValue } from "jotai"
+import type { CSSProperties } from "react"
+import { useMemo, useState } from "react"
+
+import { selectedFlowIdAtom } from "../lib/atoms"
+import { findHeader, mimeEssence } from "../lib/body"
+import { statusReason } from "../lib/statusReason"
+import { flowsAtom } from "../lib/store"
+import { EmptyState, FlowBodyViewer, useFlowBody } from "./FlowBodyViewer"
+import { FlowHeaders, FlowQuery, queryParams } from "./FlowHeaders"
 
 const selectedFlowAtom = atom((get) => {
-  const id = get(selectedFlowIdAtom);
-  return id == null ? null : (get(flowsAtom).find((f) => f.id === id) ?? null);
-});
+  const id = get(selectedFlowIdAtom)
+  return id == null ? null : (get(flowsAtom).find((f) => f.id === id) ?? null)
+})
 
-const TAB_RESPONSE = "response";
-const TAB_REQUEST = "request";
-const TAB_HEADERS = "headers";
-const TAB_QUERY = "query";
+const TAB_RESPONSE = "response"
+const TAB_REQUEST = "request"
+const TAB_HEADERS = "headers"
+const TAB_QUERY = "query"
 
 export function FlowDetail({ style, sideBySide }: { style?: CSSProperties; sideBySide: boolean }) {
-  const flow = useAtomValue(selectedFlowAtom);
+  const flow = useAtomValue(selectedFlowAtom)
 
   return (
-    <div
-      style={style}
-      className={classNames("min-h-0 min-w-0 pb-2", sideBySide ? "pr-2 pt-2" : "px-2")}
-    >
+    <div style={style} className={classNames("min-h-0 min-w-0 pb-2", sideBySide ? "pt-2 pr-2" : "px-2")}>
       <div
         className={classNames(
           "x-theme-responsePane",
-          "h-full bg-surface rounded-md border border-border-subtle overflow-hidden",
+          "bg-surface border-border-subtle h-full overflow-hidden rounded-md border"
         )}
       >
         {flow == null ? (
@@ -67,16 +65,16 @@ export function FlowDetail({ style, sideBySide }: { style?: CSSProperties; sideB
         )}
       </div>
     </div>
-  );
+  )
 }
 
 function FlowPane({ flow }: { flow: Flow }) {
-  const [pretty, setPretty] = useState(true);
-  const responseBody = useFlowBody(flow, "response", flow.responseTruncated);
+  const [pretty, setPretty] = useState(true)
+  const responseBody = useFlowBody(flow, "response", flow.responseTruncated)
   // Failed before any response; an error after the headers is a body cut short mid-way.
-  const noResponse = flow.error != null && flow.status == null;
-  const mime = mimeEssence(findHeader(flow.responseHeaders, "content-type"));
-  const queryCount = useMemo(() => queryParams(flow.url).length, [flow.url]);
+  const noResponse = flow.error != null && flow.status == null
+  const mime = mimeEssence(findHeader(flow.responseHeaders, "content-type"))
+  const queryCount = useMemo(() => queryParams(flow.url).length, [flow.url])
 
   const tabs = useMemo<TabItem[]>(
     () => [
@@ -91,47 +89,34 @@ function FlowPane({ flow }: { flow: Flow }) {
             prettyLabel={mime === "text/html" ? "Preview" : "Response"}
             allowRaw={!mime?.startsWith("image/")}
           />
-        ),
+        )
       },
       {
         value: TAB_REQUEST,
         label: "Request",
-        rightSlot: flow.requestSize > 0 ? <CountBadge count={true} /> : null,
+        rightSlot: flow.requestSize > 0 ? <CountBadge count={true} /> : null
       },
       {
         value: TAB_HEADERS,
         label: "Headers",
-        rightSlot: (
-          <CountBadge
-            count={flow.requestHeaders.length}
-            count2={flow.responseHeaders.length}
-            showZero
-          />
-        ),
+        rightSlot: <CountBadge count={flow.requestHeaders.length} count2={flow.responseHeaders.length} showZero />
       },
       {
         value: TAB_QUERY,
         label: "Query",
-        rightSlot: <CountBadge count={queryCount} showZero />,
-      },
+        rightSlot: <CountBadge count={queryCount} showZero />
+      }
     ],
-    [
-      pretty,
-      mime,
-      flow.requestSize,
-      flow.requestHeaders.length,
-      flow.responseHeaders.length,
-      queryCount,
-    ],
-  );
+    [pretty, mime, flow.requestSize, flow.requestHeaders.length, flow.responseHeaders.length, queryCount]
+  )
 
   return (
-    <div className="h-full w-full grid grid-rows-[auto_minmax(0,1fr)] grid-cols-1">
+    <div className="grid h-full w-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
       <div
         className={classNames(
-          "grid grid-cols-[auto_minmax(4rem,1fr)] items-center h-sm -mb-1.5",
-          "cursor-default select-none whitespace-nowrap w-full px-3",
-          "overflow-x-auto font-mono text-sm text-text-subtle hide-scrollbars",
+          "h-sm -mb-1.5 grid grid-cols-[auto_minmax(4rem,1fr)] items-center",
+          "w-full cursor-default px-3 whitespace-nowrap select-none",
+          "text-text-subtle hide-scrollbars overflow-x-auto font-mono text-sm"
         )}
       >
         <HStack space={2} className="w-full shrink-0">
@@ -164,39 +149,30 @@ function FlowPane({ flow }: { flow: Flow }) {
         {flow.responseTruncated ? (
           <span
             className={classNames(
-              "justify-self-end flex items-center gap-1.5 h-5 px-2.5 ml-3 rounded-full",
-              "border border-notice/50 text-notice font-sans text-xs",
+              "ml-3 flex h-5 items-center gap-1.5 justify-self-end rounded-full px-2.5",
+              "border-notice/50 text-notice border font-sans text-xs"
             )}
           >
             <Icon icon="scissors" size="xs" />
-            {responseBody.data == null
-              ? "Body cut"
-              : `First ${formatSize(responseBody.data.storedSize)} kept`}
+            {responseBody.data == null ? "Body cut" : `First ${formatSize(responseBody.data.storedSize)} kept`}
           </span>
         ) : (
           <span />
         )}
       </div>
 
-      <div className="overflow-hidden flex flex-col min-h-0">
+      <div className="flex min-h-0 flex-col overflow-hidden">
         {flow.error != null && (
           <Banner color="danger" className="mx-3 mt-1 shrink-0 font-mono text-sm">
             {flow.error}
           </Banner>
         )}
-        <Tabs
-          tabs={tabs}
-          label="Flow"
-          className="ml-3 mr-3 mb-3 min-h-0 flex-1"
-          tabListClassName="mt-0.5 -mb-1.5"
-        >
+        <Tabs tabs={tabs} label="Flow" className="mr-3 mb-3 ml-3 min-h-0 flex-1" tabListClassName="mt-0.5 -mb-1.5">
           <TabContent value={TAB_RESPONSE}>
             {noResponse ? (
               <EmptyState>
                 <div className="text-text-subtle mb-1">No response</div>
-                <div className="text-xs">
-                  The request never got a response. The Request tab has what the app sent.
-                </div>
+                <div className="text-xs">The request never got a response. The Request tab has what the app sent.</div>
               </EmptyState>
             ) : (
               <FlowBodyViewer flow={flow} which="response" pretty={pretty} />
@@ -214,50 +190,43 @@ function FlowPane({ flow }: { flow: Flow }) {
         </Tabs>
       </div>
     </div>
-  );
+  )
 }
 
 interface ViewModeButtonProps {
-  buttonProps: TabButtonRenderProps["buttonProps"];
-  isActive: boolean;
-  pretty: boolean;
-  onChangePretty: (pretty: boolean) => void;
-  prettyLabel: string;
-  allowRaw: boolean;
+  buttonProps: TabButtonRenderProps["buttonProps"]
+  isActive: boolean
+  pretty: boolean
+  onChangePretty: (pretty: boolean) => void
+  prettyLabel: string
+  allowRaw: boolean
 }
 
 /** The client's Response tab: a click on the active tab opens its view menu */
-function ViewModeButton({
-  buttonProps,
-  isActive,
-  pretty,
-  onChangePretty,
-  prettyLabel,
-  allowRaw,
-}: ViewModeButtonProps) {
-  const showPretty = pretty || !allowRaw;
+function ViewModeButton({ buttonProps, isActive, pretty, onChangePretty, prettyLabel, allowRaw }: ViewModeButtonProps) {
+  const showPretty = pretty || !allowRaw
   const items: DropdownItem[] = [
     {
       label: prettyLabel,
       leftSlot: <CheckMark visible={showPretty} />,
-      onSelect: () => onChangePretty(true),
+      onSelect: () => onChangePretty(true)
     },
     {
       label: `${prettyLabel} (Raw)`,
       hidden: !allowRaw,
       leftSlot: <CheckMark visible={!showPretty} />,
-      onSelect: () => onChangePretty(false),
-    },
-  ];
+      onSelect: () => onChangePretty(false)
+    }
+  ]
 
   return (
     <Dropdown items={items}>
       <Button
         {...buttonProps}
         onClick={(e) => {
-          if (isActive) return;
-          e.preventDefault();
-          buttonProps.onClick?.(e);
+          if (isActive) return
+          e.preventDefault()
+          buttonProps.onClick?.(e)
         }}
         rightSlot={
           <Icon
@@ -270,24 +239,24 @@ function ViewModeButton({
         {showPretty ? prettyLabel : "Raw"}
       </Button>
     </Dropdown>
-  );
+  )
 }
 
 function CheckMark({ visible }: { visible: boolean }) {
-  return <Icon icon={visible ? "check" : "empty"} size="sm" />;
+  return <Icon icon={visible ? "check" : "empty"} size="sm" />
 }
 
 function Keys({ keys }: { keys: string[] }) {
   return (
-    <span className="flex gap-1 justify-end">
+    <span className="flex justify-end gap-1">
       {keys.map((k) => (
         <kbd
           key={k}
-          className="min-w-5 h-5 px-1 grid place-items-center rounded-sm border border-border-subtle font-sans text-xs text-text-subtle"
+          className="border-border-subtle text-text-subtle grid h-5 min-w-5 place-items-center rounded-sm border px-1 font-sans text-xs"
         >
           {k}
         </kbd>
       ))}
     </span>
-  );
+  )
 }

@@ -1,49 +1,40 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type {
-  Folder,
-  GrpcRequest,
-  HttpRequest,
-  WebsocketRequest,
-  Workspace,
-} from "@yaakapp-internal/models";
-import { patchModel } from "@yaakapp-internal/models";
-import { HStack, Icon, InlineCode } from "@yaakapp-internal/ui";
-import { useCallback } from "react";
-import { openFolderSettings } from "../commands/openFolderSettings";
-import { openWorkspaceSettings } from "../commands/openWorkspaceSettings";
-import { useAuthDropdownOptions } from "../hooks/useAuthTab";
-import { useHttpAuthenticationConfig } from "../hooks/useHttpAuthenticationConfig";
-import { useInheritedAuthentication } from "../hooks/useInheritedAuthentication";
-import { useRenderTemplate } from "../hooks/useRenderTemplate";
-import { resolvedModelName } from "../lib/resolvedModelName";
-import { Button } from "./core/Button";
-import { Dropdown, type DropdownItem } from "./core/Dropdown";
-import { IconButton } from "./core/IconButton";
-import { Input, type InputProps } from "./core/Input";
-import { RadioDropdown } from "./core/RadioDropdown";
-import { SegmentedControl } from "./core/SegmentedControl";
-import { DynamicForm } from "./DynamicForm";
-import { EmptyStateText } from "./EmptyStateText";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { Folder, GrpcRequest, HttpRequest, WebsocketRequest, Workspace } from "@yaakapp-internal/models"
+import { patchModel } from "@yaakapp-internal/models"
+import { HStack, Icon, InlineCode } from "@yaakapp-internal/ui"
+import { useCallback } from "react"
+
+import { openFolderSettings } from "../commands/openFolderSettings"
+import { openWorkspaceSettings } from "../commands/openWorkspaceSettings"
+import { useAuthDropdownOptions } from "../hooks/useAuthTab"
+import { useHttpAuthenticationConfig } from "../hooks/useHttpAuthenticationConfig"
+import { useInheritedAuthentication } from "../hooks/useInheritedAuthentication"
+import { useRenderTemplate } from "../hooks/useRenderTemplate"
+import { resolvedModelName } from "../lib/resolvedModelName"
+import { Button } from "./core/Button"
+import { Dropdown, type DropdownItem } from "./core/Dropdown"
+import { IconButton } from "./core/IconButton"
+import { Input, type InputProps } from "./core/Input"
+import { RadioDropdown } from "./core/RadioDropdown"
+import { SegmentedControl } from "./core/SegmentedControl"
+import { DynamicForm } from "./DynamicForm"
+import { EmptyStateText } from "./EmptyStateText"
 
 interface Props {
-  model: HttpRequest | GrpcRequest | WebsocketRequest | Folder | Workspace;
+  model: HttpRequest | GrpcRequest | WebsocketRequest | Folder | Workspace
 }
 
 export function HttpAuthenticationEditor({ model }: Props) {
-  const inheritedAuth = useInheritedAuthentication(model);
-  const authConfig = useHttpAuthenticationConfig(
-    model.authenticationType,
-    model.authentication,
-    model,
-  );
+  const inheritedAuth = useInheritedAuthentication(model)
+  const authConfig = useHttpAuthenticationConfig(model.authenticationType, model.authentication, model)
 
   const handleChange = useCallback(
     async (authentication: Record<string, unknown>) => await patchModel(model, { authentication }),
-    [model],
-  );
+    [model]
+  )
 
   if (model.authenticationType === "none") {
-    return <EmptyStateText>{t("No authentication")}</EmptyStateText>;
+    return <EmptyStateText>{t("No authentication")}</EmptyStateText>
   }
 
   if (model.authenticationType != null && authConfig.data == null) {
@@ -53,56 +44,55 @@ export function HttpAuthenticationEditor({ model }: Props) {
           {t("Auth plugin not found for")} <InlineCode>{model.authenticationType}</InlineCode>
         </p>
       </EmptyStateText>
-    );
+    )
   }
 
   if (inheritedAuth == null) {
     if (model.model === "workspace" || model.model === "folder") {
       return (
         <EmptyStateText className="flex-col gap-3">
-          <div className="not-italic flex flex-col items-center gap-3 text-center">
-            <p className="max-w-md text-sm text-text-subtle">
+          <div className="flex flex-col items-center gap-3 text-center not-italic">
+            <p className="text-text-subtle max-w-md text-sm">
               {t("Choose an auth method to apply it to all requests in")}{" "}
-              <strong className="font-semibold text-text-subtle">{resolvedModelName(model)}</strong>
-              .
+              <strong className="text-text-subtle font-semibold">{resolvedModelName(model)}</strong>.
             </p>
             <AuthenticationTypeDropdown model={model} />
           </div>
         </EmptyStateText>
-      );
+      )
     }
-    return <EmptyStateText>{t("No authentication")}</EmptyStateText>;
+    return <EmptyStateText>{t("No authentication")}</EmptyStateText>
   }
 
   if (inheritedAuth.authenticationType === "none") {
-    return <EmptyStateText>{t("No authentication")}</EmptyStateText>;
+    return <EmptyStateText>{t("No authentication")}</EmptyStateText>
   }
 
-  const wasAuthInherited = inheritedAuth?.id !== model.id;
+  const wasAuthInherited = inheritedAuth?.id !== model.id
   if (wasAuthInherited) {
-    const name = resolvedModelName(inheritedAuth);
-    const cta = inheritedAuth.model === "workspace" ? "Workspace" : name;
+    const name = resolvedModelName(inheritedAuth)
+    const cta = inheritedAuth.model === "workspace" ? "Workspace" : name
     return (
       <EmptyStateText>
         <p>
           {t("Inherited from")}{" "}
           <button
             type="submit"
-            className="underline hover:text-text"
+            className="hover:text-text underline"
             onClick={() => {
-              if (inheritedAuth.model === "folder") openFolderSettings(inheritedAuth.id, "auth");
-              else openWorkspaceSettings("auth");
+              if (inheritedAuth.model === "folder") openFolderSettings(inheritedAuth.id, "auth")
+              else openWorkspaceSettings("auth")
             }}
           >
             {cta}
           </button>
         </p>
       </EmptyStateText>
-    );
+    )
   }
 
   return (
-    <div className="h-full grid grid-rows-[auto_minmax(0,1fr)] gap-y-3">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-y-3">
       <div>
         <HStack space={2} alignItems="start">
           <SegmentedControl
@@ -119,18 +109,18 @@ export function HttpAuthenticationEditor({ model }: Props) {
             options={[
               { label: t("Enabled"), value: "__TRUE__" },
               { label: t("Disabled"), value: "__FALSE__" },
-              { label: t("Enabled when..."), value: "__DYNAMIC__" },
+              { label: t("Enabled when..."), value: "__DYNAMIC__" }
             ]}
             onChange={async (enabled) => {
-              let disabled: boolean | string;
+              let disabled: boolean | string
               if (enabled === "__TRUE__") {
-                disabled = false;
+                disabled = false
               } else if (enabled === "__FALSE__") {
-                disabled = true;
+                disabled = true
               } else {
-                disabled = "";
+                disabled = ""
               }
-              await handleChange({ ...model.authentication, disabled });
+              await handleChange({ ...model.authentication, disabled })
             }}
           />
           {authConfig.data?.actions && authConfig.data.actions.length > 0 && (
@@ -138,15 +128,10 @@ export function HttpAuthenticationEditor({ model }: Props) {
               items={authConfig.data.actions.map((a): DropdownItem => ({
                 label: a.label,
                 leftSlot: a.icon ? <Icon icon={a.icon} /> : null,
-                onSelect: () => a.call(model),
+                onSelect: () => a.call(model)
               }))}
             >
-              <IconButton
-                title={t("Authentication Actions")}
-                icon="settings"
-                size="xs"
-                className="text-secondary!"
-              />
+              <IconButton title={t("Authentication Actions")} icon="settings" size="xs" className="text-secondary!" />
             </Dropdown>
           )}
         </HStack>
@@ -171,13 +156,13 @@ export function HttpAuthenticationEditor({ model }: Props) {
         onChange={handleChange}
       />
     </div>
-  );
+  )
 }
 
 function AuthenticationTypeDropdown({ model }: Props) {
-  const options = useAuthDropdownOptions(model);
+  const options = useAuthDropdownOptions(model)
 
-  if (options == null) return null;
+  if (options == null) return null
 
   return (
     <RadioDropdown
@@ -196,26 +181,26 @@ function AuthenticationTypeDropdown({ model }: Props) {
         {t("Select Auth")}
       </Button>
     </RadioDropdown>
-  );
+  )
 }
 
 function AuthenticationDisabledInput({
   value,
   onChange,
   stateKey,
-  className,
+  className
 }: {
-  value: string;
-  onChange: InputProps["onChange"];
-  stateKey: string;
-  className?: string;
+  value: string
+  onChange: InputProps["onChange"]
+  stateKey: string
+  className?: string
 }) {
   const rendered = useRenderTemplate({
     template: value,
     enabled: true,
     purpose: "preview",
-    refreshKey: value,
-  });
+    refreshKey: value
+  })
 
   return (
     <Input
@@ -226,8 +211,8 @@ function AuthenticationDisabledInput({
       defaultValue={value}
       placeholder={t("Enabled when this renders a non-empty value")}
       rightSlot={
-        <div className="px-1 flex items-center">
-          <div className="rounded-full bg-surface-highlight text-xs px-1.5 py-0.5 text-text-subtle whitespace-nowrap">
+        <div className="flex items-center px-1">
+          <div className="bg-surface-highlight text-text-subtle rounded-full px-1.5 py-0.5 text-xs whitespace-nowrap">
             {rendered.isPending ? t("loading") : rendered.data ? t("enabled") : t("disabled")}
           </div>
         </div>
@@ -237,5 +222,5 @@ function AuthenticationDisabledInput({
       onChange={onChange}
       stateKey={stateKey}
     />
-  );
+  )
 }

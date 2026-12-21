@@ -1,40 +1,41 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { Banner, VStack } from "@yaakapp-internal/ui";
-import { useState } from "react";
-import { openWorkspaceFromSyncDir } from "../commands/openWorkspaceFromSyncDir";
-import { Button } from "./core/Button";
-import { Checkbox } from "./core/Checkbox";
-import { SettingRowBoolean, SettingRowDirectory } from "./core/SettingRow";
-import { SelectFile } from "./SelectFile";
-import { platform } from "@yaakapp-internal/platform";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
+import { Banner, VStack } from "@yaakapp-internal/ui"
+import { useState } from "react"
+
+import { openWorkspaceFromSyncDir } from "../commands/openWorkspaceFromSyncDir"
+import { Button } from "./core/Button"
+import { Checkbox } from "./core/Checkbox"
+import { SettingRowBoolean, SettingRowDirectory } from "./core/SettingRow"
+import { SelectFile } from "./SelectFile"
 
 export interface SyncToFilesystemSettingProps {
-  layout?: "form" | "settings";
-  onChange: (args: { filePath: string | null; initGit?: boolean }) => void;
-  onCreateNewWorkspace: () => void;
-  value: { filePath: string | null; initGit?: boolean };
+  layout?: "form" | "settings"
+  onChange: (args: { filePath: string | null; initGit?: boolean }) => void
+  onCreateNewWorkspace: () => void
+  value: { filePath: string | null; initGit?: boolean }
 }
 
 export function SyncToFilesystemSetting({
   layout = "form",
   onChange,
   onCreateNewWorkspace,
-  value,
+  value
 }: SyncToFilesystemSettingProps) {
-  const [syncDir, setSyncDir] = useState<string | null>(null);
+  const [syncDir, setSyncDir] = useState<string | null>(null)
 
   const handleFilePathChange = async (filePath: string | null) => {
     if (filePath != null) {
-      const files = await platform.files.readDir(filePath);
+      const files = await platform.files.readDir(filePath)
       if (files.length > 0) {
-        setSyncDir(filePath);
-        return;
+        setSyncDir(filePath)
+        return
       }
     }
 
-    setSyncDir(null);
-    onChange({ ...value, filePath });
-  };
+    setSyncDir(null)
+    onChange({ ...value, filePath })
+  }
 
   if (layout === "settings") {
     return (
@@ -49,8 +50,8 @@ export function SyncToFilesystemSetting({
                 size="xs"
                 type="button"
                 onClick={() => {
-                  openWorkspaceFromSyncDir.mutate(syncDir);
-                  onCreateNewWorkspace();
+                  openWorkspaceFromSyncDir.mutate(syncDir)
+                  onCreateNewWorkspace()
                 }}
               >
                 {t("Open Workspace")}
@@ -75,11 +76,11 @@ export function SyncToFilesystemSetting({
           />
         )}
       </VStack>
-    );
+    )
   }
 
   return (
-    <VStack className="w-full my-2" space={3}>
+    <VStack className="my-2 w-full" space={3}>
       {syncDir && (
         <Banner color="notice" className="flex flex-col gap-1.5">
           <p>{t("Directory is not empty. Do you want to open it instead?")}</p>
@@ -90,8 +91,8 @@ export function SyncToFilesystemSetting({
               size="xs"
               type="button"
               onClick={() => {
-                openWorkspaceFromSyncDir.mutate(syncDir);
-                onCreateNewWorkspace();
+                openWorkspaceFromSyncDir.mutate(syncDir)
+                onCreateNewWorkspace()
               }}
             >
               {t("Open Workspace")}
@@ -118,5 +119,5 @@ export function SyncToFilesystemSetting({
         />
       )}
     </VStack>
-  );
+  )
 }

@@ -1,6 +1,7 @@
-import { useCallback } from "react";
-import { CommandPaletteDialog } from "../components/CommandPaletteDialog";
-import { toggleDialog } from "../lib/dialog";
+import { useCallback } from "react"
+
+import { CommandPaletteDialog } from "../components/CommandPaletteDialog"
+import { toggleDialog } from "../lib/dialog"
 
 export function useToggleCommandPalette() {
   const togglePalette = useCallback(() => {
@@ -12,9 +13,9 @@ export function useToggleCommandPalette() {
       vAlign: "top",
       noPadding: true,
       noScroll: true,
-      render: ({ hide }) => <CommandPaletteDialog onClose={hide} />,
-    });
-  }, []);
+      render: ({ hide }) => <CommandPaletteDialog onClose={hide} />
+    })
+  }, [])
 
-  return togglePalette;
+  return togglePalette
 }

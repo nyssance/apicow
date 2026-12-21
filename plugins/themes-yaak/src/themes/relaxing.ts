@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const relaxing: Theme = {
   id: "relaxing",
@@ -13,6 +13,6 @@ export const relaxing: Theme = {
     success: "hsl(115,54%,76%)",
     notice: "hsl(41,86%,83%)",
     warning: "hsl(23,92%,75%)",
-    danger: "hsl(343,81%,75%)",
-  },
-};
+    danger: "hsl(343,81%,75%)"
+  }
+}

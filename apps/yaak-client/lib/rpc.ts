@@ -1,6 +1,6 @@
-import type { RpcPayload } from "@yaakapp-internal/platform";
-import { platform } from "@yaakapp-internal/platform";
-import type { RpcSchema } from "@yaakapp-internal/rpc-schema";
+import type { RpcPayload } from "@yaakapp-internal/platform"
+import { platform } from "@yaakapp-internal/platform"
+import type { RpcSchema } from "@yaakapp-internal/rpc-schema"
 
 /**
  * Every backend command the app can call: the generated wire schema, one field
@@ -11,9 +11,9 @@ import type { RpcSchema } from "@yaakapp-internal/rpc-schema";
  * `RpcSchema` also carries each command's request and response payload types;
  * adopting them at call sites is an incremental follow-up.
  */
-type AppCmd = keyof RpcSchema;
+type AppCmd = keyof RpcSchema
 
 /** Call a backend command. */
 export function rpc<T>(cmd: AppCmd, payload?: RpcPayload): Promise<T> {
-  return platform.rpc<T>(cmd, payload);
+  return platform.rpc<T>(cmd, payload)
 }

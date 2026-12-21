@@ -1,4 +1,4 @@
-import { useKeyValue } from "./useKeyValue";
+import { useKeyValue } from "./useKeyValue"
 
 // The file a request's GraphQL schema is loaded from, or null when the schema
 // comes from an introspection request.
@@ -9,10 +9,10 @@ import { useKeyValue } from "./useKeyValue";
 export function graphqlSchemaFileArgs(requestId: string | null) {
   return {
     namespace: "global" as const,
-    key: ["graphql_schema_file", requestId ?? "n/a"],
-  };
+    key: ["graphql_schema_file", requestId ?? "n/a"]
+  }
 }
 
 export function useGraphQLSchemaFile(requestId: string | null) {
-  return useKeyValue<string | null>({ ...graphqlSchemaFileArgs(requestId), fallback: null });
+  return useKeyValue<string | null>({ ...graphqlSchemaFileArgs(requestId), fallback: null })
 }

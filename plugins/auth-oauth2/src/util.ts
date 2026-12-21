@@ -1,15 +1,13 @@
-import jwt from "jsonwebtoken";
-import type { AccessToken } from "./store";
+import jwt from "jsonwebtoken"
 
-export function isTokenExpired(
-  token: AccessToken,
-  tokenName: "access_token" | "id_token" = "access_token",
-) {
+import type { AccessToken } from "./store"
+
+export function isTokenExpired(token: AccessToken, tokenName: "access_token" | "id_token" = "access_token") {
   // Fall back to the JWT's own exp claim for tokens stored without an expiry
   // (eg. from a token response that had no expires_in). Decode the same token
   // that gets sent as the credential.
-  const expiresAt = token.expiresAt ?? jwtExpiresAt(token.response[tokenName]);
-  return expiresAt != null && Date.now() > expiresAt;
+  const expiresAt = token.expiresAt ?? jwtExpiresAt(token.response[tokenName])
+  return expiresAt != null && Date.now() > expiresAt
 }
 
 /**
@@ -17,114 +15,110 @@ export function isTokenExpired(
  * is not a JWT or has no `exp`.
  */
 export function jwtExpiresAt(token: string | undefined): number | null {
-  if (!token) return null;
+  if (!token) return null
 
   try {
-    const payload = jwt.decode(token);
+    const payload = jwt.decode(token)
     if (payload != null && typeof payload === "object" && typeof payload.exp === "number") {
-      return payload.exp * 1000;
+      return payload.exp * 1000
     }
   } catch {
     // Opaque (non-JWT) token
   }
 
-  return null;
+  return null
 }
 
 export function validateOAuthState(params: URLSearchParams, expectedState: string) {
-  const states = params.getAll("state");
+  const states = params.getAll("state")
   if (states.length !== 1 || states[0] !== expectedState) {
-    throw new Error("OAuth callback state is missing or does not match");
+    throw new Error("OAuth callback state is missing or does not match")
   }
 }
 
-export function extractCode(
-  urlStr: string,
-  redirectUri: string | null,
-  expectedState?: string,
-): string | null {
-  const url = new URL(urlStr);
+export function extractCode(urlStr: string, redirectUri: string | null, expectedState?: string): string | null {
+  const url = new URL(urlStr)
 
   if (!urlMatchesRedirect(url, redirectUri)) {
-    console.log("[oauth2] URL does not match redirect origin/path; skipping.");
-    return null;
+    console.log("[oauth2] URL does not match redirect origin/path; skipping.")
+    return null
   }
 
   // Prefer query param; fall back to fragment if query lacks it
 
-  const query = url.searchParams;
-  const queryError = query.get("error");
-  const queryDesc = query.get("error_description");
-  const queryUri = query.get("error_uri");
+  const query = url.searchParams
+  const queryError = query.get("error")
+  const queryDesc = query.get("error_description")
+  const queryUri = query.get("error_uri")
 
-  let hashParams: URLSearchParams | null = null;
+  let hashParams: URLSearchParams | null = null
   if (url.hash && url.hash.length > 1) {
-    hashParams = new URLSearchParams(url.hash.slice(1));
+    hashParams = new URLSearchParams(url.hash.slice(1))
   }
-  const hashError = hashParams?.get("error");
-  const hashDesc = hashParams?.get("error_description");
-  const hashUri = hashParams?.get("error_uri");
+  const hashError = hashParams?.get("error")
+  const hashDesc = hashParams?.get("error_description")
+  const hashUri = hashParams?.get("error_uri")
 
-  const error = queryError || hashError;
+  const error = queryError || hashError
   if (error) {
-    if (expectedState != null) validateOAuthState(queryError ? query : hashParams!, expectedState);
-    const desc = queryDesc || hashDesc;
-    const uri = queryUri || hashUri;
-    let message = `Failed to authorize: ${error}`;
-    if (desc) message += ` (${desc})`;
-    if (uri) message += ` [${uri}]`;
-    throw new Error(message);
+    if (expectedState != null) validateOAuthState(queryError ? query : hashParams!, expectedState)
+    const desc = queryDesc || hashDesc
+    const uri = queryUri || hashUri
+    let message = `Failed to authorize: ${error}`
+    if (desc) message += ` (${desc})`
+    if (uri) message += ` [${uri}]`
+    throw new Error(message)
   }
 
-  const queryCode = query.get("code");
+  const queryCode = query.get("code")
   if (queryCode) {
-    if (expectedState != null) validateOAuthState(query, expectedState);
-    return queryCode;
+    if (expectedState != null) validateOAuthState(query, expectedState)
+    return queryCode
   }
 
-  const hashCode = hashParams?.get("code");
+  const hashCode = hashParams?.get("code")
   if (hashCode) {
-    if (expectedState != null) validateOAuthState(hashParams!, expectedState);
-    return hashCode;
+    if (expectedState != null) validateOAuthState(hashParams!, expectedState)
+    return hashCode
   }
 
-  console.log("[oauth2] Code not found");
-  return null;
+  console.log("[oauth2] Code not found")
+  return null
 }
 
 export function urlMatchesRedirect(url: URL, redirectUrl: string | null): boolean {
-  if (!redirectUrl) return true;
+  if (!redirectUrl) return true
 
-  let redirect: URL;
+  let redirect: URL
   try {
-    redirect = new URL(redirectUrl);
+    redirect = new URL(redirectUrl)
   } catch {
-    console.log("[oauth2] Invalid redirect URI; skipping.");
-    return false;
+    console.log("[oauth2] Invalid redirect URI; skipping.")
+    return false
   }
 
-  const sameProtocol = url.protocol === redirect.protocol;
+  const sameProtocol = url.protocol === redirect.protocol
 
-  const sameHost = url.hostname.toLowerCase() === redirect.hostname.toLowerCase();
+  const sameHost = url.hostname.toLowerCase() === redirect.hostname.toLowerCase()
 
   const normalizePort = (u: URL) =>
     (u.protocol === "https:" && (!u.port || u.port === "443")) ||
     (u.protocol === "http:" && (!u.port || u.port === "80"))
       ? ""
-      : u.port;
+      : u.port
 
-  const samePort = normalizePort(url) === normalizePort(redirect);
+  const samePort = normalizePort(url) === normalizePort(redirect)
 
   const normPath = (p: string) => {
-    const withLeading = p.startsWith("/") ? p : `/${p}`;
+    const withLeading = p.startsWith("/") ? p : `/${p}`
     // strip trailing slashes, keep root as "/"
-    return withLeading.replace(/\/+$/g, "") || "/";
-  };
+    return withLeading.replace(/\/+$/g, "") || "/"
+  }
 
   // Require redirect path to be a prefix of the navigated URL path
-  const urlPath = normPath(url.pathname);
-  const redirectPath = normPath(redirect.pathname);
-  const pathMatches = urlPath === redirectPath || urlPath.startsWith(`${redirectPath}/`);
+  const urlPath = normPath(url.pathname)
+  const redirectPath = normPath(redirect.pathname)
+  const pathMatches = urlPath === redirectPath || urlPath.startsWith(`${redirectPath}/`)
 
-  return sameProtocol && sameHost && samePort && pathMatches;
+  return sameProtocol && sameHost && samePort && pathMatches
 }

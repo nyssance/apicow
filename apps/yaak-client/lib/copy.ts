@@ -1,15 +1,13 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { showToast } from "./toast";
-import { platform } from "@yaakapp-internal/platform";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
 
-export function copyToClipboard(
-  text: string | null,
-  { disableToast }: { disableToast?: boolean } = {},
-) {
+import { showToast } from "./toast"
+
+export function copyToClipboard(text: string | null, { disableToast }: { disableToast?: boolean } = {}) {
   if (text == null) {
-    platform.clipboard.clear().catch(console.error);
+    platform.clipboard.clear().catch(console.error)
   } else {
-    platform.clipboard.writeText(text).catch(console.error);
+    platform.clipboard.writeText(text).catch(console.error)
   }
 
   if (text !== "" && !disableToast) {
@@ -17,7 +15,7 @@ export function copyToClipboard(
       id: "copied",
       color: "success",
       icon: "copy",
-      message: t("Copied to clipboard"),
-    });
+      message: t("Copied to clipboard")
+    })
   }
 }

@@ -1,101 +1,100 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { createWorkspaceModel, foldersAtom, patchModel } from "@yaakapp-internal/models";
-import { HStack, Icon, InlineCode, VStack, CountBadge } from "@yaakapp-internal/ui";
-import { useAtomValue } from "jotai";
-import { Fragment, useMemo } from "react";
-import { useAuthTab } from "../hooks/useAuthTab";
-import { useEnvironmentsBreakdown } from "../hooks/useEnvironmentsBreakdown";
-import { useHeadersTab } from "../hooks/useHeadersTab";
-import { useInheritedHeaders } from "../hooks/useInheritedHeaders";
-import { useModelAncestors } from "../hooks/useModelAncestors";
-import { deleteModelWithConfirm } from "../lib/deleteModelWithConfirm";
-import { hideDialog } from "../lib/dialog";
-import { CopyIconButton } from "./CopyIconButton";
-import { Button } from "./core/Button";
-import { Input } from "./core/Input";
-import type { TabItem } from "./core/Tabs/Tabs";
-import { TabContent, Tabs } from "./core/Tabs/Tabs";
-import { EmptyStateText } from "./EmptyStateText";
-import { EnvironmentEditor } from "./EnvironmentEditor";
-import { HeadersEditor } from "./HeadersEditor";
-import { HttpAuthenticationEditor } from "./HttpAuthenticationEditor";
-import { MarkdownEditor } from "./MarkdownEditor";
-import { countOverriddenSettings, ModelSettingsEditor } from "./ModelSettingsEditor";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { createWorkspaceModel, foldersAtom, patchModel } from "@yaakapp-internal/models"
+import { CountBadge, HStack, Icon, InlineCode, VStack } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+import { Fragment, useMemo } from "react"
+
+import { useAuthTab } from "../hooks/useAuthTab"
+import { useEnvironmentsBreakdown } from "../hooks/useEnvironmentsBreakdown"
+import { useHeadersTab } from "../hooks/useHeadersTab"
+import { useInheritedHeaders } from "../hooks/useInheritedHeaders"
+import { useModelAncestors } from "../hooks/useModelAncestors"
+import { deleteModelWithConfirm } from "../lib/deleteModelWithConfirm"
+import { hideDialog } from "../lib/dialog"
+import { CopyIconButton } from "./CopyIconButton"
+import { Button } from "./core/Button"
+import { Input } from "./core/Input"
+import type { TabItem } from "./core/Tabs/Tabs"
+import { TabContent, Tabs } from "./core/Tabs/Tabs"
+import { EmptyStateText } from "./EmptyStateText"
+import { EnvironmentEditor } from "./EnvironmentEditor"
+import { HeadersEditor } from "./HeadersEditor"
+import { HttpAuthenticationEditor } from "./HttpAuthenticationEditor"
+import { MarkdownEditor } from "./MarkdownEditor"
+import { countOverriddenSettings, ModelSettingsEditor } from "./ModelSettingsEditor"
 
 interface Props {
-  folderId: string | null;
-  tab?: FolderSettingsTab;
+  folderId: string | null
+  tab?: FolderSettingsTab
 }
 
-const TAB_AUTH = "auth";
-const TAB_HEADERS = "headers";
-const TAB_SETTINGS = "settings";
-const TAB_VARIABLES = "variables";
-const TAB_GENERAL = "general";
+const TAB_AUTH = "auth"
+const TAB_HEADERS = "headers"
+const TAB_SETTINGS = "settings"
+const TAB_VARIABLES = "variables"
+const TAB_GENERAL = "general"
 
 export type FolderSettingsTab =
   | typeof TAB_AUTH
   | typeof TAB_HEADERS
   | typeof TAB_GENERAL
   | typeof TAB_SETTINGS
-  | typeof TAB_VARIABLES;
+  | typeof TAB_VARIABLES
 
 export function FolderSettingsDialog({ folderId, tab }: Props) {
-  const folders = useAtomValue(foldersAtom);
-  const folder = folders.find((f) => f.id === folderId) ?? null;
-  const ancestors = useModelAncestors(folder);
-  const breadcrumbs = useMemo(() => ancestors.toReversed(), [ancestors]);
-  const authTab = useAuthTab(TAB_AUTH, folder);
-  const headersTab = useHeadersTab(TAB_HEADERS, folder);
-  const inheritedHeaders = useInheritedHeaders(folder);
-  const environments = useEnvironmentsBreakdown();
+  const folders = useAtomValue(foldersAtom)
+  const folder = folders.find((f) => f.id === folderId) ?? null
+  const ancestors = useModelAncestors(folder)
+  const breadcrumbs = useMemo(() => ancestors.toReversed(), [ancestors])
+  const authTab = useAuthTab(TAB_AUTH, folder)
+  const headersTab = useHeadersTab(TAB_HEADERS, folder)
+  const inheritedHeaders = useInheritedHeaders(folder)
+  const environments = useEnvironmentsBreakdown()
   const folderEnvironment = environments.allEnvironments.find(
-    (e) => e.parentModel === "folder" && e.parentId === folderId,
-  );
-  const numVars = (folderEnvironment?.variables ?? []).filter((v) => v.name).length;
-  const numSettingsOverrides = folder == null ? 0 : countOverriddenSettings(folder);
+    (e) => e.parentModel === "folder" && e.parentId === folderId
+  )
+  const numVars = (folderEnvironment?.variables ?? []).filter((v) => v.name).length
+  const numSettingsOverrides = folder == null ? 0 : countOverriddenSettings(folder)
 
   const tabs = useMemo<TabItem[]>(() => {
-    if (folder == null) return [];
+    if (folder == null) return []
 
     return [
       {
         value: TAB_GENERAL,
-        label: t("General"),
+        label: t("General")
       },
       {
         value: TAB_SETTINGS,
         label: t("Settings"),
-        rightSlot: <CountBadge count={numSettingsOverrides} />,
+        rightSlot: <CountBadge count={numSettingsOverrides} />
       },
       ...headersTab,
       ...authTab,
       {
         value: TAB_VARIABLES,
         label: t("Variables"),
-        rightSlot: numVars > 0 ? <CountBadge count={numVars} /> : null,
-      },
-    ];
-  }, [authTab, folder, headersTab, numSettingsOverrides, numVars]);
+        rightSlot: numVars > 0 ? <CountBadge count={numVars} /> : null
+      }
+    ]
+  }, [authTab, folder, headersTab, numSettingsOverrides, numVars])
 
-  if (folder == null) return null;
+  if (folder == null) return null
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="flex items-center gap-3 px-6 pr-10 mt-4 mb-2 min-w-0 text-xl">
+    <div className="flex h-full flex-col">
+      <div className="mt-4 mb-2 flex min-w-0 items-center gap-3 px-6 pr-10 text-xl">
         <Icon icon="folder_cog" size="lg" color="secondary" className="shrink-0" />
-        <div className="flex items-center gap-1.5 font-semibold text-text min-w-0 overflow-hidden flex-1">
+        <div className="text-text flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden font-semibold">
           {breadcrumbs.map((item, index) => (
             <Fragment key={item.id}>
-              {index > 0 && <Icon icon="chevron_right" size="lg" className="opacity-50 shrink-0" />}
-              <span className="text-text-subtle truncate min-w-0" title={item.name}>
+              {index > 0 && <Icon icon="chevron_right" size="lg" className="shrink-0 opacity-50" />}
+              <span className="text-text-subtle min-w-0 truncate" title={item.name}>
                 {item.name}
               </span>
             </Fragment>
           ))}
-          {breadcrumbs.length > 0 && (
-            <Icon icon="chevron_right" size="lg" className="opacity-50 shrink-0" />
-          )}
+          {breadcrumbs.length > 0 && <Icon icon="chevron_right" size="lg" className="shrink-0 opacity-50" />}
           <span className="whitespace-nowrap" title={folder.name}>
             {folder.name}
           </span>
@@ -105,16 +104,16 @@ export function FolderSettingsDialog({ folderId, tab }: Props) {
       <Tabs
         defaultValue={tab ?? TAB_GENERAL}
         label={t("Folder Settings")}
-        className="pt-2 pb-2 pl-3 pr-1 flex-1"
+        className="flex-1 pt-2 pr-1 pb-2 pl-3"
         layout="horizontal"
         addBorders
         tabs={tabs}
       >
-        <TabContent value={TAB_AUTH} className="overflow-y-auto h-full px-4">
+        <TabContent value={TAB_AUTH} className="h-full overflow-y-auto px-4">
           <HttpAuthenticationEditor model={folder} />
         </TabContent>
-        <TabContent value={TAB_GENERAL} className="overflow-y-auto h-full px-4">
-          <div className="grid grid-rows-[auto_minmax(0,1fr)_auto] gap-3 pb-3 h-full">
+        <TabContent value={TAB_GENERAL} className="h-full overflow-y-auto px-4">
+          <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-3 pb-3">
             <Input
               label={t("Folder Name")}
               defaultValue={folder.name}
@@ -124,7 +123,7 @@ export function FolderSettingsDialog({ folderId, tab }: Props) {
             <MarkdownEditor
               name="folder-description"
               placeholder={t("Folder description")}
-              className="border border-border px-2"
+              className="border-border border px-2"
               defaultValue={folder.description}
               stateKey={`description.${folder.id}`}
               onChange={(description) => patchModel(folder, { description })}
@@ -132,9 +131,9 @@ export function FolderSettingsDialog({ folderId, tab }: Props) {
             <HStack alignItems="center" justifyContent="between" className="w-full">
               <Button
                 onClick={async () => {
-                  const didDelete = await deleteModelWithConfirm(folder);
+                  const didDelete = await deleteModelWithConfirm(folder)
                   if (didDelete) {
-                    hideDialog("folder-settings");
+                    hideDialog("folder-settings")
                   }
                 }}
                 color="danger"
@@ -143,10 +142,10 @@ export function FolderSettingsDialog({ folderId, tab }: Props) {
               >
                 {t("Delete Folder")}
               </Button>
-              <InlineCode className="flex gap-1 items-center text-primary pl-2.5">
+              <InlineCode className="text-primary flex items-center gap-1 pl-2.5">
                 {folder.id}
                 <CopyIconButton
-                  className="opacity-70 text-primary!"
+                  className="text-primary! opacity-70"
                   size="2xs"
                   iconSize="sm"
                   title={t("Copy folder ID")}
@@ -156,7 +155,7 @@ export function FolderSettingsDialog({ folderId, tab }: Props) {
             </HStack>
           </div>
         </TabContent>
-        <TabContent value={TAB_HEADERS} className="overflow-y-auto h-full px-4">
+        <TabContent value={TAB_HEADERS} className="h-full overflow-y-auto px-4">
           <HeadersEditor
             inheritedHeaders={inheritedHeaders}
             forceUpdateKey={folder.id}
@@ -165,10 +164,10 @@ export function FolderSettingsDialog({ folderId, tab }: Props) {
             stateKey={`headers.${folder.id}`}
           />
         </TabContent>
-        <TabContent value={TAB_SETTINGS} className="overflow-y-auto h-full px-4">
+        <TabContent value={TAB_SETTINGS} className="h-full overflow-y-auto px-4">
           <ModelSettingsEditor model={folder} />
         </TabContent>
-        <TabContent value={TAB_VARIABLES} className="overflow-y-auto h-full px-4">
+        <TabContent value={TAB_VARIABLES} className="h-full overflow-y-auto px-4">
           {folderEnvironment == null ? (
             <EmptyStateText>
               <VStack alignItems="center" space={1.5}>
@@ -184,8 +183,8 @@ export function FolderSettingsDialog({ folderId, tab }: Props) {
                       parentModel: "folder",
                       parentId: folder.id,
                       model: "environment",
-                      name: "Folder Environment",
-                    });
+                      name: "Folder Environment"
+                    })
                   }}
                 >
                   {t("Create Folder Environment")}
@@ -198,5 +197,5 @@ export function FolderSettingsDialog({ folderId, tab }: Props) {
         </TabContent>
       </Tabs>
     </div>
-  );
+  )
 }

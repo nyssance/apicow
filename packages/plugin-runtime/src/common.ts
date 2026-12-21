@@ -1,75 +1,65 @@
+import type { CallHttpAuthenticationActionArgs, CallTemplateFunctionArgs } from "@yaakapp-internal/plugins"
 import type {
   CallPromptFormDynamicArgs,
   Context,
   DynamicAuthenticationArg,
   DynamicPromptFormArg,
-  DynamicTemplateFunctionArg,
-} from "@yaakapp/api";
-import type {
-  CallHttpAuthenticationActionArgs,
-  CallTemplateFunctionArgs,
-} from "@yaakapp-internal/plugins";
+  DynamicTemplateFunctionArg
+} from "@yaakapp/api"
 
-type AnyDynamicArg = DynamicTemplateFunctionArg | DynamicAuthenticationArg | DynamicPromptFormArg;
-type AnyCallArgs =
-  | CallTemplateFunctionArgs
-  | CallHttpAuthenticationActionArgs
-  | CallPromptFormDynamicArgs;
+type AnyDynamicArg = DynamicTemplateFunctionArg | DynamicAuthenticationArg | DynamicPromptFormArg
+type AnyCallArgs = CallTemplateFunctionArgs | CallHttpAuthenticationActionArgs | CallPromptFormDynamicArgs
 
 export async function applyDynamicFormInput(
   ctx: Context,
   args: DynamicTemplateFunctionArg[],
-  callArgs: CallTemplateFunctionArgs,
-): Promise<DynamicTemplateFunctionArg[]>;
+  callArgs: CallTemplateFunctionArgs
+): Promise<DynamicTemplateFunctionArg[]>
 
 export async function applyDynamicFormInput(
   ctx: Context,
   args: DynamicAuthenticationArg[],
-  callArgs: CallHttpAuthenticationActionArgs,
-): Promise<DynamicAuthenticationArg[]>;
+  callArgs: CallHttpAuthenticationActionArgs
+): Promise<DynamicAuthenticationArg[]>
 
 export async function applyDynamicFormInput(
   ctx: Context,
   args: DynamicPromptFormArg[],
-  callArgs: CallPromptFormDynamicArgs,
-): Promise<DynamicPromptFormArg[]>;
+  callArgs: CallPromptFormDynamicArgs
+): Promise<DynamicPromptFormArg[]>
 
 export async function applyDynamicFormInput(
   ctx: Context,
   args: AnyDynamicArg[],
-  callArgs: AnyCallArgs,
+  callArgs: AnyCallArgs
 ): Promise<AnyDynamicArg[]> {
-  const resolvedArgs: AnyDynamicArg[] = [];
+  const resolvedArgs: AnyDynamicArg[] = []
   for (const { dynamic, ...arg } of args) {
     const dynamicResult =
       typeof dynamic === "function"
         ? await dynamic(
             ctx,
-            callArgs as CallTemplateFunctionArgs &
-              CallHttpAuthenticationActionArgs &
-              CallPromptFormDynamicArgs,
+            callArgs as CallTemplateFunctionArgs & CallHttpAuthenticationActionArgs & CallPromptFormDynamicArgs
           )
-        : undefined;
+        : undefined
 
     const newArg = {
       ...arg,
-      ...dynamicResult,
-    } as AnyDynamicArg;
+      ...dynamicResult
+    } as AnyDynamicArg
 
     if ("inputs" in newArg && Array.isArray(newArg.inputs)) {
       try {
         newArg.inputs = await applyDynamicFormInput(
           ctx,
           newArg.inputs as DynamicTemplateFunctionArg[],
-          callArgs as CallTemplateFunctionArgs &
-            CallHttpAuthenticationActionArgs &
-            CallPromptFormDynamicArgs,
-        );
+          callArgs as CallTemplateFunctionArgs & CallHttpAuthenticationActionArgs & CallPromptFormDynamicArgs
+        )
       } catch (e) {
-        console.error("Failed to apply dynamic form input", e);
+        console.error("Failed to apply dynamic form input", e)
       }
     }
-    resolvedArgs.push(newArg);
+    resolvedArgs.push(newArg)
   }
-  return resolvedArgs;
+  return resolvedArgs
 }

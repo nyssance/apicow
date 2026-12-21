@@ -1,6 +1,7 @@
-import crypto from "node:crypto";
-import type { Context, GetHttpAuthenticationConfigRequest, PluginDefinition } from "@yaakapp/api";
-import OAuth from "oauth-1.0a";
+import crypto from "node:crypto"
+
+import type { Context, GetHttpAuthenticationConfigRequest, PluginDefinition } from "@yaakapp/api"
+import OAuth from "oauth-1.0a"
 
 const signatures = {
   HMAC_SHA1: "HMAC-SHA1",
@@ -9,25 +10,25 @@ const signatures = {
   RSA_SHA1: "RSA-SHA1",
   RSA_SHA256: "RSA-SHA256",
   RSA_SHA512: "RSA-SHA512",
-  PLAINTEXT: "PLAINTEXT",
-} as const;
-const defaultSig = signatures.HMAC_SHA1;
+  PLAINTEXT: "PLAINTEXT"
+} as const
+const defaultSig = signatures.HMAC_SHA1
 
-const pkSigs = Object.values(signatures).filter((k) => k.startsWith("RSA-"));
-const nonPkSigs = Object.values(signatures).filter((k) => !pkSigs.includes(k));
+const pkSigs = Object.values(signatures).filter((k) => k.startsWith("RSA-"))
+const nonPkSigs = Object.values(signatures).filter((k) => !pkSigs.includes(k))
 
-type SigMethod = (typeof signatures)[keyof typeof signatures];
+type SigMethod = (typeof signatures)[keyof typeof signatures]
 
 function hiddenIfNot(
   sigMethod: SigMethod[],
   ...other: ((values: GetHttpAuthenticationConfigRequest["values"]) => boolean)[]
 ) {
   return (_ctx: Context, { values }: GetHttpAuthenticationConfigRequest) => {
-    const hasGrantType = sigMethod.find((t) => t === String(values.signatureMethod ?? defaultSig));
-    const hasOtherBools = other.every((t) => t(values));
-    const show = hasGrantType && hasOtherBools;
-    return { hidden: !show };
-  };
+    const hasGrantType = sigMethod.find((t) => t === String(values.signatureMethod ?? defaultSig))
+    const hasOtherBools = other.every((t) => t(values))
+    const show = hasGrantType && hasOtherBools
+    return { hidden: !show }
+  }
 }
 
 export const plugin: PluginDefinition = {
@@ -43,16 +44,16 @@ export const plugin: PluginDefinition = {
           {
             type: "markdown",
             content:
-              "OAuth 1.0 is still in beta. Please submit any issues to [Feedback](https://github.com/nyssance/apicow/issues/new).",
-          },
-        ],
+              "OAuth 1.0 is still in beta. Please submit any issues to [Feedback](https://github.com/nyssance/apicow/issues/new)."
+          }
+        ]
       },
       {
         name: "signatureMethod",
         label: "Signature Method",
         type: "select",
         defaultValue: defaultSig,
-        options: Object.values(signatures).map((v) => ({ label: v, value: v })),
+        options: Object.values(signatures).map((v) => ({ label: v, value: v }))
       },
       { name: "consumerKey", label: "Consumer Key", type: "text", password: true, optional: true },
       {
@@ -60,14 +61,14 @@ export const plugin: PluginDefinition = {
         label: "Consumer Secret",
         type: "text",
         password: true,
-        optional: true,
+        optional: true
       },
       {
         name: "tokenKey",
         label: "Access Token",
         type: "text",
         password: true,
-        optional: true,
+        optional: true
       },
       {
         name: "tokenSecret",
@@ -75,7 +76,7 @@ export const plugin: PluginDefinition = {
         type: "text",
         password: true,
         optional: true,
-        dynamic: hiddenIfNot(nonPkSigs),
+        dynamic: hiddenIfNot(nonPkSigs)
       },
       {
         name: "privateKey",
@@ -84,9 +85,8 @@ export const plugin: PluginDefinition = {
         multiLine: true,
         optional: true,
         password: true,
-        placeholder:
-          "-----BEGIN RSA PRIVATE KEY-----\nPrivate key in PEM format\n-----END RSA PRIVATE KEY-----",
-        dynamic: hiddenIfNot(pkSigs),
+        placeholder: "-----BEGIN RSA PRIVATE KEY-----\nPrivate key in PEM format\n-----END RSA PRIVATE KEY-----",
+        dynamic: hiddenIfNot(pkSigs)
       },
       {
         type: "accordion",
@@ -101,117 +101,112 @@ export const plugin: PluginDefinition = {
             label: "OAuth Version",
             type: "text",
             optional: true,
-            defaultValue: "1.0",
+            defaultValue: "1.0"
           },
-          { name: "realm", label: "Realm", type: "text", optional: true },
-        ],
-      },
+          { name: "realm", label: "Realm", type: "text", optional: true }
+        ]
+      }
     ],
 
     onApply(
       _ctx,
-      { values, method, url },
+      { values, method, url }
     ): {
-      setHeaders?: { name: string; value: string }[];
-      setQueryParameters?: { name: string; value: string }[];
+      setHeaders?: { name: string; value: string }[]
+      setQueryParameters?: { name: string; value: string }[]
     } {
-      const consumerKey = String(values.consumerKey || "");
-      const consumerSecret = String(values.consumerSecret || "");
+      const consumerKey = String(values.consumerKey || "")
+      const consumerSecret = String(values.consumerSecret || "")
 
-      const signatureMethod = String(values.signatureMethod || signatures.HMAC_SHA1) as SigMethod;
-      const version = String(values.version || "1.0");
-      const realm = String(values.realm || "") || undefined;
+      const signatureMethod = String(values.signatureMethod || signatures.HMAC_SHA1) as SigMethod
+      const version = String(values.version || "1.0")
+      const realm = String(values.realm || "") || undefined
 
       const oauth = new OAuth({
         consumer: { key: consumerKey, secret: consumerSecret },
         signature_method: signatureMethod,
         version,
         hash_function: hashFunction(signatureMethod),
-        realm,
-      });
+        realm
+      })
 
       if (pkSigs.includes(signatureMethod)) {
-        oauth.getSigningKey = (tokenSecret?: string) => tokenSecret || "";
+        oauth.getSigningKey = (tokenSecret?: string) => tokenSecret || ""
       }
 
-      const requestUrl = new URL(url);
+      const requestUrl = new URL(url)
 
       // Base request options passed to oauth-1.0a
       const requestData: Omit<OAuth.RequestOptions, "data"> & {
-        data: Record<string, string | string[]>;
+        data: Record<string, string | string[]>
       } = {
         method,
         url: requestUrl.toString(),
         includeBodyHash: false,
-        data: {},
-      };
+        data: {}
+      }
 
       // (1) Include existing query params in signature base string
       for (const key of requestUrl.searchParams.keys()) {
-        if (key.startsWith("oauth_")) continue;
-        const all = requestUrl.searchParams.getAll(key);
-        const first = all[0];
-        if (first == null) continue;
-        requestData.data[key] = all.length > 1 ? all : first;
+        if (key.startsWith("oauth_")) continue
+        const all = requestUrl.searchParams.getAll(key)
+        const first = all[0]
+        if (first == null) continue
+        requestData.data[key] = all.length > 1 ? all : first
       }
 
       // (2) Manual oauth_* overrides
-      if (values.callback) requestData.data.oauth_callback = String(values.callback);
-      if (values.nonce) requestData.data.oauth_nonce = String(values.nonce);
-      if (values.timestamp) requestData.data.oauth_timestamp = String(values.timestamp);
-      if (values.verifier) requestData.data.oauth_verifier = String(values.verifier);
+      if (values.callback) requestData.data.oauth_callback = String(values.callback)
+      if (values.nonce) requestData.data.oauth_nonce = String(values.nonce)
+      if (values.timestamp) requestData.data.oauth_timestamp = String(values.timestamp)
+      if (values.verifier) requestData.data.oauth_verifier = String(values.verifier)
 
-      let token: OAuth.Token | { key: string } | { secret: string } | undefined;
+      let token: OAuth.Token | { key: string } | { secret: string } | undefined
 
       if (pkSigs.includes(signatureMethod)) {
         token = {
           key: String(values.tokenKey || ""),
-          secret: String(values.privateKey || ""),
-        };
+          secret: String(values.privateKey || "")
+        }
       } else if (values.tokenKey && values.tokenSecret) {
-        token = { key: String(values.tokenKey), secret: String(values.tokenSecret) };
+        token = { key: String(values.tokenKey), secret: String(values.tokenSecret) }
       } else if (values.tokenKey) {
-        token = { key: String(values.tokenKey) };
+        token = { key: String(values.tokenKey) }
       } else if (values.tokenSecret) {
         // The secret still joins the signing key without an access token;
         // leaving `key` out keeps oauth_token out of the header entirely
-        token = { secret: String(values.tokenSecret) };
+        token = { secret: String(values.tokenSecret) }
       }
 
-      const authParams = oauth.authorize(requestData, token as OAuth.Token | undefined);
-      const { Authorization } = oauth.toHeader(authParams);
-      return { setHeaders: [{ name: "Authorization", value: Authorization }] };
-    },
-  },
-};
+      const authParams = oauth.authorize(requestData, token as OAuth.Token | undefined)
+      const { Authorization } = oauth.toHeader(authParams)
+      return { setHeaders: [{ name: "Authorization", value: Authorization }] }
+    }
+  }
+}
 
 function hashFunction(signatureMethod: SigMethod) {
   switch (signatureMethod) {
     case signatures.HMAC_SHA1:
-      return (base: string, key: string) =>
-        crypto.createHmac("sha1", key).update(base).digest("base64");
+      return (base: string, key: string) => crypto.createHmac("sha1", key).update(base).digest("base64")
     case signatures.HMAC_SHA256:
-      return (base: string, key: string) =>
-        crypto.createHmac("sha256", key).update(base).digest("base64");
+      return (base: string, key: string) => crypto.createHmac("sha256", key).update(base).digest("base64")
     case signatures.HMAC_SHA512:
-      return (base: string, key: string) =>
-        crypto.createHmac("sha512", key).update(base).digest("base64");
+      return (base: string, key: string) => crypto.createHmac("sha512", key).update(base).digest("base64")
     case signatures.RSA_SHA1:
-      return (base: string, privateKey: string) =>
-        crypto.createSign("RSA-SHA1").update(base).sign(privateKey, "base64");
+      return (base: string, privateKey: string) => crypto.createSign("RSA-SHA1").update(base).sign(privateKey, "base64")
     case signatures.RSA_SHA256:
       return (base: string, privateKey: string) =>
-        crypto.createSign("RSA-SHA256").update(base).sign(privateKey, "base64");
+        crypto.createSign("RSA-SHA256").update(base).sign(privateKey, "base64")
     case signatures.RSA_SHA512:
       return (base: string, privateKey: string) =>
-        crypto.createSign("RSA-SHA512").update(base).sign(privateKey, "base64");
+        crypto.createSign("RSA-SHA512").update(base).sign(privateKey, "base64")
     case signatures.PLAINTEXT:
       // RFC 5849 3.4.4: the PLAINTEXT signature IS the signing key,
       // `encoded(consumer secret)&encoded(token secret)`. Returning the base
       // string put the whole percent-encoded request into oauth_signature.
-      return (_base: string, key: string) => key;
+      return (_base: string, key: string) => key
     default:
-      return (base: string, key: string) =>
-        crypto.createHmac("sha1", key).update(base).digest("base64");
+      return (base: string, key: string) => crypto.createHmac("sha1", key).update(base).digest("base64")
   }
 }

@@ -1,4 +1,4 @@
-import { styleTags, tags as t } from "@lezer/highlight";
+import { styleTags, tags as t } from "@lezer/highlight"
 
 export const highlight = styleTags({
   // Boolean operators
@@ -18,5 +18,5 @@ export const highlight = styleTags({
   // Fields
   "FieldName/At": t.attributeName,
   "FieldName/Word": t.attributeName,
-  "FieldValue/FieldValueWord": t.attributeValue,
-});
+  "FieldValue/FieldValueWord": t.attributeValue
+})

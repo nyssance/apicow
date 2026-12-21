@@ -1,49 +1,50 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useGitBranchInfo, useGitMutations } from "@yaakapp-internal/git";
-import type { WorkspaceMeta } from "@yaakapp-internal/models";
-import classNames from "classnames";
-import { useAtomValue } from "jotai";
-import type { HTMLAttributes } from "react";
-import { forwardRef, useCallback, useMemo } from "react";
-import { openWorkspaceSettings } from "../../commands/openWorkspaceSettings";
-import { activeWorkspaceAtom, activeWorkspaceMetaAtom } from "../../hooks/useActiveWorkspace";
-import { useKeyValue } from "../../hooks/useKeyValue";
-import { useRandomKey } from "../../hooks/useRandomKey";
-import { sync } from "../../init/sync";
-import { showConfirm, showConfirmDelete } from "../../lib/confirm";
-import { fireAndForget } from "../../lib/fireAndForget";
-import { showDialog } from "../../lib/dialog";
-import { gitWorktreeStatusAtom } from "../../lib/gitWorktreeStatus";
-import { showPrompt } from "../../lib/prompt";
-import { showErrorToast, showToast } from "../../lib/toast";
-import type { DropdownItem } from "../core/Dropdown";
-import { Dropdown } from "../core/Dropdown";
-import { Banner, Icon, InlineCode } from "@yaakapp-internal/ui";
-import { useGitCallbacks } from "./callbacks";
-import { GitCommitDialog } from "./GitCommitDialog";
-import { GitRemotesDialog } from "./GitRemotesDialog";
-import { handlePullResult, handlePushResult } from "./git-util";
-import { HistoryDialog } from "./HistoryDialog";
+import { useGitBranchInfo, useGitMutations } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { WorkspaceMeta } from "@yaakapp-internal/models"
+import { Banner, Icon, InlineCode } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtomValue } from "jotai"
+import type { HTMLAttributes } from "react"
+import { forwardRef, useCallback, useMemo } from "react"
 
-const EMPTY_BRANCHES: string[] = [];
+import { openWorkspaceSettings } from "../../commands/openWorkspaceSettings"
+import { activeWorkspaceAtom, activeWorkspaceMetaAtom } from "../../hooks/useActiveWorkspace"
+import { useKeyValue } from "../../hooks/useKeyValue"
+import { useRandomKey } from "../../hooks/useRandomKey"
+import { sync } from "../../init/sync"
+import { showConfirm, showConfirmDelete } from "../../lib/confirm"
+import { showDialog } from "../../lib/dialog"
+import { fireAndForget } from "../../lib/fireAndForget"
+import { gitWorktreeStatusAtom } from "../../lib/gitWorktreeStatus"
+import { showPrompt } from "../../lib/prompt"
+import { showErrorToast, showToast } from "../../lib/toast"
+import type { DropdownItem } from "../core/Dropdown"
+import { Dropdown } from "../core/Dropdown"
+import { useGitCallbacks } from "./callbacks"
+import { handlePullResult, handlePushResult } from "./git-util"
+import { GitCommitDialog } from "./GitCommitDialog"
+import { GitRemotesDialog } from "./GitRemotesDialog"
+import { HistoryDialog } from "./HistoryDialog"
+
+const EMPTY_BRANCHES: string[] = []
 
 export function GitDropdown() {
-  const workspaceMeta = useAtomValue(activeWorkspaceMetaAtom);
-  if (workspaceMeta == null) return null;
+  const workspaceMeta = useAtomValue(activeWorkspaceMetaAtom)
+  if (workspaceMeta == null) return null
 
   if (workspaceMeta.settingSyncDir == null) {
-    return <SetupSyncDropdown workspaceMeta={workspaceMeta} />;
+    return <SetupSyncDropdown workspaceMeta={workspaceMeta} />
   }
 
-  return <SyncDropdownWithSyncDir syncDir={workspaceMeta.settingSyncDir} />;
+  return <SyncDropdownWithSyncDir syncDir={workspaceMeta.settingSyncDir} />
 }
 
 function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
-  const workspace = useAtomValue(activeWorkspaceAtom);
-  const worktreeStatus = useAtomValue(gitWorktreeStatusAtom);
-  const [refreshKey, regenerateKey] = useRandomKey();
-  const branchInfo = useGitBranchInfo(syncDir, refreshKey);
-  const callbacks = useGitCallbacks(syncDir);
+  const workspace = useAtomValue(activeWorkspaceAtom)
+  const worktreeStatus = useAtomValue(gitWorktreeStatusAtom)
+  const [refreshKey, regenerateKey] = useRandomKey()
+  const branchInfo = useGitBranchInfo(syncDir, refreshKey)
+  const callbacks = useGitCallbacks(syncDir)
   const {
     createBranch,
     deleteBranch,
@@ -54,25 +55,25 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
     pull,
     checkout,
     resetChanges,
-    init,
-  } = useGitMutations(syncDir, callbacks);
+    init
+  } = useGitMutations(syncDir, callbacks)
 
-  const localBranches = branchInfo.data?.localBranches ?? EMPTY_BRANCHES;
-  const remoteBranches = branchInfo.data?.remoteBranches ?? EMPTY_BRANCHES;
+  const localBranches = branchInfo.data?.localBranches ?? EMPTY_BRANCHES
+  const remoteBranches = branchInfo.data?.remoteBranches ?? EMPTY_BRANCHES
   const remoteOnlyBranches = useMemo(
     () => remoteBranches.filter((b) => !localBranches.includes(b.replace(/^origin\//, ""))),
-    [localBranches, remoteBranches],
-  );
-  const currentBranch = branchInfo.data?.headRefShorthand;
-  const hasChanges = worktreeStatus?.entries.some((e) => e.status !== "current") ?? false;
-  const ahead = branchInfo.data?.ahead ?? 0;
-  const behind = branchInfo.data?.behind ?? 0;
+    [localBranches, remoteBranches]
+  )
+  const currentBranch = branchInfo.data?.headRefShorthand
+  const hasChanges = worktreeStatus?.entries.some((e) => e.status !== "current") ?? false
+  const ahead = branchInfo.data?.ahead ?? 0
+  const behind = branchInfo.data?.behind ?? 0
   const initRepo = useCallback(() => {
-    init.mutate();
-  }, [init]);
+    init.mutate()
+  }, [init])
 
   const items: DropdownItem[] = useMemo(() => {
-    if (workspace == null || branchInfo.data == null) return [];
+    if (workspace == null || branchInfo.data == null) return []
 
     const tryCheckout = (branch: string, force: boolean) => {
       checkout.mutate(
@@ -85,22 +86,20 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
               const forceCheckout = await showConfirm({
                 id: "git-force-checkout",
                 title: t("Conflicts Detected"),
-                description: t(
-                  "Your branch has conflicts. Either make a commit or force checkout to discard changes.",
-                ),
+                description: t("Your branch has conflicts. Either make a commit or force checkout to discard changes."),
                 confirmText: t("Force Checkout"),
-                color: "warning",
-              });
+                color: "warning"
+              })
               if (forceCheckout) {
-                tryCheckout(branch, true);
+                tryCheckout(branch, true)
               }
             } else {
               // Checkout failed
               showErrorToast({
                 id: "git-checkout-error",
                 title: t("Error checking out branch"),
-                message: String(err),
-              });
+                message: String(err)
+              })
             }
           },
           async onSuccess(branchName) {
@@ -112,13 +111,13 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                   <InlineCode>{branchName}</InlineCode>
                 </>
               ),
-              color: "success",
-            });
-            await sync({ force: true });
-          },
-        },
-      );
-    };
+              color: "success"
+            })
+            await sync({ force: true })
+          }
+        }
+      )
+    }
 
     return [
       {
@@ -130,14 +129,14 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
             size: "md",
             title: t("Commit History"),
             noPadding: true,
-            render: () => <HistoryDialog dir={syncDir} />,
-          });
-        },
+            render: () => <HistoryDialog dir={syncDir} />
+          })
+        }
       },
       {
         label: t("Manage Remotes..."),
         leftSlot: <Icon icon="hard_drive_download" />,
-        onSelect: () => GitRemotesDialog.show(syncDir),
+        onSelect: () => GitRemotesDialog.show(syncDir)
       },
       { type: "separator" },
       {
@@ -147,9 +146,9 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
           const name = await showPrompt({
             id: "git-branch-name",
             title: t("Create Branch"),
-            label: t("Branch Name"),
-          });
-          if (!name) return;
+            label: t("Branch Name")
+          })
+          if (!name) return
 
           await createBranch.mutateAsync(
             { branch: name },
@@ -159,13 +158,13 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                 showErrorToast({
                   id: "git-branch-error",
                   title: t("Error creating branch"),
-                  message: String(err),
-                });
-              },
-            },
-          );
-          tryCheckout(name, false);
-        },
+                  message: String(err)
+                })
+              }
+            }
+          )
+          tryCheckout(name, false)
+        }
       },
       { type: "separator" },
       {
@@ -180,11 +179,11 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
               showErrorToast({
                 id: "git-push-error",
                 title: t("Error pushing changes"),
-                message: String(err),
-              });
-            },
-          });
-        },
+                message: String(err)
+              })
+            }
+          })
+        }
       },
       {
         label: t("Pull"),
@@ -198,11 +197,11 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
               showErrorToast({
                 id: "git-pull-error",
                 title: t("Error pulling changes"),
-                message: String(err),
-              });
-            },
-          });
-        },
+                message: String(err)
+              })
+            }
+          })
+        }
       },
       {
         label: t("Commit..."),
@@ -214,11 +213,9 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
             title: t("Commit Changes"),
             size: "full",
             noPadding: true,
-            render: ({ hide }) => (
-              <GitCommitDialog syncDir={syncDir} onDone={hide} workspace={workspace} />
-            ),
-          });
-        },
+            render: ({ hide }) => <GitCommitDialog syncDir={syncDir} onDone={hide} workspace={workspace} />
+          })
+        }
       },
       {
         label: t("Reset Changes"),
@@ -231,9 +228,9 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
             title: t("Reset Changes"),
             description: t("This will discard all uncommitted changes. This cannot be undone."),
             confirmText: t("Reset"),
-            color: "danger",
-          });
-          if (!confirmed) return;
+            color: "danger"
+          })
+          if (!confirmed) return
 
           await resetChanges.mutateAsync(undefined, {
             disableToastError: true,
@@ -241,23 +238,23 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
               showToast({
                 id: "git-reset-success",
                 message: t("Changes have been reset"),
-                color: "success",
-              });
-              fireAndForget(sync({ force: true }));
+                color: "success"
+              })
+              fireAndForget(sync({ force: true }))
             },
             onError(err) {
               showErrorToast({
                 id: "git-reset-error",
                 title: t("Error resetting changes"),
-                message: String(err),
-              });
-            },
-          });
-        },
+                message: String(err)
+              })
+            }
+          })
+        }
       },
       { type: "separator", label: t("Branches"), hidden: localBranches.length < 1 },
       ...localBranches.map((branch) => {
-        const isCurrent = currentBranch === branch;
+        const isCurrent = currentBranch === branch
         return {
           label: branch,
           leftSlot: <Icon icon={isCurrent ? "check" : "empty"} />,
@@ -266,7 +263,7 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
             {
               label: t("Checkout"),
               hidden: isCurrent,
-              onSelect: () => tryCheckout(branch, false),
+              onSelect: () => tryCheckout(branch, false)
             },
             {
               label: (
@@ -287,23 +284,22 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                         message: (
                           <>
                             {t("Merged")}
-                            <InlineCode>{branch}</InlineCode> {" " + t("into")}{" "}
-                            <InlineCode>{currentBranch}</InlineCode>
+                            <InlineCode>{branch}</InlineCode> {" " + t("into")} <InlineCode>{currentBranch}</InlineCode>
                           </>
-                        ),
-                      });
-                      fireAndForget(sync({ force: true }));
+                        )
+                      })
+                      fireAndForget(sync({ force: true }))
                     },
                     onError(err) {
                       showErrorToast({
                         id: "git-merged-branch-error",
                         title: t("Error merging branch"),
-                        message: String(err),
-                      });
-                    },
-                  },
-                );
-              },
+                        message: String(err)
+                      })
+                    }
+                  }
+                )
+              }
             },
             {
               label: t("New Branch..."),
@@ -317,9 +313,9 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                       <InlineCode>{branch}</InlineCode>
                     </>
                   ),
-                  label: t("Branch Name"),
-                });
-                if (!name) return;
+                  label: t("Branch Name")
+                })
+                if (!name) return
 
                 await createBranch.mutateAsync(
                   { branch: name, base: branch },
@@ -329,13 +325,13 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                       showErrorToast({
                         id: "git-branch-error",
                         title: t("Error creating branch"),
-                        message: String(err),
-                      });
-                    },
-                  },
-                );
-                tryCheckout(name, false);
-              },
+                        message: String(err)
+                      })
+                    }
+                  }
+                )
+                tryCheckout(name, false)
+              }
             },
             {
               label: t("Rename..."),
@@ -344,9 +340,9 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                   id: "git-rename-branch",
                   title: t("Rename Branch"),
                   label: t("New Branch Name"),
-                  defaultValue: branch,
-                });
-                if (!newName || newName === branch) return;
+                  defaultValue: branch
+                })
+                if (!newName || newName === branch) return
 
                 await renameBranch.mutateAsync(
                   { oldName: branch, newName },
@@ -358,23 +354,22 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                         message: (
                           <>
                             {t("Renamed")}
-                            <InlineCode>{branch}</InlineCode> {" " + t("to")}{" "}
-                            <InlineCode>{newName}</InlineCode>
+                            <InlineCode>{branch}</InlineCode> {" " + t("to")} <InlineCode>{newName}</InlineCode>
                           </>
                         ),
-                        color: "success",
-                      });
+                        color: "success"
+                      })
                     },
                     onError(err) {
                       showErrorToast({
                         id: "git-rename-branch-error",
                         title: t("Error renaming branch"),
-                        message: String(err),
-                      });
-                    },
-                  },
-                );
-              },
+                        message: String(err)
+                      })
+                    }
+                  }
+                )
+              }
             },
             { type: "separator", hidden: isCurrent },
             {
@@ -390,10 +385,10 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                       {t("Permanently delete")}
                       <InlineCode>{branch}</InlineCode>?
                     </>
-                  ),
-                });
+                  )
+                })
                 if (!confirmed) {
-                  return;
+                  return
                 }
 
                 const result = await deleteBranch.mutateAsync(
@@ -404,11 +399,11 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                       showErrorToast({
                         id: "git-delete-branch-error",
                         title: t("Error deleting branch"),
-                        message: String(err),
-                      });
-                    },
-                  },
-                );
+                        message: String(err)
+                      })
+                    }
+                  }
+                )
 
                 if (result.type === "not_fully_merged") {
                   const confirmed = await showConfirm({
@@ -422,8 +417,8 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                         </p>
                         <p>{t("Do you want to delete it anyway?")}</p>
                       </>
-                    ),
-                  });
+                    )
+                  })
                   if (confirmed) {
                     await deleteBranch.mutateAsync(
                       { branch, force: true },
@@ -433,20 +428,20 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                           showErrorToast({
                             id: "git-force-delete-branch-error",
                             title: t("Error force deleting branch"),
-                            message: String(err),
-                          });
-                        },
-                      },
-                    );
+                            message: String(err)
+                          })
+                        }
+                      }
+                    )
                   }
                 }
-              },
-            },
-          ],
-        } satisfies DropdownItem;
+              }
+            }
+          ]
+        } satisfies DropdownItem
       }),
       ...remoteOnlyBranches.map((branch) => {
-        const isCurrent = currentBranch === branch;
+        const isCurrent = currentBranch === branch
         return {
           label: branch,
           leftSlot: <Icon icon={isCurrent ? "check" : "empty"} />,
@@ -455,7 +450,7 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
             {
               label: t("Checkout"),
               hidden: isCurrent,
-              onSelect: () => tryCheckout(branch, false),
+              onSelect: () => tryCheckout(branch, false)
             },
             {
               label: t("Delete"),
@@ -469,9 +464,9 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                       {t("Permanently delete")}
                       <InlineCode>{branch}</InlineCode> {t("from the remote?")}
                     </>
-                  ),
-                });
-                if (!confirmed) return;
+                  )
+                })
+                if (!confirmed) return
 
                 await deleteRemoteBranch.mutateAsync(
                   { branch },
@@ -486,24 +481,24 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
                             <InlineCode>{branch}</InlineCode>
                           </>
                         ),
-                        color: "success",
-                      });
+                        color: "success"
+                      })
                     },
                     onError(err) {
                       showErrorToast({
                         id: "git-delete-remote-branch-error",
                         title: t("Error deleting remote branch"),
-                        message: String(err),
-                      });
-                    },
-                  },
-                );
-              },
-            },
-          ],
-        } satisfies DropdownItem;
-      }),
-    ];
+                        message: String(err)
+                      })
+                    }
+                  }
+                )
+              }
+            }
+          ]
+        } satisfies DropdownItem
+      })
+    ]
   }, [
     branchInfo.data,
     checkout,
@@ -520,21 +515,21 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
     renameBranch,
     resetChanges,
     syncDir,
-    workspace,
-  ]);
+    workspace
+  ])
 
   if (workspace == null) {
-    return null;
+    return null
   }
 
-  const noRepo = branchInfo.error?.includes("not found");
+  const noRepo = branchInfo.error?.includes("not found")
   if (noRepo) {
-    return <SetupGitDropdown workspaceId={workspace.id} initRepo={initRepo} />;
+    return <SetupGitDropdown workspaceId={workspace.id} initRepo={initRepo} />
   }
 
   // Still loading
   if (branchInfo.data == null) {
-    return null;
+    return null
   }
 
   return (
@@ -546,13 +541,13 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
         </InlineCode>
         <div className="flex items-center gap-1.5">
           {ahead > 0 && (
-            <span className="text-xs flex items-center gap-0.5">
+            <span className="flex items-center gap-0.5 text-xs">
               <span className="text-primary">↗</span>
               {ahead}
             </span>
           )}
           {behind > 0 && (
-            <span className="text-xs flex items-center gap-0.5">
+            <span className="flex items-center gap-0.5 text-xs">
               <span className="text-info">↙</span>
               {behind}
             </span>
@@ -560,41 +555,42 @@ function SyncDropdownWithSyncDir({ syncDir }: { syncDir: string }) {
         </div>
       </GitMenuButton>
     </Dropdown>
-  );
+  )
 }
 
-const GitMenuButton = forwardRef<HTMLButtonElement, HTMLAttributes<HTMLButtonElement>>(
-  function GitMenuButton({ className, ...props }: HTMLAttributes<HTMLButtonElement>, ref) {
-    return (
-      <button
-        ref={ref}
-        className={classNames(
-          className,
-          "px-3 h-md border-t border-border flex items-center justify-between text-text-subtle outline-hidden focus-visible:bg-surface-highlight",
-        )}
-        {...props}
-      />
-    );
-  },
-);
+const GitMenuButton = forwardRef<HTMLButtonElement, HTMLAttributes<HTMLButtonElement>>(function GitMenuButton(
+  { className, ...props }: HTMLAttributes<HTMLButtonElement>,
+  ref
+) {
+  return (
+    <button
+      ref={ref}
+      className={classNames(
+        className,
+        "h-md border-border text-text-subtle focus-visible:bg-surface-highlight flex items-center justify-between border-t px-3 outline-hidden"
+      )}
+      {...props}
+    />
+  )
+})
 
 function SetupSyncDropdown({ workspaceMeta }: { workspaceMeta: WorkspaceMeta }) {
   const { value: hidden, set: setHidden } = useKeyValue<Record<string, boolean>>({
     key: "setup_sync",
-    fallback: {},
-  });
+    fallback: {}
+  })
 
   if (hidden == null || hidden[workspaceMeta.workspaceId]) {
-    return null;
+    return null
   }
 
   const banner = (
     <Banner color="info">
       {t(
-        "When enabled, workspace data syncs to the chosen folder as text files, ideal for backup and Git collaboration.",
+        "When enabled, workspace data syncs to the chosen folder as text files, ideal for backup and Git collaboration."
       )}
     </Banner>
-  );
+  )
 
   return (
     <Dropdown
@@ -602,13 +598,13 @@ function SetupSyncDropdown({ workspaceMeta }: { workspaceMeta: WorkspaceMeta }) 
       items={[
         {
           type: "content",
-          label: banner,
+          label: banner
         },
         {
           color: "success",
           label: t("Open Workspace Settings"),
           leftSlot: <Icon icon="settings" />,
-          onSelect: () => openWorkspaceSettings("settings"),
+          onSelect: () => openWorkspaceSettings("settings")
         },
         { type: "separator" },
         {
@@ -618,46 +614,36 @@ function SetupSyncDropdown({ workspaceMeta }: { workspaceMeta: WorkspaceMeta }) 
             const confirmed = await showConfirm({
               id: "hide-sync-menu-prompt",
               title: t("Hide Setup Message"),
-              description: t(
-                "You can configure filesystem sync or Git it in the workspace settings",
-              ),
-            });
+              description: t("You can configure filesystem sync or Git it in the workspace settings")
+            })
             if (confirmed) {
-              await setHidden((prev) => ({ ...prev, [workspaceMeta.workspaceId]: true }));
+              await setHidden((prev) => ({ ...prev, [workspaceMeta.workspaceId]: true }))
             }
-          },
-        },
+          }
+        }
       ]}
     >
       <GitMenuButton>
-        <div className="text-sm text-text-subtle grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+        <div className="text-text-subtle grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm">
           <Icon icon="wrench" />
           <div className="truncate">{t("Setup FS Sync or Git")}</div>
         </div>
       </GitMenuButton>
     </Dropdown>
-  );
+  )
 }
 
-function SetupGitDropdown({
-  workspaceId,
-  initRepo,
-}: {
-  workspaceId: string;
-  initRepo: () => void;
-}) {
+function SetupGitDropdown({ workspaceId, initRepo }: { workspaceId: string; initRepo: () => void }) {
   const { value: hidden, set: setHidden } = useKeyValue<Record<string, boolean>>({
     key: "setup_git_repo",
-    fallback: {},
-  });
+    fallback: {}
+  })
 
   if (hidden == null || hidden[workspaceId]) {
-    return null;
+    return null
   }
 
-  const banner = (
-    <Banner color="info">{t("Initialize local repo to start versioning with Git")}</Banner>
-  );
+  const banner = <Banner color="info">{t("Initialize local repo to start versioning with Git")}</Banner>
 
   return (
     <Dropdown
@@ -667,7 +653,7 @@ function SetupGitDropdown({
         {
           label: t("Initialize Git Repo"),
           leftSlot: <Icon icon="magic_wand" />,
-          onSelect: initRepo,
+          onSelect: initRepo
         },
         { type: "separator" },
         {
@@ -677,21 +663,21 @@ function SetupGitDropdown({
             const confirmed = await showConfirm({
               id: "hide-git-init-prompt",
               title: t("Hide Git Setup"),
-              description: t("You can initialize a git repo outside of Yaak to bring this back"),
-            });
+              description: t("You can initialize a git repo outside of Yaak to bring this back")
+            })
             if (confirmed) {
-              await setHidden((prev) => ({ ...prev, [workspaceId]: true }));
+              await setHidden((prev) => ({ ...prev, [workspaceId]: true }))
             }
-          },
-        },
+          }
+        }
       ]}
     >
       <GitMenuButton>
-        <div className="text-sm text-text-subtle grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+        <div className="text-text-subtle grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm">
           <Icon icon="folder_git" />
           <div className="truncate">{t("Setup Git")}</div>
         </div>
       </GitMenuButton>
     </Dropdown>
-  );
+  )
 }

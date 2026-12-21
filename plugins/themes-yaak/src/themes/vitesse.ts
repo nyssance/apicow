@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const vitesseDark: Theme = {
   id: "vitesse-dark",
@@ -16,23 +16,23 @@ export const vitesseDark: Theme = {
     success: "hsl(143, 50%, 55%)",
     notice: "hsl(45, 65%, 65%)",
     warning: "hsl(30, 60%, 60%)",
-    danger: "hsl(355, 60%, 60%)",
+    danger: "hsl(355, 60%, 60%)"
   },
   components: {
     dialog: {
-      surface: "hsl(220, 13%, 7%)",
+      surface: "hsl(220, 13%, 7%)"
     },
     sidebar: {
       surface: "hsl(220, 12%, 8%)",
-      border: "hsl(220, 10%, 14%)",
+      border: "hsl(220, 10%, 14%)"
     },
     appHeader: {
       surface: "hsl(220, 13%, 6%)",
-      border: "hsl(220, 10%, 12%)",
+      border: "hsl(220, 10%, 12%)"
     },
     responsePane: {
       surface: "hsl(220, 12%, 8%)",
-      border: "hsl(220, 10%, 14%)",
+      border: "hsl(220, 10%, 14%)"
     },
     button: {
       primary: "hsl(143, 50%, 48%)",
@@ -41,10 +41,10 @@ export const vitesseDark: Theme = {
       success: "hsl(143, 50%, 48%)",
       notice: "hsl(45, 65%, 58%)",
       warning: "hsl(30, 60%, 53%)",
-      danger: "hsl(355, 60%, 53%)",
-    },
-  },
-};
+      danger: "hsl(355, 60%, 53%)"
+    }
+  }
+}
 
 export const vitesseLight: Theme = {
   id: "vitesse-light",
@@ -62,16 +62,16 @@ export const vitesseLight: Theme = {
     success: "hsl(143, 40%, 40%)",
     notice: "hsl(40, 60%, 42%)",
     warning: "hsl(25, 60%, 48%)",
-    danger: "hsl(345, 50%, 48%)",
+    danger: "hsl(345, 50%, 48%)"
   },
   components: {
     sidebar: {
       surface: "hsl(40, 20%, 97%)",
-      border: "hsl(40, 15%, 92%)",
+      border: "hsl(40, 15%, 92%)"
     },
     appHeader: {
       surface: "hsl(40, 20%, 95%)",
-      border: "hsl(40, 15%, 90%)",
-    },
-  },
-};
+      border: "hsl(40, 15%, 90%)"
+    }
+  }
+}

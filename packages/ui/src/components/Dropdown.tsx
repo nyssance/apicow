@@ -1,19 +1,19 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { generateId } from "@yaakapp-internal/lib/generateId";
-import classNames from "classnames";
-import { atom, createStore } from "jotai";
-import * as m from "motion/react-m";
+import { generateId } from "@yaakapp-internal/lib/generateId"
+import { t } from "@yaakapp-internal/lib/i18n"
+import classNames from "classnames"
+import { atom, createStore } from "jotai"
+import * as m from "motion/react-m"
 import type {
   CSSProperties,
+  FocusEvent as ReactFocusEvent,
   HTMLAttributes,
+  KeyboardEvent as ReactKeyboardEvent,
   MouseEvent,
   ReactElement,
-  FocusEvent as ReactFocusEvent,
-  KeyboardEvent as ReactKeyboardEvent,
   ReactNode,
   RefObject,
-  SetStateAction,
-} from "react";
+  SetStateAction
+} from "react"
 import {
   Children,
   cloneElement,
@@ -23,147 +23,148 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
-  useState,
-} from "react";
-import { useKey, useWindowSize } from "react-use";
-import { useClickOutside } from "../hooks/useClickOutside";
-import type { HotkeyAction } from "../hooks/useHotKey";
-import { useHotKey } from "../hooks/useHotKey";
-import { useStateWithDeps } from "../hooks/useStateWithDeps";
-import { getNodeText } from "../lib/getNodeText";
-import { Button } from "./Button";
-import { ErrorBoundary } from "./ErrorBoundary";
-import { Hotkey } from "./Hotkey";
-import { Icon, type IconProps } from "./Icon";
-import { IconButton } from "./IconButton";
-import { LoadingIcon } from "./LoadingIcon";
-import { Overlay } from "./Overlay";
-import type { SeparatorAction } from "./Separator";
-import { Separator } from "./Separator";
-import { HStack, VStack } from "./Stacks";
+  useState
+} from "react"
+import { useKey, useWindowSize } from "react-use"
+
+import { useClickOutside } from "../hooks/useClickOutside"
+import type { HotkeyAction } from "../hooks/useHotKey"
+import { useHotKey } from "../hooks/useHotKey"
+import { useStateWithDeps } from "../hooks/useStateWithDeps"
+import { getNodeText } from "../lib/getNodeText"
+import { Button } from "./Button"
+import { ErrorBoundary } from "./ErrorBoundary"
+import { Hotkey } from "./Hotkey"
+import { Icon, type IconProps } from "./Icon"
+import { IconButton } from "./IconButton"
+import { LoadingIcon } from "./LoadingIcon"
+import { Overlay } from "./Overlay"
+import type { SeparatorAction } from "./Separator"
+import { Separator } from "./Separator"
+import { HStack, VStack } from "./Stacks"
 
 export type DropdownItemSeparator = {
-  type: "separator";
-  label?: ReactNode;
-  hidden?: boolean;
+  type: "separator"
+  label?: ReactNode
+  hidden?: boolean
   /** A control shown beside the label, eg. revealing the labelled file on disk. */
-  action?: SeparatorAction;
-};
+  action?: SeparatorAction
+}
 
 export type DropdownItemContent = {
-  type: "content";
-  label?: ReactNode;
-  hidden?: boolean;
-};
+  type: "content"
+  label?: ReactNode
+  hidden?: boolean
+}
 
 export type DropdownItemDefault = {
-  type?: "default";
-  label: ReactNode;
-  hotKeyAction?: HotkeyAction;
-  hotKeyLabelOnly?: boolean;
-  color?: "default" | "primary" | "danger" | "info" | "warning" | "notice" | "success";
-  disabled?: boolean;
-  hidden?: boolean;
-  leftSlot?: ReactNode;
-  rightSlot?: ReactNode;
-  waitForOnSelect?: boolean;
-  keepOpenOnSelect?: boolean;
-  onSelect?: () => void | Promise<void>;
-  submenu?: DropdownItem[];
+  type?: "default"
+  label: ReactNode
+  hotKeyAction?: HotkeyAction
+  hotKeyLabelOnly?: boolean
+  color?: "default" | "primary" | "danger" | "info" | "warning" | "notice" | "success"
+  disabled?: boolean
+  hidden?: boolean
+  leftSlot?: ReactNode
+  rightSlot?: ReactNode
+  waitForOnSelect?: boolean
+  keepOpenOnSelect?: boolean
+  onSelect?: () => void | Promise<void>
+  submenu?: DropdownItem[]
   /** If true, submenu opens on click instead of hover */
-  submenuOpenOnClick?: boolean;
+  submenuOpenOnClick?: boolean
   /**
    * How the submenu opens. "row" (default) opens it from the row itself (hover, or click
    * with submenuOpenOnClick). "button" keeps the row selectable via onSelect and renders
    * a dedicated button on the right that opens the submenu.
    */
-  submenuTrigger?: "row" | "button";
-  icon?: IconProps["icon"];
-};
+  submenuTrigger?: "row" | "button"
+  icon?: IconProps["icon"]
+}
 
-export type DropdownItem = DropdownItemDefault | DropdownItemSeparator | DropdownItemContent;
+export type DropdownItem = DropdownItemDefault | DropdownItemSeparator | DropdownItemContent
 
 export interface DropdownProps {
-  children: ReactElement<HTMLAttributes<HTMLButtonElement>>;
-  items: DropdownItem[];
-  fullWidth?: boolean;
-  hotKeyAction?: HotkeyAction;
-  onOpen?: () => void;
+  children: ReactElement<HTMLAttributes<HTMLButtonElement>>
+  items: DropdownItem[]
+  fullWidth?: boolean
+  hotKeyAction?: HotkeyAction
+  onOpen?: () => void
 }
 
 export interface DropdownRef {
-  isOpen: boolean;
-  open: (index?: number) => void;
-  toggle: () => void;
-  close?: () => void;
-  next?: (incrBy?: number) => void;
-  prev?: (incrBy?: number) => void;
-  select?: () => void;
+  isOpen: boolean
+  open: (index?: number) => void
+  toggle: () => void
+  close?: () => void
+  next?: (incrBy?: number) => void
+  prev?: (incrBy?: number) => void
+  select?: () => void
 }
 
 // Every dropdown gets a unique ID and we use this global atom to ensure
 // only one dropdown can be open at a time.
 // TODO: Also make ContextMenu use this
-const openAtom = atom<string | null>(null);
-const openStore = createStore();
+const openAtom = atom<string | null>(null)
+const openStore = createStore()
 
 export const Dropdown = forwardRef<DropdownRef, DropdownProps>(function Dropdown(
   { children, items, hotKeyAction, fullWidth, onOpen }: DropdownProps,
-  ref,
+  ref
 ) {
-  const id = useRef(generateId());
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const id = useRef(generateId())
+  const [isOpen, setIsOpen] = useState<boolean>(false)
 
   useEffect(() => {
     return openStore.sub(openAtom, () => {
-      const globalOpenId = openStore.get(openAtom);
-      const newIsOpen = globalOpenId === id.current;
+      const globalOpenId = openStore.get(openAtom)
+      const newIsOpen = globalOpenId === id.current
       if (newIsOpen !== isOpen) {
-        setIsOpen(newIsOpen);
+        setIsOpen(newIsOpen)
       }
-    });
-  }, [isOpen]);
+    })
+  }, [isOpen])
 
   // const [isOpen, _setIsOpen] = useState<boolean>(false);
-  const [defaultSelectedIndex, setDefaultSelectedIndex] = useState<number | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<Omit<DropdownRef, "open">>(null);
+  const [defaultSelectedIndex, setDefaultSelectedIndex] = useState<number | null>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<Omit<DropdownRef, "open">>(null)
 
   const handleSetIsOpen = useCallback(
     (o: SetStateAction<boolean>) => {
       openStore.set(openAtom, (prevId) => {
-        const prevIsOpen = prevId === id.current;
-        const newIsOpen = typeof o === "function" ? o(prevIsOpen) : o;
+        const prevIsOpen = prevId === id.current
+        const newIsOpen = typeof o === "function" ? o(prevIsOpen) : o
         // Persist background color of button until we close the dropdown
         if (newIsOpen) {
-          onOpen?.();
+          onOpen?.()
           if (buttonRef.current) {
             buttonRef.current.style.backgroundColor = window
               .getComputedStyle(buttonRef.current)
-              .getPropertyValue("background-color");
+              .getPropertyValue("background-color")
           }
         }
-        return newIsOpen ? id.current : null; // Set global atom to current ID to signify open state
-      });
+        return newIsOpen ? id.current : null // Set global atom to current ID to signify open state
+      })
     },
-    [onOpen],
-  );
+    [onOpen]
+  )
 
   // Because a different dropdown can cause ours to close, a useEffect([isOpen]) is the only method
   // we have of detecting the dropdown closed, to do cleanup.
   useEffect(() => {
     if (!isOpen) {
       // Clear persisted BG
-      if (buttonRef.current) buttonRef.current.style.backgroundColor = "";
+      if (buttonRef.current) buttonRef.current.style.backgroundColor = ""
       // Set to different value when opened and closed to force it to update. This is to force
       // <Menu/> to reset its selected-index state, which it does when this prop changes
-      setDefaultSelectedIndex(null);
+      setDefaultSelectedIndex(null)
     }
-  }, [isOpen]);
+  }, [isOpen])
 
   // Pull into variable so linter forces us to add it as a hook dep to useImperativeHandle. If we don't,
   // the ref will not update when menuRef updates, causing stale callback state to be used.
-  const menuRefCurrent = menuRef.current;
+  const menuRefCurrent = menuRef.current
 
   useImperativeHandle(
     ref,
@@ -171,58 +172,57 @@ export const Dropdown = forwardRef<DropdownRef, DropdownProps>(function Dropdown
       ...menuRefCurrent,
       isOpen: isOpen,
       toggle() {
-        if (!isOpen) this.open();
-        else this.close();
+        if (!isOpen) this.open()
+        else this.close()
       },
       open(index?: number) {
-        handleSetIsOpen(true);
-        setDefaultSelectedIndex(index ?? -1);
+        handleSetIsOpen(true)
+        setDefaultSelectedIndex(index ?? -1)
       },
       close() {
-        handleSetIsOpen(false);
-      },
+        handleSetIsOpen(false)
+      }
     }),
-    [isOpen, handleSetIsOpen, menuRefCurrent],
-  );
+    [isOpen, handleSetIsOpen, menuRefCurrent]
+  )
 
   useHotKey(hotKeyAction ?? null, () => {
-    setDefaultSelectedIndex(0);
-    handleSetIsOpen(true);
-  });
+    setDefaultSelectedIndex(0)
+    handleSetIsOpen(true)
+  })
 
   const child = useMemo(() => {
-    const existingChild = Children.only(children);
-    const originalOnClick = existingChild.props?.onClick;
-    const props: HTMLAttributes<HTMLButtonElement> & { ref: RefObject<HTMLButtonElement | null> } =
-      {
-        ...existingChild.props,
-        ref: buttonRef,
-        "aria-haspopup": "true",
-        onClick: (e: MouseEvent<HTMLButtonElement>) => {
-          // Call original onClick first if it exists
-          originalOnClick?.(e);
+    const existingChild = Children.only(children)
+    const originalOnClick = existingChild.props?.onClick
+    const props: HTMLAttributes<HTMLButtonElement> & { ref: RefObject<HTMLButtonElement | null> } = {
+      ...existingChild.props,
+      ref: buttonRef,
+      "aria-haspopup": "true",
+      onClick: (e: MouseEvent<HTMLButtonElement>) => {
+        // Call original onClick first if it exists
+        originalOnClick?.(e)
 
-          // Only toggle dropdown if event wasn't prevented
-          if (!e.defaultPrevented) {
-            e.preventDefault();
-            e.stopPropagation();
-            handleSetIsOpen((o) => !o); // Toggle dropdown
-          }
-        },
-      };
-    return cloneElement(existingChild, props);
-  }, [children, handleSetIsOpen]);
+        // Only toggle dropdown if event wasn't prevented
+        if (!e.defaultPrevented) {
+          e.preventDefault()
+          e.stopPropagation()
+          handleSetIsOpen((o) => !o) // Toggle dropdown
+        }
+      }
+    }
+    return cloneElement(existingChild, props)
+  }, [children, handleSetIsOpen])
 
   useEffect(() => {
-    buttonRef.current?.setAttribute("aria-expanded", isOpen.toString());
-  }, [isOpen]);
+    buttonRef.current?.setAttribute("aria-expanded", isOpen.toString())
+  }, [isOpen])
 
-  const windowSize = useWindowSize();
+  const windowSize = useWindowSize()
   const triggerRect = useMemo(() => {
-    if (!windowSize) return null; // No-op to TS happy with this dep
-    if (!isOpen) return null;
-    return buttonRef.current?.getBoundingClientRect();
-  }, [isOpen, windowSize]);
+    if (!windowSize) return null // No-op to TS happy with this dep
+    if (!isOpen) return null
+    return buttonRef.current?.getBoundingClientRect()
+  }, [isOpen, windowSize])
 
   return (
     <>
@@ -241,11 +241,11 @@ export const Dropdown = forwardRef<DropdownRef, DropdownProps>(function Dropdown
         />
       </ErrorBoundary>
     </>
-  );
-});
+  )
+})
 
 export interface ContextMenuProps {
-  triggerPosition: { x: number; y: number } | null;
+  triggerPosition: { x: number; y: number } | null
   /**
    * The box the menu belongs to, when the trigger has one.
    *
@@ -254,22 +254,22 @@ export interface ContextMenuProps {
    * zero-width point, which is right for a menu opened at the cursor and wrong for one opened
    * from a button.
    */
-  triggerRect?: Pick<DOMRect, "top" | "bottom" | "left" | "right">;
+  triggerRect?: Pick<DOMRect, "top" | "bottom" | "left" | "right">
   /**
    * The element the menu belongs to, so a click on it doesn't count as a click outside.
    *
    * Without this the trigger gets both: the outside-click handler closes the menu on mousedown,
    * then the trigger's own click opens it again, and pressing it looks like it does nothing.
    */
-  triggerRef?: RefObject<HTMLElement | null>;
-  className?: string;
-  items: DropdownProps["items"];
-  onClose: () => void;
+  triggerRef?: RefObject<HTMLElement | null>
+  className?: string
+  items: DropdownProps["items"]
+  onClose: () => void
 }
 
 export const ContextMenu = forwardRef<DropdownRef, ContextMenuProps>(function ContextMenu(
   { triggerPosition, triggerRect, triggerRef, className, items, onClose },
-  ref,
+  ref
 ) {
   const triggerShape = useMemo(
     () =>
@@ -277,12 +277,12 @@ export const ContextMenu = forwardRef<DropdownRef, ContextMenuProps>(function Co
         top: triggerPosition?.y ?? 0,
         bottom: triggerPosition?.y ?? 0,
         left: triggerPosition?.x ?? 0,
-        right: triggerPosition?.x ?? 0,
+        right: triggerPosition?.x ?? 0
       },
-    [triggerPosition, triggerRect],
-  );
+    [triggerPosition, triggerRect]
+  )
 
-  if (triggerPosition == null) return null;
+  if (triggerPosition == null) return null
 
   return (
     <Menu
@@ -298,23 +298,23 @@ export const ContextMenu = forwardRef<DropdownRef, ContextMenuProps>(function Co
       triggerRef={triggerRef}
       triggerShape={triggerShape}
     />
-  );
-});
+  )
+})
 
 interface MenuProps {
-  className?: string;
-  defaultSelectedIndex: number | null;
-  triggerShape: Pick<DOMRect, "top" | "bottom" | "left" | "right"> | null;
-  onClose: () => void;
-  onCloseAll?: () => void;
-  showTriangle?: boolean;
-  fullWidth?: boolean;
-  isOpen: boolean;
-  items: DropdownItem[];
+  className?: string
+  defaultSelectedIndex: number | null
+  triggerShape: Pick<DOMRect, "top" | "bottom" | "left" | "right"> | null
+  onClose: () => void
+  onCloseAll?: () => void
+  showTriangle?: boolean
+  fullWidth?: boolean
+  isOpen: boolean
+  items: DropdownItem[]
   // Any element, not just a button: a menu can be opened from anything, and this is only ever
   // used to ask whether a click landed on the trigger
-  triggerRef?: RefObject<HTMLElement | null>;
-  isSubmenu?: boolean;
+  triggerRef?: RefObject<HTMLElement | null>
+  isSubmenu?: boolean
 }
 
 const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items">, MenuProps>(
@@ -330,201 +330,200 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
       defaultSelectedIndex,
       showTriangle,
       triggerRef,
-      isSubmenu,
+      isSubmenu
     }: MenuProps,
-    ref,
+    ref
   ) => {
-    const [selectedIndex, setSelectedIndex] = useStateWithDeps<number | null>(
-      defaultSelectedIndex ?? -1,
-      [defaultSelectedIndex],
-    );
+    const [selectedIndex, setSelectedIndex] = useStateWithDeps<number | null>(defaultSelectedIndex ?? -1, [
+      defaultSelectedIndex
+    ])
 
-    const [filter, setFilter] = useState<string>("");
+    const [filter, setFilter] = useState<string>("")
 
     // Clear filter when menu opens
     useEffect(() => {
       if (isOpen) {
-        setFilter("");
+        setFilter("")
       }
-    }, [isOpen]);
+    }, [isOpen])
 
     const [activeSubmenu, setActiveSubmenu] = useState<{
-      item: DropdownItemDefault;
-      parent: HTMLButtonElement;
-      viaKeyboard?: boolean;
-    } | null>(null);
+      item: DropdownItemDefault
+      parent: HTMLButtonElement
+      viaKeyboard?: boolean
+    } | null>(null)
 
-    const mousePosition = useRef({ x: 0, y: 0 });
-    const submenuTimeoutRef = useRef<number | null>(null);
-    const submenuRef = useRef<HTMLDivElement>(null);
+    const mousePosition = useRef({ x: 0, y: 0 })
+    const submenuTimeoutRef = useRef<number | null>(null)
+    const submenuRef = useRef<HTMLDivElement>(null)
 
     // HACK: Use a ref to track selectedIndex so our closure functions (eg. select()) can
     //  have access to the latest value.
-    const selectedIndexRef = useRef(selectedIndex);
+    const selectedIndexRef = useRef(selectedIndex)
     useEffect(() => {
-      selectedIndexRef.current = selectedIndex;
-    }, [selectedIndex]);
+      selectedIndexRef.current = selectedIndex
+    }, [selectedIndex])
 
     const handleClose = useCallback(() => {
-      onClose();
-      setActiveSubmenu(null);
-    }, [onClose]);
+      onClose()
+      setActiveSubmenu(null)
+    }, [onClose])
 
     // Close the entire menu hierarchy (used when selecting an item)
     const handleCloseAll = useCallback(() => {
       if (onCloseAll) {
-        onCloseAll();
+        onCloseAll()
       } else {
-        handleClose();
+        handleClose()
       }
-    }, [onCloseAll, handleClose]);
+    }, [onCloseAll, handleClose])
 
     // Handle type-ahead filtering (only for the deepest open menu)
     const handleMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
       // Skip if this menu has a submenu open - let the submenu handle typing
-      if (activeSubmenu) return;
+      if (activeSubmenu) return
 
-      const isCharacter = e.key.length === 1;
-      const isSpecial = e.ctrlKey || e.metaKey || e.altKey;
+      const isCharacter = e.key.length === 1
+      const isSpecial = e.ctrlKey || e.metaKey || e.altKey
       if (isCharacter && !isSpecial) {
-        e.preventDefault();
-        setFilter((f) => f + e.key);
-        setSelectedIndex(0);
+        e.preventDefault()
+        setFilter((f) => f + e.key)
+        setSelectedIndex(0)
       } else if (e.key === "Backspace" && !isSpecial) {
-        e.preventDefault();
-        setFilter((f) => f.slice(0, -1));
+        e.preventDefault()
+        setFilter((f) => f.slice(0, -1))
       }
-    };
+    }
 
     useKey(
       "Escape",
       () => {
-        if (!isOpen) return;
-        if (activeSubmenu) setActiveSubmenu(null);
-        else if (filter !== "") setFilter("");
-        else handleClose();
+        if (!isOpen) return
+        if (activeSubmenu) setActiveSubmenu(null)
+        else if (filter !== "") setFilter("")
+        else handleClose()
       },
       {},
-      [isOpen, filter, setFilter, handleClose, activeSubmenu],
-    );
+      [isOpen, filter, setFilter, handleClose, activeSubmenu]
+    )
 
     const handlePrev = useCallback(
       (incrBy = 1) => {
         setSelectedIndex((currIndex) => {
-          let nextIndex = (currIndex ?? 0) - incrBy;
-          const maxTries = items.length;
+          let nextIndex = (currIndex ?? 0) - incrBy
+          const maxTries = items.length
           for (let i = 0; i < maxTries; i++) {
             if (items[nextIndex]?.hidden || items[nextIndex]?.type === "separator") {
-              nextIndex--;
+              nextIndex--
             } else if (nextIndex < 0) {
-              nextIndex = items.length - 1;
+              nextIndex = items.length - 1
             } else {
-              break;
+              break
             }
           }
-          return nextIndex;
-        });
+          return nextIndex
+        })
       },
-      [items, setSelectedIndex],
-    );
+      [items, setSelectedIndex]
+    )
 
     const handleNext = useCallback(
       (incrBy = 1) => {
         setSelectedIndex((currIndex) => {
-          let nextIndex = (currIndex ?? -1) + incrBy;
-          const maxTries = items.length;
+          let nextIndex = (currIndex ?? -1) + incrBy
+          const maxTries = items.length
           for (let i = 0; i < maxTries; i++) {
             if (items[nextIndex]?.hidden || items[nextIndex]?.type === "separator") {
-              nextIndex++;
+              nextIndex++
             } else if (nextIndex >= items.length) {
-              nextIndex = 0;
+              nextIndex = 0
             } else {
-              break;
+              break
             }
           }
-          return nextIndex;
-        });
+          return nextIndex
+        })
       },
-      [items, setSelectedIndex],
-    );
+      [items, setSelectedIndex]
+    )
 
     // Ensure selection is on a valid item (not hidden/separator/content)
     useEffect(() => {
-      const item = items[selectedIndex ?? -1];
+      const item = items[selectedIndex ?? -1]
       if (item?.hidden || item?.type === "separator" || item?.type === "content") {
-        handleNext();
+        handleNext()
       }
-    }, [selectedIndex, items, handleNext]);
+    }, [selectedIndex, items, handleNext])
 
     useKey(
       "ArrowUp",
       (e) => {
-        if (!isOpen || activeSubmenu) return;
-        e.preventDefault();
-        handlePrev();
+        if (!isOpen || activeSubmenu) return
+        e.preventDefault()
+        handlePrev()
       },
       {},
-      [isOpen, activeSubmenu],
-    );
+      [isOpen, activeSubmenu]
+    )
 
     useKey(
       "ArrowDown",
       (e) => {
-        if (!isOpen || activeSubmenu) return;
-        e.preventDefault();
-        handleNext();
+        if (!isOpen || activeSubmenu) return
+        e.preventDefault()
+        handleNext()
       },
       {},
-      [isOpen, activeSubmenu],
-    );
+      [isOpen, activeSubmenu]
+    )
 
     useKey(
       "ArrowLeft",
       (e) => {
-        if (!isOpen) return;
+        if (!isOpen) return
         // Only handle if this menu doesn't have an open submenu
         // (let the deepest submenu handle the key first)
-        if (activeSubmenu) return;
+        if (activeSubmenu) return
         // If this is a submenu, ArrowLeft closes it and returns to parent
         if (isSubmenu) {
-          e.preventDefault();
-          onClose();
+          e.preventDefault()
+          onClose()
         }
       },
       {},
-      [isOpen, isSubmenu, activeSubmenu, onClose],
-    );
+      [isOpen, isSubmenu, activeSubmenu, onClose]
+    )
 
     const handleSelect = useCallback(
       async (item: DropdownItem, parentEl?: HTMLButtonElement) => {
         // Handle click-to-open submenu
         if ("submenu" in item && item.submenu && item.submenuOpenOnClick && parentEl) {
-          setActiveSubmenu({ item, parent: parentEl });
-          return;
+          setActiveSubmenu({ item, parent: parentEl })
+          return
         }
 
-        if (!("onSelect" in item) || !item.onSelect) return;
-        setSelectedIndex(null);
+        if (!("onSelect" in item) || !item.onSelect) return
+        setSelectedIndex(null)
 
-        const promise = item.onSelect();
+        const promise = item.onSelect()
         if (item.waitForOnSelect) {
           try {
-            await promise;
+            await promise
           } catch {
             // Nothing
           }
         }
 
         if (!item.keepOpenOnSelect) {
-          handleCloseAll();
+          handleCloseAll()
         } else if (isSubmenu) {
           // Keep the parent menu open, but close this submenu — its items may no
           // longer describe the row after the action (e.g. Pin → Unpin, Remove)
-          handleClose();
+          handleClose()
         }
       },
-      [handleCloseAll, handleClose, isSubmenu, setSelectedIndex],
-    );
+      [handleCloseAll, handleClose, isSubmenu, setSelectedIndex]
+    )
 
     useImperativeHandle(ref, () => {
       return {
@@ -532,31 +531,31 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
         prev: handlePrev,
         next: handleNext,
         select: async () => {
-          const item = items[selectedIndexRef.current ?? -1] ?? null;
-          if (!item) return;
-          await handleSelect(item);
-        },
-      };
-    }, [handleClose, handleNext, handlePrev, handleSelect, items]);
+          const item = items[selectedIndexRef.current ?? -1] ?? null
+          if (!item) return
+          await handleSelect(item)
+        }
+      }
+    }, [handleClose, handleNext, handlePrev, handleSelect, items])
 
     const styles = useMemo<{
-      container: CSSProperties;
-      menu: CSSProperties;
-      triangle: CSSProperties;
-      upsideDown: boolean;
+      container: CSSProperties
+      menu: CSSProperties
+      triangle: CSSProperties
+      upsideDown: boolean
     }>(() => {
-      if (triggerShape == null) return { container: {}, triangle: {}, menu: {}, upsideDown: false };
+      if (triggerShape == null) return { container: {}, triangle: {}, menu: {}, upsideDown: false }
 
       if (isSubmenu) {
-        const parentRect = triggerShape;
-        const docRect = document.documentElement.getBoundingClientRect();
-        const spaceRight = docRect.width - parentRect.right;
-        const spaceBelow = docRect.height - parentRect.top;
-        const spaceAbove = parentRect.bottom;
-        const openLeft = spaceRight < 200; // Heuristic to open on left if not enough space on right
+        const parentRect = triggerShape
+        const docRect = document.documentElement.getBoundingClientRect()
+        const spaceRight = docRect.width - parentRect.right
+        const spaceBelow = docRect.height - parentRect.top
+        const spaceAbove = parentRect.bottom
+        const openLeft = spaceRight < 200 // Heuristic to open on left if not enough space on right
         // Estimate submenu height (items * ~28px + padding), flip if not enough space below
-        const estimatedHeight = items.length * 28 + 20;
-        const openUpward = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+        const estimatedHeight = items.length * 28 + 20
+        const openUpward = spaceBelow < estimatedHeight && spaceAbove > spaceBelow
 
         return {
           upsideDown: openUpward,
@@ -564,25 +563,25 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
             top: openUpward ? undefined : parentRect.top,
             bottom: openUpward ? docRect.height - parentRect.bottom : undefined,
             left: openLeft ? undefined : parentRect.right,
-            right: openLeft ? docRect.width - parentRect.left : undefined,
+            right: openLeft ? docRect.width - parentRect.left : undefined
           },
           menu: {
-            maxHeight: `${(openUpward ? spaceAbove : spaceBelow) - 20}px`,
+            maxHeight: `${(openUpward ? spaceAbove : spaceBelow) - 20}px`
           },
-          triangle: {}, // No triangle for submenus
-        };
+          triangle: {} // No triangle for submenus
+        }
       }
 
-      const menuMarginY = 5;
-      const docRect = document.documentElement.getBoundingClientRect();
-      const width = triggerShape.right - triggerShape.left;
-      const heightAbove = triggerShape.top;
-      const heightBelow = docRect.height - triggerShape.bottom;
-      const horizontalSpaceRemaining = docRect.width - triggerShape.left;
-      const top = triggerShape.bottom;
-      const onRight = horizontalSpaceRemaining < 300;
-      const upsideDown = heightBelow < heightAbove && heightBelow < items.length * 25 + 20 + 200;
-      const triggerWidth = triggerShape.right - triggerShape.left;
+      const menuMarginY = 5
+      const docRect = document.documentElement.getBoundingClientRect()
+      const width = triggerShape.right - triggerShape.left
+      const heightAbove = triggerShape.top
+      const heightBelow = docRect.height - triggerShape.bottom
+      const horizontalSpaceRemaining = docRect.width - triggerShape.left
+      const top = triggerShape.bottom
+      const onRight = horizontalSpaceRemaining < 300
+      const upsideDown = heightBelow < heightAbove && heightBelow < items.length * 25 + 20 + 200
+      const triggerWidth = triggerShape.right - triggerShape.left
       return {
         upsideDown,
         container: {
@@ -593,96 +592,92 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
           right: onRight ? docRect.width - triggerShape.right : undefined,
           left: !onRight ? triggerShape.left : undefined,
           minWidth: fullWidth ? triggerWidth : undefined,
-          maxWidth: "40rem",
+          maxWidth: "40rem"
         },
         triangle: {
           width: "0.4rem",
           height: "0.4rem",
-          ...(onRight
-            ? { right: width / 2, marginRight: "-0.2rem" }
-            : { left: width / 2, marginLeft: "-0.2rem" }),
-          ...(upsideDown
-            ? { bottom: "-0.2rem", rotate: "225deg" }
-            : { top: "-0.2rem", rotate: "45deg" }),
+          ...(onRight ? { right: width / 2, marginRight: "-0.2rem" } : { left: width / 2, marginLeft: "-0.2rem" }),
+          ...(upsideDown ? { bottom: "-0.2rem", rotate: "225deg" } : { top: "-0.2rem", rotate: "45deg" })
         },
         menu: {
-          maxHeight: `${(upsideDown ? heightAbove : heightBelow) - 15}px`,
-        },
-      };
-    }, [fullWidth, items.length, triggerShape, isSubmenu]);
+          maxHeight: `${(upsideDown ? heightAbove : heightBelow) - 15}px`
+        }
+      }
+    }, [fullWidth, items.length, triggerShape, isSubmenu])
 
     const filteredItems = useMemo(
       () => items.filter((i) => getNodeText(i.label).toLowerCase().includes(filter.toLowerCase())),
-      [items, filter],
-    );
+      [items, filter]
+    )
 
     const handleFocus = useCallback(
       (i: DropdownItem) => {
-        const index = filteredItems.indexOf(i) ?? null;
-        setSelectedIndex(index);
+        const index = filteredItems.indexOf(i) ?? null
+        setSelectedIndex(index)
       },
-      [filteredItems, setSelectedIndex],
-    );
+      [filteredItems, setSelectedIndex]
+    )
 
     useKey(
       "ArrowRight",
       (e) => {
-        if (!isOpen || activeSubmenu) return;
-        const item = filteredItems[selectedIndex ?? -1];
+        if (!isOpen || activeSubmenu) return
+        const item = filteredItems[selectedIndex ?? -1]
         if (item?.type !== "separator" && item?.type !== "content" && item?.submenu) {
-          e.preventDefault();
-          const parent = document.activeElement as HTMLButtonElement;
+          e.preventDefault()
+          const parent = document.activeElement as HTMLButtonElement
           if (parent) {
-            setActiveSubmenu({ item, parent, viaKeyboard: true });
+            setActiveSubmenu({ item, parent, viaKeyboard: true })
           }
         }
       },
       {},
-      [isOpen, activeSubmenu, filteredItems, selectedIndex],
-    );
+      [isOpen, activeSubmenu, filteredItems, selectedIndex]
+    )
 
     useKey(
       "Enter",
       (e) => {
-        if (!isOpen || activeSubmenu) return;
-        const item = filteredItems[selectedIndex ?? -1];
-        if (!item || item.type === "separator" || item.type === "content") return;
-        e.preventDefault();
+        if (!isOpen || activeSubmenu) return
+        const item = filteredItems[selectedIndex ?? -1]
+        if (!item || item.type === "separator" || item.type === "content") return
+        e.preventDefault()
         if (item.submenu && item.submenuTrigger !== "button") {
-          const parent = document.activeElement as HTMLButtonElement;
+          const parent = document.activeElement as HTMLButtonElement
           if (parent) {
-            setActiveSubmenu({ item, parent, viaKeyboard: true });
+            setActiveSubmenu({ item, parent, viaKeyboard: true })
           }
         } else if (item.onSelect) {
-          handleSelect(item).catch(console.error);
+          handleSelect(item).catch(console.error)
         }
       },
       {},
-      [isOpen, activeSubmenu, filteredItems, selectedIndex, handleSelect],
-    );
+      [isOpen, activeSubmenu, filteredItems, selectedIndex, handleSelect]
+    )
 
     const handleItemHover = useCallback(
       (item: DropdownItemDefault, parent: HTMLButtonElement) => {
         if (submenuTimeoutRef.current) {
-          clearTimeout(submenuTimeoutRef.current);
+          clearTimeout(submenuTimeoutRef.current)
         }
 
         if (item.submenu && !item.submenuOpenOnClick && item.submenuTrigger !== "button") {
-          setActiveSubmenu({ item, parent });
+          setActiveSubmenu({ item, parent })
         } else if (activeSubmenu && activeSubmenu.item !== item) {
           // Hovering the row that owns the open submenu must not dismiss it — the
           // pointer travels across the row on its way to a button-triggered submenu
           submenuTimeoutRef.current = window.setTimeout(() => {
-            const submenuEl = submenuRef.current;
+            const submenuEl = submenuRef.current
             if (!submenuEl || !activeSubmenu) {
-              setActiveSubmenu(null);
-              return;
+              setActiveSubmenu(null)
+              return
             }
 
-            const { parent } = activeSubmenu;
-            const parentRect = parent.getBoundingClientRect();
-            const submenuRect = submenuEl.getBoundingClientRect();
-            const mouse = mousePosition.current;
+            const { parent } = activeSubmenu
+            const parentRect = parent.getBoundingClientRect()
+            const submenuRect = submenuEl.getBoundingClientRect()
+            const mouse = mousePosition.current
 
             if (
               mouse.x >= submenuRect.left &&
@@ -690,51 +685,50 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
               mouse.y >= submenuRect.top &&
               mouse.y <= submenuRect.bottom
             ) {
-              return;
+              return
             }
 
-            const tolerance = 5;
-            const p1 = { x: parentRect.right, y: parentRect.top - tolerance };
-            const p2 = { x: parentRect.right, y: parentRect.bottom + tolerance };
-            const p3 = { x: submenuRect.left, y: submenuRect.top - tolerance };
-            const p4 = { x: submenuRect.left, y: submenuRect.bottom + tolerance };
+            const tolerance = 5
+            const p1 = { x: parentRect.right, y: parentRect.top - tolerance }
+            const p2 = { x: parentRect.right, y: parentRect.bottom + tolerance }
+            const p3 = { x: submenuRect.left, y: submenuRect.top - tolerance }
+            const p4 = { x: submenuRect.left, y: submenuRect.bottom + tolerance }
 
-            const inTriangle =
-              isPointInTriangle(mouse, p1, p2, p4) || isPointInTriangle(mouse, p1, p3, p4);
+            const inTriangle = isPointInTriangle(mouse, p1, p2, p4) || isPointInTriangle(mouse, p1, p3, p4)
 
             if (!inTriangle) {
-              setActiveSubmenu(null);
+              setActiveSubmenu(null)
             }
-          }, 100);
+          }, 100)
         }
       },
-      [activeSubmenu],
-    );
+      [activeSubmenu]
+    )
 
-    const menuRef = useRef<HTMLDivElement | null>(null);
-    useClickOutside(menuRef, handleClose, triggerRef);
+    const menuRef = useRef<HTMLDivElement | null>(null)
+    useClickOutside(menuRef, handleClose, triggerRef)
 
     // Keep focus on menu container when filtering leaves no items
     useEffect(() => {
       if (filteredItems.length === 0 && filter && menuRef.current) {
-        menuRef.current.focus();
+        menuRef.current.focus()
       }
-    }, [filteredItems.length, filter]);
+    }, [filteredItems.length, filter])
 
     const submenuTriggerShape = useMemo(() => {
-      if (!activeSubmenu) return null;
-      const rect = activeSubmenu.parent.getBoundingClientRect();
+      if (!activeSubmenu) return null
+      const rect = activeSubmenu.parent.getBoundingClientRect()
       return {
         top: rect.top,
         bottom: rect.bottom,
         left: rect.left,
-        right: rect.right,
-      };
-    }, [activeSubmenu]);
+        right: rect.right
+      }
+    }, [activeSubmenu])
 
     const handleMouseMove = (event: React.MouseEvent) => {
-      mousePosition.current = { x: event.clientX, y: event.clientY };
-    };
+      mousePosition.current = { x: event.clientX, y: event.clientY }
+    }
 
     const menuContent = (
       <m.div
@@ -744,8 +738,8 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
         onMouseMove={handleMouseMove}
         onContextMenu={(e) => {
           // Prevent showing any ancestor context menus
-          e.stopPropagation();
-          e.preventDefault();
+          e.stopPropagation()
+          e.preventDefault()
         }}
         initial={{ opacity: 0, y: (styles.upsideDown ? 1 : -1) * 5, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -753,43 +747,38 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
         aria-orientation="vertical"
         dir="ltr"
         style={styles.container}
-        className={classNames(
-          className,
-          "x-theme-menu",
-          "outline-hidden my-1 pointer-events-auto z-40",
-          "fixed",
-        )}
+        className={classNames(className, "x-theme-menu", "pointer-events-auto z-40 my-1 outline-hidden", "fixed")}
       >
         {showTriangle && !isSubmenu && (
           <span
             aria-hidden
             style={styles.triangle}
-            className="bg-surface absolute border-border-subtle border-t border-l"
+            className="bg-surface border-border-subtle absolute border-t border-l"
           />
         )}
         <VStack
           style={styles.menu}
           className={classNames(
             className,
-            "h-auto bg-surface rounded-md shadow-lg py-1.5 border",
-            "border-border-subtle overflow-y-auto overflow-x-hidden mx-0.5",
+            "bg-surface h-auto rounded-md border py-1.5 shadow-lg",
+            "border-border-subtle mx-0.5 overflow-x-hidden overflow-y-auto"
           )}
         >
           {filter && (
             <HStack
               space={2}
-              className="pb-0.5 px-1.5 mb-2 text-sm border border-border-subtle mx-2 rounded-sm font-mono h-xs"
+              className="border-border-subtle h-xs mx-2 mb-2 rounded-sm border px-1.5 pb-0.5 font-mono text-sm"
             >
               <Icon icon="search" size="xs" />
               <div className="text">{filter}</div>
             </HStack>
           )}
           {filteredItems.length === 0 && (
-            <span className="text-text-subtlest text-center px-2 py-1">{t("No matches")}</span>
+            <span className="text-text-subtlest px-2 py-1 text-center">{t("No matches")}</span>
           )}
           {filteredItems.map((item, i) => {
             if (item.hidden) {
-              return null;
+              return null
             }
             if (item.type === "separator") {
               return (
@@ -801,17 +790,17 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
                 >
                   {item.label}
                 </Separator>
-              );
+              )
             }
             if (item.type === "content") {
               return (
                 // oxlint-disable-next-line no-array-index-key -- index is fine
-                <div key={i} className={classNames("my-1 mx-2 max-w-xs")} onClick={onClose}>
+                <div key={i} className={classNames("mx-2 my-1 max-w-xs")} onClick={onClose}>
                   {item.label}
                 </div>
-              );
+              )
             }
-            const isParentOfActiveSubmenu = activeSubmenu?.item === item;
+            const isParentOfActiveSubmenu = activeSubmenu?.item === item
             return (
               <MenuItem
                 focused={i === selectedIndex}
@@ -824,7 +813,7 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
                 key={i}
                 item={item}
               />
-            );
+            )
           })}
         </VStack>
         {activeSubmenu && (
@@ -832,7 +821,7 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
             ref={submenuRef}
             onMouseEnter={() => {
               if (submenuTimeoutRef.current) {
-                clearTimeout(submenuTimeoutRef.current);
+                clearTimeout(submenuTimeoutRef.current)
               }
             }}
           >
@@ -848,7 +837,7 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
           </div>
         )}
       </m.div>
-    );
+    )
 
     // Hotkeys must be rendered even when menu is closed (so they work globally)
     const hotKeyElements = items.map(
@@ -863,15 +852,15 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
             item={item}
             action={item.hotKeyAction}
           />
-        ),
-    );
+        )
+    )
 
     if (!isOpen) {
-      return <>{hotKeyElements}</>;
+      return <>{hotKeyElements}</>
     }
 
     if (isSubmenu) {
-      return menuContent;
+      return menuContent
     }
 
     return (
@@ -881,19 +870,19 @@ const Menu = forwardRef<Omit<DropdownRef, "open" | "isOpen" | "toggle" | "items"
           {menuContent}
         </Overlay>
       </>
-    );
-  },
-);
+    )
+  }
+)
 
 interface MenuItemProps {
-  className?: string;
-  item: DropdownItemDefault;
-  onSelect: (item: DropdownItemDefault, el?: HTMLButtonElement) => Promise<void>;
-  onFocus: (item: DropdownItemDefault) => void;
-  onHover: (item: DropdownItemDefault, el: HTMLButtonElement) => void;
-  onOpenSubmenu: (item: DropdownItemDefault, el: HTMLButtonElement) => void;
-  focused: boolean;
-  isParentOfActiveSubmenu?: boolean;
+  className?: string
+  item: DropdownItemDefault
+  onSelect: (item: DropdownItemDefault, el?: HTMLButtonElement) => Promise<void>
+  onFocus: (item: DropdownItemDefault) => void
+  onHover: (item: DropdownItemDefault, el: HTMLButtonElement) => void
+  onOpenSubmenu: (item: DropdownItemDefault, el: HTMLButtonElement) => void
+  focused: boolean
+  isParentOfActiveSubmenu?: boolean
 }
 
 function MenuItem({
@@ -907,46 +896,46 @@ function MenuItem({
   isParentOfActiveSubmenu,
   ...props
 }: MenuItemProps) {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
   const handleClick = useCallback(async () => {
-    if (item.waitForOnSelect) setIsLoading(true);
-    await onSelect?.(item, buttonRef.current ?? undefined);
-    if (item.waitForOnSelect) setIsLoading(false);
-  }, [item, onSelect]);
+    if (item.waitForOnSelect) setIsLoading(true)
+    await onSelect?.(item, buttonRef.current ?? undefined)
+    if (item.waitForOnSelect) setIsLoading(false)
+  }, [item, onSelect])
 
   const handleFocus = useCallback(
     (e: ReactFocusEvent<HTMLButtonElement>) => {
-      e.stopPropagation(); // Don't trigger focus on any parents
-      return onFocus?.(item);
+      e.stopPropagation() // Don't trigger focus on any parents
+      return onFocus?.(item)
     },
-    [item, onFocus],
-  );
+    [item, onFocus]
+  )
 
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null)
   const initRef = useCallback(
     (el: HTMLButtonElement | null) => {
-      buttonRef.current = el;
-      if (el === null) return;
+      buttonRef.current = el
+      if (el === null) return
       if (focused) {
-        setTimeout(() => el.focus(), 0);
+        setTimeout(() => el.focus(), 0)
       }
     },
-    [focused],
-  );
+    [focused]
+  )
 
   const handleMouseEnter = (e: MouseEvent<HTMLButtonElement>) => {
-    onHover(item, e.currentTarget);
-    e.currentTarget.focus();
-  };
+    onHover(item, e.currentTarget)
+    e.currentTarget.focus()
+  }
 
-  const hasButtonSubmenu = item.submenu != null && item.submenuTrigger === "button";
+  const hasButtonSubmenu = item.submenu != null && item.submenuTrigger === "button"
 
   const rightSlot =
     item.submenu && !hasButtonSubmenu ? (
       <Icon icon="chevron_right" color="secondary" />
     ) : (
       (item.rightSlot ?? <Hotkey variant="text" action={item.hotKeyAction ?? null} />)
-    );
+    )
 
   const button = (
     <Button
@@ -961,7 +950,7 @@ function MenuItem({
       justify="start"
       leftSlot={
         (isLoading || item.leftSlot || item.icon) && (
-          <div className={classNames("pr-2 flex justify-start [&_svg]:opacity-70")}>
+          <div className={classNames("flex justify-start pr-2 [&_svg]:opacity-70")}>
             {isLoading ? <LoadingIcon /> : item.icon ? <Icon icon={item.icon} /> : item.leftSlot}
           </div>
         )
@@ -972,7 +961,7 @@ function MenuItem({
       className={classNames(
         className,
         "h-xs", // More compact
-        "min-w-32 outline-hidden px-2 mx-1.5 flex whitespace-nowrap",
+        "mx-1.5 flex min-w-32 px-2 whitespace-nowrap outline-hidden",
         "focus:bg-surface-highlight focus:text rounded-sm focus:outline-hidden focus-visible:outline-1",
         isParentOfActiveSubmenu && "bg-surface-highlight text rounded-sm",
         hasButtonSubmenu && "pr-8",
@@ -981,16 +970,16 @@ function MenuItem({
         item.color === "success" && "text-success!",
         item.color === "warning" && "text-warning!",
         item.color === "notice" && "text-notice!",
-        item.color === "info" && "text-info!",
+        item.color === "info" && "text-info!"
       )}
       {...props}
     >
-      <div className={classNames("truncate min-w-20")}>{item.label}</div>
+      <div className={classNames("min-w-20 truncate")}>{item.label}</div>
     </Button>
-  );
+  )
 
   if (!hasButtonSubmenu) {
-    return button;
+    return button
   }
 
   // The submenu trigger overlays the row as a sibling (not a child) because the row is
@@ -998,20 +987,20 @@ function MenuItem({
   // row keeps its focus highlight while the mouse is over the trigger.
   return (
     <div
-      className="relative grid group/menuitem"
+      className="group/menuitem relative grid"
       onMouseEnter={() => {
-        const el = buttonRef.current;
-        if (el == null) return;
-        onHover(item, el);
-        el.focus();
+        const el = buttonRef.current
+        if (el == null) return
+        onHover(item, el)
+        el.focus()
       }}
       onMouseLeave={() => buttonRef.current?.blur()}
     >
       {button}
       <div
         className={classNames(
-          "absolute right-1.5 inset-y-0 flex items-center",
-          "opacity-0 group-hover/menuitem:opacity-100 group-focus-within/menuitem:opacity-100",
+          "absolute inset-y-0 right-1.5 flex items-center",
+          "opacity-0 group-focus-within/menuitem:opacity-100 group-hover/menuitem:opacity-100"
         )}
       >
         <IconButton
@@ -1024,49 +1013,45 @@ function MenuItem({
           className="h-full! w-7!"
           onMouseDown={(e) => {
             // Prevent the trigger from stealing focus, which would unhighlight the row
-            e.preventDefault();
+            e.preventDefault()
           }}
           onClick={(e) => {
-            e.stopPropagation();
-            onOpenSubmenu(item, e.currentTarget);
+            e.stopPropagation()
+            onOpenSubmenu(item, e.currentTarget)
           }}
         />
       </div>
     </div>
-  );
+  )
 }
 
 interface MenuItemHotKeyProps {
-  action: HotkeyAction | undefined;
-  onSelect: MenuItemProps["onSelect"];
-  item: MenuItemProps["item"];
+  action: HotkeyAction | undefined
+  onSelect: MenuItemProps["onSelect"]
+  item: MenuItemProps["item"]
 }
 
 function MenuItemHotKey({ action, onSelect, item }: MenuItemHotKeyProps) {
-  useHotKey(action ?? null, () => onSelect(item));
-  return null;
+  useHotKey(action ?? null, () => onSelect(item))
+  return null
 }
 
-function sign(
-  p1: { x: number; y: number },
-  p2: { x: number; y: number },
-  p3: { x: number; y: number },
-) {
-  return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+function sign(p1: { x: number; y: number }, p2: { x: number; y: number }, p3: { x: number; y: number }) {
+  return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y)
 }
 
 function isPointInTriangle(
   pt: { x: number; y: number },
   v1: { x: number; y: number },
   v2: { x: number; y: number },
-  v3: { x: number; y: number },
+  v3: { x: number; y: number }
 ) {
-  const d1 = sign(pt, v1, v2);
-  const d2 = sign(pt, v2, v3);
-  const d3 = sign(pt, v3, v1);
+  const d1 = sign(pt, v1, v2)
+  const d2 = sign(pt, v2, v3)
+  const d3 = sign(pt, v3, v1)
 
-  const has_neg = d1 < 0 || d2 < 0 || d3 < 0;
-  const has_pos = d1 > 0 || d2 > 0 || d3 > 0;
+  const has_neg = d1 < 0 || d2 < 0 || d3 < 0
+  const has_pos = d1 > 0 || d2 > 0 || d3 > 0
 
-  return !(has_neg && has_pos);
+  return !(has_neg && has_pos)
 }

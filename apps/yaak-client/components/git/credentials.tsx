@@ -1,26 +1,27 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { showPromptForm } from "../../lib/prompt-form";
-import { Banner, InlineCode } from "@yaakapp-internal/ui";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { Banner, InlineCode } from "@yaakapp-internal/ui"
+
+import { showPromptForm } from "../../lib/prompt-form"
 
 export interface GitCredentials {
-  username: string;
-  password: string;
+  username: string
+  password: string
 }
 
 export async function promptCredentials({
   url: remoteUrl,
-  error,
+  error
 }: {
-  url: string;
-  error: string | null;
+  url: string
+  error: string | null
 }): Promise<GitCredentials | null> {
-  const isGitHub = /github\.com/i.test(remoteUrl);
-  const userLabel = isGitHub ? "GitHub Username" : "Username";
-  const passLabel = isGitHub ? "GitHub Personal Access Token" : "Password / Token";
-  const userDescription = isGitHub ? "Use your GitHub username (not your email)." : undefined;
+  const isGitHub = /github\.com/i.test(remoteUrl)
+  const userLabel = isGitHub ? "GitHub Username" : "Username"
+  const passLabel = isGitHub ? "GitHub Personal Access Token" : "Password / Token"
+  const userDescription = isGitHub ? "Use your GitHub username (not your email)." : undefined
   const passDescription = isGitHub
     ? "GitHub requires a Personal Access Token (PAT) for write operations over HTTPS. Passwords are not supported."
-    : "Enter your password or access token for this Git server.";
+    : "Enter your password or access token for this Git server."
   const r = await showPromptForm({
     id: "git-credentials",
     title: t("Credentials Required"),
@@ -39,13 +40,13 @@ export async function promptCredentials({
         name: "password",
         label: passLabel,
         description: passDescription,
-        password: true,
-      },
-    ],
-  });
-  if (r == null) return null;
+        password: true
+      }
+    ]
+  })
+  if (r == null) return null
 
-  const username = String(r.username || "");
-  const password = String(r.password || "");
-  return { username, password };
+  const username = String(r.username || "")
+  const password = String(r.password || "")
+  return { username, password }
 }

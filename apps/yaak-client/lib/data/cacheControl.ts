@@ -12,5 +12,5 @@ export const cacheControlDirectives = [
   "stale-while-revalidate=60",
   "public",
   "private",
-  "immutable",
-];
+  "immutable"
+]

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from "react"
 
 /**
  * Get the text content from a ReactNode
@@ -6,17 +6,17 @@ import type { ReactNode } from "react";
  */
 export function getNodeText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") {
-    return String(node);
+    return String(node)
   }
 
   if (Array.isArray(node)) {
-    return node.map(getNodeText).join("");
+    return node.map(getNodeText).join("")
   }
 
   if (typeof node === "object" && node) {
     // oxlint-disable-next-line no-explicit-any
-    return getNodeText((node as any).props.children);
+    return getNodeText((node as any).props.children)
   }
 
-  return "";
+  return ""
 }

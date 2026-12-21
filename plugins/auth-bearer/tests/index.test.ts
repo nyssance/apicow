@@ -1,8 +1,9 @@
-import type { Context } from "@yaakapp/api";
-import { describe, expect, test } from "vite-plus/test";
-import { plugin } from "../src";
+import type { Context } from "@yaakapp/api"
+import { describe, expect, test } from "vite-plus/test"
 
-const ctx = {} as Context;
+import { plugin } from "../src"
+
+const ctx = {} as Context
 
 describe("auth-bearer", () => {
   test("No values", async () => {
@@ -12,10 +13,11 @@ describe("auth-bearer", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
-    ).toEqual({ setHeaders: [{ name: "Authorization", value: "" }] });
-  });
+        body: null,
+        contextId: "111"
+      })
+    ).toEqual({ setHeaders: [{ name: "Authorization", value: "" }] })
+  })
 
   test("Only token", async () => {
     expect(
@@ -24,10 +26,11 @@ describe("auth-bearer", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
-    ).toEqual({ setHeaders: [{ name: "Authorization", value: "my-token" }] });
-  });
+        body: null,
+        contextId: "111"
+      })
+    ).toEqual({ setHeaders: [{ name: "Authorization", value: "my-token" }] })
+  })
 
   test("Only prefix", async () => {
     expect(
@@ -36,10 +39,11 @@ describe("auth-bearer", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
-    ).toEqual({ setHeaders: [{ name: "Authorization", value: "Hello" }] });
-  });
+        body: null,
+        contextId: "111"
+      })
+    ).toEqual({ setHeaders: [{ name: "Authorization", value: "Hello" }] })
+  })
 
   test("Prefix and token", async () => {
     expect(
@@ -48,10 +52,11 @@ describe("auth-bearer", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
-    ).toEqual({ setHeaders: [{ name: "Authorization", value: "Hello my-token" }] });
-  });
+        body: null,
+        contextId: "111"
+      })
+    ).toEqual({ setHeaders: [{ name: "Authorization", value: "Hello my-token" }] })
+  })
 
   test("Extra spaces", async () => {
     expect(
@@ -60,8 +65,9 @@ describe("auth-bearer", () => {
         headers: [],
         url: "https://yaak.app",
         method: "POST",
-        contextId: "111",
-      }),
-    ).toEqual({ setHeaders: [{ name: "Authorization", value: "Hello my-token" }] });
-  });
-});
+        body: null,
+        contextId: "111"
+      })
+    ).toEqual({ setHeaders: [{ name: "Authorization", value: "Hello my-token" }] })
+  })
+})

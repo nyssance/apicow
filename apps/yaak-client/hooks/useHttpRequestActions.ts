@@ -1,36 +1,37 @@
-import { useQuery } from "@tanstack/react-query";
-import type { HttpRequest } from "@yaakapp-internal/models";
+import { useQuery } from "@tanstack/react-query"
+import type { HttpRequest } from "@yaakapp-internal/models"
 import type {
   CallHttpRequestActionRequest,
   GetHttpRequestActionsResponse,
-  HttpRequestAction,
-} from "@yaakapp-internal/plugins";
-import { useMemo } from "react";
-import { rpc } from "../lib/rpc";
-import { usePluginsKey } from "./usePlugins";
+  HttpRequestAction
+} from "@yaakapp-internal/plugins"
+import { useMemo } from "react"
+
+import { rpc } from "../lib/rpc"
+import { usePluginsKey } from "./usePlugins"
 
 export type CallableHttpRequestAction = Pick<HttpRequestAction, "label" | "icon"> & {
-  call: (httpRequest: HttpRequest) => Promise<void>;
-};
+  call: (httpRequest: HttpRequest) => Promise<void>
+}
 
 export function useHttpRequestActions() {
-  const pluginsKey = usePluginsKey();
+  const pluginsKey = usePluginsKey()
 
   const actionsResult = useQuery<CallableHttpRequestAction[]>({
     queryKey: ["http_request_actions", pluginsKey],
-    queryFn: () => getHttpRequestActions(),
-  });
+    queryFn: () => getHttpRequestActions()
+  })
 
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   const actions = useMemo(() => {
-    return actionsResult.data ?? [];
-  }, [JSON.stringify(actionsResult.data)]);
+    return actionsResult.data ?? []
+  }, [JSON.stringify(actionsResult.data)])
 
-  return actions;
+  return actions
 }
 
 export async function getHttpRequestActions() {
-  const responses = await rpc<GetHttpRequestActionsResponse[]>("cmd_http_request_actions");
+  const responses = await rpc<GetHttpRequestActionsResponse[]>("cmd_http_request_actions")
   const actions = responses.flatMap((r) =>
     r.actions.map((a, i) => ({
       label: a.label,
@@ -39,12 +40,12 @@ export async function getHttpRequestActions() {
         const payload: CallHttpRequestActionRequest = {
           index: i,
           pluginRefId: r.pluginRefId,
-          args: { httpRequest },
-        };
-        await rpc("cmd_call_http_request_action", { req: payload });
-      },
-    })),
-  );
+          args: { httpRequest }
+        }
+        await rpc("cmd_call_http_request_action", { req: payload })
+      }
+    }))
+  )
 
-  return actions;
+  return actions
 }

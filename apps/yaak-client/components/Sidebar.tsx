@@ -1,9 +1,9 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { Extension } from "@codemirror/state";
-import { Compartment } from "@codemirror/state";
-import { debounce } from "@yaakapp-internal/lib";
-import { gitMutations } from "@yaakapp-internal/git";
-import type { GitStatus } from "@yaakapp-internal/git";
+import type { Extension } from "@codemirror/state"
+import { Compartment } from "@codemirror/state"
+import { gitMutations } from "@yaakapp-internal/git"
+import type { GitStatus } from "@yaakapp-internal/git"
+import { debounce } from "@yaakapp-internal/lib"
+import { t } from "@yaakapp-internal/lib/i18n"
 import type {
   AnyModel,
   Folder,
@@ -11,8 +11,8 @@ import type {
   HttpRequest,
   ModelPayload,
   WebsocketRequest,
-  Workspace,
-} from "@yaakapp-internal/models";
+  Workspace
+} from "@yaakapp-internal/models"
 import {
   duplicateModel,
   foldersAtom,
@@ -22,562 +22,525 @@ import {
   httpResponsesAtom,
   patchModel,
   websocketConnectionsAtom,
-  workspacesAtom,
-} from "@yaakapp-internal/models";
-import classNames from "classnames";
-import { atom, useAtomValue } from "jotai";
-import { atomFamily } from "jotai-family";
-import { selectAtom } from "jotai/utils";
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import { moveToWorkspace } from "../commands/moveToWorkspace";
-import { openFolderSettings } from "../commands/openFolderSettings";
-import { activeFolderIdAtom } from "../hooks/useActiveFolderId";
-import { activeRequestIdAtom } from "../hooks/useActiveRequestId";
+  workspacesAtom
+} from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
 import {
-  activeWorkspaceAtom,
-  activeWorkspaceIdAtom,
-  activeWorkspaceMetaAtom,
-} from "../hooks/useActiveWorkspace";
-import { allRequestsAtom } from "../hooks/useAllRequests";
-import { getCreateDropdownItems } from "../hooks/useCreateDropdownItems";
-import { getFolderActions } from "../hooks/useFolderActions";
-import { getGrpcRequestActions } from "../hooks/useGrpcRequestActions";
-import { useHotKey } from "../hooks/useHotKey";
-import { getHttpRequestActions } from "../hooks/useHttpRequestActions";
-import { platform } from "@yaakapp-internal/platform";
-import { usePlatformEvent } from "../hooks/usePlatformEvent";
-import { getModelAncestors } from "../hooks/useModelAncestors";
-import { sendAnyHttpRequest } from "../hooks/useSendAnyHttpRequest";
-import { useSidebarHidden } from "../hooks/useSidebarHidden";
-import { getWebsocketRequestActions } from "../hooks/useWebsocketRequestActions";
-import { deepEqualAtom } from "../lib/atoms";
-import { showConfirm } from "../lib/confirm";
-import { deleteModelWithConfirm } from "../lib/deleteModelWithConfirm";
-import { showDialog } from "../lib/dialog";
-import { gitWorktreeStatusByModelIdAtom, gitWorktreeStatusFamily } from "../lib/gitWorktreeStatus";
-import { jotaiStore } from "../lib/jotai";
-import { resolvedModelName } from "../lib/resolvedModelName";
-import { isSidebarFocused } from "../lib/scopes";
-import { navigateToRequestOrFolderOrWorkspace } from "../lib/setWorkspaceSearchParams";
-import type { ContextMenuProps, DropdownItem } from "./core/Dropdown";
-import { ContextMenu, Dropdown } from "./core/Dropdown";
-import type { FieldDef } from "./core/Editor/filter/extension";
-import { filter } from "./core/Editor/filter/extension";
-import type { Ast } from "./core/Editor/filter/query";
-import { evaluate, parseQuery } from "./core/Editor/filter/query";
-import { formatFieldFilter } from "./core/Editor/filter/format";
-import { HttpMethodTag } from "./core/HttpMethodTag";
-import {
-  Icon,
-  LoadingIcon,
-  Tree,
-  isSelectedFamily,
-  selectedIdsFamily,
-  InlineCode,
   HttpStatusTag,
-} from "@yaakapp-internal/ui";
-import type { TreeNode, TreeHandle, TreeProps, TreeItemProps } from "@yaakapp-internal/ui";
-import { IconButton } from "./core/IconButton";
-import type { InputHandle } from "./core/Input";
-import { Input } from "./core/Input";
-import { EmptyStateText } from "./EmptyStateText";
-import { atomWithKVStorage } from "../lib/atoms/atomWithKVStorage";
-import { GitDropdown } from "./git/GitDropdown";
-import { gitCallbacks } from "./git/callbacks";
-import { FileHistoryDialog } from "./git/FileHistoryDialog";
-import { sync } from "../init/sync";
+  Icon,
+  InlineCode,
+  isSelectedFamily,
+  LoadingIcon,
+  selectedIdsFamily,
+  Tree
+} from "@yaakapp-internal/ui"
+import type { TreeHandle, TreeItemProps, TreeNode, TreeProps } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { atom, useAtomValue } from "jotai"
+import { atomFamily } from "jotai-family"
+import { selectAtom } from "jotai/utils"
+import { memo, useCallback, useEffect, useMemo, useRef } from "react"
+
+import { moveToWorkspace } from "../commands/moveToWorkspace"
+import { openFolderSettings } from "../commands/openFolderSettings"
+import { activeFolderIdAtom } from "../hooks/useActiveFolderId"
+import { activeRequestIdAtom } from "../hooks/useActiveRequestId"
+import { activeWorkspaceAtom, activeWorkspaceIdAtom, activeWorkspaceMetaAtom } from "../hooks/useActiveWorkspace"
+import { allRequestsAtom } from "../hooks/useAllRequests"
+import { getCreateDropdownItems } from "../hooks/useCreateDropdownItems"
+import { getFolderActions } from "../hooks/useFolderActions"
+import { getGrpcRequestActions } from "../hooks/useGrpcRequestActions"
+import { useHotKey } from "../hooks/useHotKey"
+import { getHttpRequestActions } from "../hooks/useHttpRequestActions"
+import { getModelAncestors } from "../hooks/useModelAncestors"
+import { usePlatformEvent } from "../hooks/usePlatformEvent"
+import { sendAnyHttpRequest } from "../hooks/useSendAnyHttpRequest"
+import { useSidebarHidden } from "../hooks/useSidebarHidden"
+import { getWebsocketRequestActions } from "../hooks/useWebsocketRequestActions"
+import { sync } from "../init/sync"
+import { deepEqualAtom } from "../lib/atoms"
+import { atomWithKVStorage } from "../lib/atoms/atomWithKVStorage"
+import { showConfirm } from "../lib/confirm"
+import { deleteModelWithConfirm } from "../lib/deleteModelWithConfirm"
+import { showDialog } from "../lib/dialog"
+import { gitWorktreeStatusByModelIdAtom, gitWorktreeStatusFamily } from "../lib/gitWorktreeStatus"
+import { jotaiStore } from "../lib/jotai"
+import { resolvedModelName } from "../lib/resolvedModelName"
+import { isSidebarFocused } from "../lib/scopes"
+import { navigateToRequestOrFolderOrWorkspace } from "../lib/setWorkspaceSearchParams"
+import type { ContextMenuProps, DropdownItem } from "./core/Dropdown"
+import { ContextMenu, Dropdown } from "./core/Dropdown"
+import type { FieldDef } from "./core/Editor/filter/extension"
+import { filter } from "./core/Editor/filter/extension"
+import { formatFieldFilter } from "./core/Editor/filter/format"
+import type { Ast } from "./core/Editor/filter/query"
+import { evaluate, parseQuery } from "./core/Editor/filter/query"
+import { HttpMethodTag } from "./core/HttpMethodTag"
+import { IconButton } from "./core/IconButton"
+import type { InputHandle } from "./core/Input"
+import { Input } from "./core/Input"
+import { EmptyStateText } from "./EmptyStateText"
+import { gitCallbacks } from "./git/callbacks"
+import { FileHistoryDialog } from "./git/FileHistoryDialog"
+import { GitDropdown } from "./git/GitDropdown"
 
 const collapsedFamily = atomFamily((treeId: string) => {
-  const key = ["sidebar_collapsed", treeId ?? "n/a"];
-  return atomWithKVStorage<Record<string, boolean>>(key, {});
-});
+  const key = ["sidebar_collapsed", treeId ?? "n/a"]
+  return atomWithKVStorage<Record<string, boolean>>(key, {})
+})
 
-type SidebarModel = Workspace | Folder | HttpRequest | GrpcRequest | WebsocketRequest;
+type SidebarModel = Workspace | Folder | HttpRequest | GrpcRequest | WebsocketRequest
 function isSidebarLeafModel(m: AnyModel): boolean {
   const modelMap: Record<Exclude<SidebarModel["model"], "workspace">, null> = {
     http_request: null,
     grpc_request: null,
     websocket_request: null,
-    folder: null,
-  };
-  return m.model in modelMap;
+    folder: null
+  }
+  return m.model in modelMap
 }
 
-const OPACITY_SUBTLE = "opacity-80";
+const OPACITY_SUBTLE = "opacity-80"
 
 function Sidebar({ className }: { className?: string }) {
-  const [hidden, setHidden] = useSidebarHidden();
-  const activeWorkspaceId = useAtomValue(activeWorkspaceAtom)?.id;
-  const treeId = `tree.${activeWorkspaceId ?? "unknown"}`;
-  const filterText = useAtomValue(sidebarFilterAtom);
-  const [tree, allFields, emptyFilterSuggestions] = useAtomValue(sidebarTreeAtom) ?? [];
+  const [hidden, setHidden] = useSidebarHidden()
+  const activeWorkspaceId = useAtomValue(activeWorkspaceAtom)?.id
+  const treeId = `tree.${activeWorkspaceId ?? "unknown"}`
+  const filterText = useAtomValue(sidebarFilterAtom)
+  const [tree, allFields, emptyFilterSuggestions] = useAtomValue(sidebarTreeAtom) ?? []
 
-  const wrapperRef = useRef<HTMLElement>(null);
-  const treeRef = useRef<TreeHandle>(null);
-  const filterRef = useRef<InputHandle>(null);
+  const wrapperRef = useRef<HTMLElement>(null)
+  const treeRef = useRef<TreeHandle>(null)
+  const filterRef = useRef<InputHandle>(null)
   const setFilterRef = useCallback((h: InputHandle | null) => {
-    filterRef.current = h;
-  }, []);
+    filterRef.current = h
+  }, [])
   const allHidden = useMemo(() => {
-    if (tree?.children?.length === 0) return false;
-    if (filterText) return tree?.children?.every((c) => c.hidden);
-    return true;
-  }, [filterText, tree?.children]);
+    if (tree?.children?.length === 0) return false
+    if (filterText) return tree?.children?.every((c) => c.hidden)
+    return true
+  }, [filterText, tree?.children])
 
   const focusActiveItem = useCallback(() => {
-    const didFocus = treeRef.current?.focus();
+    const didFocus = treeRef.current?.focus()
     // If we weren't able to focus any items, focus the filter bar
-    if (!didFocus) filterRef.current?.focus();
-  }, []);
+    if (!didFocus) filterRef.current?.focus()
+  }, [])
 
   // Focus new sidebar models created by the user in this window. Writes from other
   // sources (import, sync, CLI) can carry thousands of models and shouldn't move
   // the selection.
   usePlatformEvent<ModelPayload[]>("model_writes", (payloads) => {
     for (const payload of payloads) {
-      if (payload.updateSource.type !== "window") continue;
-      if (payload.updateSource.label !== platform.window.label) continue;
-      if (!isSidebarLeafModel(payload.model)) continue;
-      if (!(payload.change.type === "upsert" && payload.change.created)) continue;
-      treeRef.current?.selectItem(payload.model.id, true);
+      if (payload.updateSource.type !== "window") continue
+      if (payload.updateSource.label !== platform.window.label) continue
+      if (!isSidebarLeafModel(payload.model)) continue
+      if (!(payload.change.type === "upsert" && payload.change.created)) continue
+      treeRef.current?.selectItem(payload.model.id, true)
     }
-  });
+  })
 
   useEffect(() => {
     return jotaiStore.sub(activeIdAtom, () => {
-      const activeId = jotaiStore.get(activeIdAtom);
+      const activeId = jotaiStore.get(activeIdAtom)
       if (activeId) {
-        treeRef.current?.selectItem(activeId, true);
+        treeRef.current?.selectItem(activeId, true)
       }
-    });
-  }, []);
+    })
+  }, [])
 
   useHotKey(
     "sidebar.filter",
     () => {
-      filterRef.current?.focus();
+      filterRef.current?.focus()
     },
     {
-      enable: isSidebarFocused,
-    },
-  );
+      enable: isSidebarFocused
+    }
+  )
 
   useHotKey("sidebar.focus", async function focusHotkey() {
     // Hide the sidebar if it's already focused
     if (!hidden && isSidebarFocused()) {
-      await setHidden(true);
-      return;
+      await setHidden(true)
+      return
     }
 
     // Show the sidebar if it's hidden
     if (hidden) {
-      await setHidden(false);
+      await setHidden(false)
     }
 
     // Select the 0th index on focus if none selected
-    setTimeout(focusActiveItem, 100);
-  });
+    setTimeout(focusActiveItem, 100)
+  })
 
   const handleDragEnd = useCallback(async function handleDragEnd({
     items,
     parent,
     children,
-    insertAt,
+    insertAt
   }: {
-    items: SidebarModel[];
-    parent: SidebarModel;
-    children: SidebarModel[];
-    insertAt: number;
+    items: SidebarModel[]
+    parent: SidebarModel
+    children: SidebarModel[]
+    insertAt: number
   }) {
-    const prev = children[insertAt - 1] as Exclude<SidebarModel, Workspace>;
-    const next = children[insertAt] as Exclude<SidebarModel, Workspace>;
-    const folderId = parent.model === "folder" ? parent.id : null;
+    const prev = children[insertAt - 1] as Exclude<SidebarModel, Workspace>
+    const next = children[insertAt] as Exclude<SidebarModel, Workspace>
+    const folderId = parent.model === "folder" ? parent.id : null
 
-    const beforePriority = prev?.sortPriority ?? 0;
-    const afterPriority = next?.sortPriority ?? 0;
-    const shouldUpdateAll = afterPriority - beforePriority < 1;
+    const beforePriority = prev?.sortPriority ?? 0
+    const afterPriority = next?.sortPriority ?? 0
+    const shouldUpdateAll = afterPriority - beforePriority < 1
 
     try {
       if (shouldUpdateAll) {
         // Add items to children at insertAt
-        children.splice(insertAt, 0, ...items);
-        await Promise.all(
-          children.map((m, i) => patchModel(m, { sortPriority: i * 1000, folderId })),
-        );
+        children.splice(insertAt, 0, ...items)
+        await Promise.all(children.map((m, i) => patchModel(m, { sortPriority: i * 1000, folderId })))
       } else {
-        const range = afterPriority - beforePriority;
-        const increment = range / (items.length + 2);
+        const range = afterPriority - beforePriority
+        const increment = range / (items.length + 2)
         await Promise.all(
           items.map((m, i) =>
             // Spread item sortPriority out over before/after range
             patchModel(m, {
               sortPriority: beforePriority + (i + 1) * increment,
-              folderId,
-            }),
-          ),
-        );
+              folderId
+            })
+          )
+        )
       }
     } catch (e) {
-      console.error(e);
+      console.error(e)
     }
-  }, []);
+  }, [])
 
   const handleTreeRefInit = useCallback(
     (n: TreeHandle) => {
-      treeRef.current = n;
-      if (n == null) return;
-      const activeId = jotaiStore.get(activeIdAtom);
-      if (activeId == null) return;
-      const selectedIds = jotaiStore.get(selectedIdsFamily(treeId));
-      if (selectedIds.length > 0) return;
-      n.selectItem(activeId);
+      treeRef.current = n
+      if (n == null) return
+      const activeId = jotaiStore.get(activeIdAtom)
+      if (activeId == null) return
+      const selectedIds = jotaiStore.get(selectedIdsFamily(treeId))
+      if (selectedIds.length > 0) return
+      n.selectItem(activeId)
     },
-    [treeId],
-  );
+    [treeId]
+  )
 
   const clearFilterText = useCallback(() => {
-    setSidebarFilterText("");
+    setSidebarFilterText("")
     requestAnimationFrame(() => {
-      filterRef.current?.focus();
-    });
-  }, []);
+      filterRef.current?.focus()
+    })
+  }, [])
 
   const handleFilterKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      e.stopPropagation(); // Don't trigger tree navigation hotkeys
+      e.stopPropagation() // Don't trigger tree navigation hotkeys
       if (e.key === "Escape") {
-        e.preventDefault();
-        clearFilterText();
+        e.preventDefault()
+        clearFilterText()
       }
     },
-    [clearFilterText],
-  );
+    [clearFilterText]
+  )
 
   const handleFilterChange = useMemo(
     () =>
       debounce((text: string) => {
-        jotaiStore.set(sidebarFilterAtom, (prev) => ({ ...prev, text }));
+        jotaiStore.set(sidebarFilterAtom, (prev) => ({ ...prev, text }))
       }, 0),
-    [],
-  );
+    []
+  )
 
   const applyFilterExample = useCallback((text: string) => {
-    setSidebarFilterText(text);
+    setSidebarFilterText(text)
     requestAnimationFrame(() => {
-      filterRef.current?.focus();
-    });
-  }, []);
+      filterRef.current?.focus()
+    })
+  }, [])
 
-  const treeHasFocus = useCallback(() => treeRef.current?.hasFocus() ?? false, []);
+  const treeHasFocus = useCallback(() => treeRef.current?.hasFocus() ?? false, [])
 
-  const getSelectedTreeModels = useCallback(
-    () => treeRef.current?.getSelectedItems() as SidebarModel[] | undefined,
-    [],
-  );
+  const getSelectedTreeModels = useCallback(() => treeRef.current?.getSelectedItems() as SidebarModel[] | undefined, [])
 
   const handleRenameSelected = useCallback((items: SidebarModel[]) => {
     if (items.length === 1 && items[0] != null) {
-      treeRef.current?.renameItem(items[0].id);
+      treeRef.current?.renameItem(items[0].id)
     }
-  }, []);
+  }, [])
 
   const handleDeleteSelected = useCallback(async (items: SidebarModel[]) => {
-    await deleteModelWithConfirm(items);
-  }, []);
+    await deleteModelWithConfirm(items)
+  }, [])
 
   const handleDuplicateSelected = useCallback(async (items: SidebarModel[]) => {
     if (items.length === 1 && items[0]) {
-      const newId = await duplicateModel(items[0]);
-      navigateToRequestOrFolderOrWorkspace(newId, items[0].model);
+      const newId = await duplicateModel(items[0])
+      navigateToRequestOrFolderOrWorkspace(newId, items[0].model)
     } else {
-      await Promise.all(items.map(duplicateModel));
+      await Promise.all(items.map(duplicateModel))
     }
-  }, []);
+  }, [])
 
   const handleMoveSelected = useCallback((items: SidebarModel[]) => {
     const requests = items.filter(
       (i): i is HttpRequest | GrpcRequest | WebsocketRequest =>
-        i.model === "http_request" || i.model === "grpc_request" || i.model === "websocket_request",
-    );
+        i.model === "http_request" || i.model === "grpc_request" || i.model === "websocket_request"
+    )
     if (requests.length > 0) {
-      moveToWorkspace.mutate(requests);
+      moveToWorkspace.mutate(requests)
     }
-  }, []);
+  }, [])
 
   const handleSendSelected = useCallback(async (items: SidebarModel[]) => {
-    await Promise.all(
-      items
-        .filter((i) => i.model === "http_request")
-        .map((i) => sendAnyHttpRequest.mutateAsync(i.id)),
-    );
-  }, []);
+    await Promise.all(items.filter((i) => i.model === "http_request").map((i) => sendAnyHttpRequest.mutateAsync(i.id)))
+  }, [])
 
   useHotKey(
     "sidebar.context_menu",
     useCallback(() => {
-      treeRef.current?.showContextMenu();
+      treeRef.current?.showContextMenu()
     }, []),
-    { enable: treeHasFocus },
-  );
+    { enable: treeHasFocus }
+  )
 
   useHotKey(
     "sidebar.expand_all",
     useCallback(() => {
-      jotaiStore.set(collapsedFamily(treeId), {});
+      jotaiStore.set(collapsedFamily(treeId), {})
     }, [treeId]),
-    { enable: isSidebarFocused },
-  );
+    { enable: isSidebarFocused }
+  )
 
   useHotKey(
     "sidebar.collapse_all",
     useCallback(() => {
-      if (tree == null) return;
+      if (tree == null) return
       const next = (node: TreeNode<SidebarModel>, collapsed: Record<string, boolean>) => {
-        let newCollapsed = { ...collapsed };
+        let newCollapsed = { ...collapsed }
         for (const n of node.children ?? []) {
-          if (n.item.model !== "folder") continue;
-          newCollapsed[n.item.id] = true;
-          newCollapsed = next(n, newCollapsed);
+          if (n.item.model !== "folder") continue
+          newCollapsed[n.item.id] = true
+          newCollapsed = next(n, newCollapsed)
         }
-        return newCollapsed;
-      };
-      const collapsed = next(tree, {});
-      jotaiStore.set(collapsedFamily(treeId), collapsed);
+        return newCollapsed
+      }
+      const collapsed = next(tree, {})
+      jotaiStore.set(collapsedFamily(treeId), collapsed)
     }, [tree, treeId]),
-    { enable: isSidebarFocused },
-  );
+    { enable: isSidebarFocused }
+  )
 
   useHotKey(
     "sidebar.selected.delete",
     useCallback(() => {
-      const items = getSelectedTreeModels();
-      if (items) void handleDeleteSelected(items);
+      const items = getSelectedTreeModels()
+      if (items) void handleDeleteSelected(items)
     }, [getSelectedTreeModels, handleDeleteSelected]),
-    { enable: treeHasFocus },
-  );
+    { enable: treeHasFocus }
+  )
 
   useHotKey(
     "sidebar.selected.rename",
     useCallback(() => {
-      const items = getSelectedTreeModels();
-      if (items) handleRenameSelected(items);
+      const items = getSelectedTreeModels()
+      if (items) handleRenameSelected(items)
     }, [getSelectedTreeModels, handleRenameSelected]),
-    { enable: treeHasFocus, allowDefault: true },
-  );
+    { enable: treeHasFocus, allowDefault: true }
+  )
 
   useHotKey(
     "sidebar.selected.duplicate",
     useCallback(async () => {
-      const items = getSelectedTreeModels();
-      if (items) await handleDuplicateSelected(items);
+      const items = getSelectedTreeModels()
+      if (items) await handleDuplicateSelected(items)
     }, [getSelectedTreeModels, handleDuplicateSelected]),
-    { priority: 10, enable: treeHasFocus },
-  );
+    { priority: 10, enable: treeHasFocus }
+  )
 
   useHotKey(
     "sidebar.selected.move",
     useCallback(() => {
-      const items = getSelectedTreeModels();
-      if (items) handleMoveSelected(items);
+      const items = getSelectedTreeModels()
+      if (items) handleMoveSelected(items)
     }, [getSelectedTreeModels, handleMoveSelected]),
-    { enable: treeHasFocus },
-  );
+    { enable: treeHasFocus }
+  )
 
   useHotKey(
     "request.send",
     useCallback(async () => {
-      const items = getSelectedTreeModels();
-      if (items) await handleSendSelected(items);
+      const items = getSelectedTreeModels()
+      if (items) await handleSendSelected(items)
     }, [getSelectedTreeModels, handleSendSelected]),
-    { enable: treeHasFocus },
-  );
+    { enable: treeHasFocus }
+  )
 
-  const getContextMenu = useCallback<(items: SidebarModel[]) => Promise<DropdownItem[]>>(
-    async (items) => {
-      const workspaceId = jotaiStore.get(activeWorkspaceIdAtom);
-      const child = items[0];
+  const getContextMenu = useCallback<(items: SidebarModel[]) => Promise<DropdownItem[]>>(async (items) => {
+    const workspaceId = jotaiStore.get(activeWorkspaceIdAtom)
+    const child = items[0]
 
-      // No children means we're in the root
-      if (child == null) {
-        return getCreateDropdownItems({
-          workspaceId,
-          activeRequest: null,
-          folderId: null,
-        });
-      }
+    // No children means we're in the root
+    if (child == null) {
+      return getCreateDropdownItems({
+        workspaceId,
+        activeRequest: null,
+        folderId: null
+      })
+    }
 
-      const workspaces = jotaiStore.get(workspacesAtom);
-      const syncDir = jotaiStore.get(activeWorkspaceMetaAtom)?.settingSyncDir;
-      const gitItems = getGitContextMenuItems({ items, syncDir });
-      const onlyHttpRequests = items.every((i) => i.model === "http_request");
-      const requestItems = items.filter(
-        (i) =>
-          i.model === "http_request" ||
-          i.model === "grpc_request" ||
-          i.model === "websocket_request",
-      );
+    const workspaces = jotaiStore.get(workspacesAtom)
+    const syncDir = jotaiStore.get(activeWorkspaceMetaAtom)?.settingSyncDir
+    const gitItems = getGitContextMenuItems({ items, syncDir })
+    const onlyHttpRequests = items.every((i) => i.model === "http_request")
+    const requestItems = items.filter(
+      (i) => i.model === "http_request" || i.model === "grpc_request" || i.model === "websocket_request"
+    )
 
-      const initialItems: ContextMenuProps["items"] = [
-        {
-          label: t("Folder Settings"),
-          hidden: !(items.length === 1 && child.model === "folder"),
-          leftSlot: <Icon icon="folder_cog" />,
-          onSelect: () => openFolderSettings(child.id),
-        },
-        {
-          label: t("Send"),
-          hotKeyAction: "request.send",
-          hotKeyLabelOnly: true,
-          hidden: !onlyHttpRequests,
-          leftSlot: <Icon icon="send_horizontal" />,
-          onSelect: () => handleSendSelected(items),
-        },
-        ...(items.length === 1 && child.model === "http_request"
-          ? await getHttpRequestActions()
-          : []
-        ).map((a) => ({
+    const initialItems: ContextMenuProps["items"] = [
+      {
+        label: t("Folder Settings"),
+        hidden: !(items.length === 1 && child.model === "folder"),
+        leftSlot: <Icon icon="folder_cog" />,
+        onSelect: () => openFolderSettings(child.id)
+      },
+      {
+        label: t("Send"),
+        hotKeyAction: "request.send",
+        hotKeyLabelOnly: true,
+        hidden: !onlyHttpRequests,
+        leftSlot: <Icon icon="send_horizontal" />,
+        onSelect: () => handleSendSelected(items)
+      },
+      ...(items.length === 1 && child.model === "http_request" ? await getHttpRequestActions() : []).map((a) => ({
+        label: a.label,
+        leftSlot: <Icon icon={a.icon ?? "empty"} />,
+        onSelect: async () => {
+          const request = getModel("http_request", child.id)
+          if (request != null) await a.call(request)
+        }
+      })),
+      ...(items.length === 1 && child.model === "grpc_request" ? await getGrpcRequestActions() : []).map((a) => ({
+        label: a.label,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        leftSlot: <Icon icon={a.icon ?? "empty"} />,
+        onSelect: async () => {
+          const request = getModel("grpc_request", child.id)
+          if (request != null) await a.call(request)
+        }
+      })),
+      ...(items.length === 1 && child.model === "websocket_request" ? await getWebsocketRequestActions() : []).map(
+        (a) => ({
           label: a.label,
           leftSlot: <Icon icon={a.icon ?? "empty"} />,
           onSelect: async () => {
-            const request = getModel("http_request", child.id);
-            if (request != null) await a.call(request);
-          },
-        })),
-        ...(items.length === 1 && child.model === "grpc_request"
-          ? await getGrpcRequestActions()
-          : []
-        ).map((a) => ({
-          label: a.label,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          leftSlot: <Icon icon={a.icon ?? "empty"} />,
-          onSelect: async () => {
-            const request = getModel("grpc_request", child.id);
-            if (request != null) await a.call(request);
-          },
-        })),
-        ...(items.length === 1 && child.model === "websocket_request"
-          ? await getWebsocketRequestActions()
-          : []
-        ).map((a) => ({
-          label: a.label,
-          leftSlot: <Icon icon={a.icon ?? "empty"} />,
-          onSelect: async () => {
-            const request = getModel("websocket_request", child.id);
-            if (request != null) await a.call(request);
-          },
-        })),
-        ...(items.length === 1 && child.model === "folder" ? await getFolderActions() : []).map(
-          (a) => ({
-            label: a.label,
-            leftSlot: <Icon icon={a.icon ?? "empty"} />,
-            onSelect: async () => {
-              const model = getModel("folder", child.id);
-              if (model != null) await a.call(model);
-            },
-          }),
-        ),
-      ];
-      const modelCreationItems: DropdownItem[] =
-        items.length === 1 && child.model === "folder"
-          ? [
-              { type: "separator" },
-              ...getCreateDropdownItems({
-                workspaceId,
-                activeRequest: null,
-                folderId: child.id,
-              }),
-            ]
-          : [];
-      const menuItems: ContextMenuProps["items"] = [
-        ...initialItems,
-        {
-          type: "separator",
-          hidden: initialItems.filter((v) => !v.hidden).length === 0 || gitItems.length === 0,
-        },
-        ...gitItems,
-        { type: "separator", hidden: gitItems.length === 0 },
-        {
-          label: t("Rename"),
-          leftSlot: <Icon icon="pencil" />,
-          hidden: items.length > 1,
-          hotKeyAction: "sidebar.selected.rename",
-          hotKeyLabelOnly: true,
-          onSelect: () => handleRenameSelected(items),
-        },
-        {
-          label: t("Duplicate"),
-          hotKeyAction: "model.duplicate",
-          hotKeyLabelOnly: true, // Would trigger for every request (bad)
-          leftSlot: <Icon icon="copy" />,
-          onSelect: () => handleDuplicateSelected(items),
-        },
-        {
-          label:
-            items.length <= 1
-              ? t("Move")
-              : t("Move {{p0}} Requests", { p0: String(requestItems.length) }),
-          hotKeyAction: "sidebar.selected.move",
-          hotKeyLabelOnly: true,
-          leftSlot: <Icon icon="arrow_right_circle" />,
-          hidden:
-            workspaces.length <= 1 ||
-            requestItems.length === 0 ||
-            requestItems.length !== items.length,
-          onSelect: () => handleMoveSelected(items),
-        },
-        {
-          color: "danger",
-          label: t("Delete"),
-          hotKeyAction: "sidebar.selected.delete",
-          hotKeyLabelOnly: true,
-          leftSlot: <Icon icon="trash" />,
-          onSelect: () => handleDeleteSelected(items),
-        },
-        ...modelCreationItems,
-      ];
-      return menuItems;
-    },
-    [],
-  );
+            const request = getModel("websocket_request", child.id)
+            if (request != null) await a.call(request)
+          }
+        })
+      ),
+      ...(items.length === 1 && child.model === "folder" ? await getFolderActions() : []).map((a) => ({
+        label: a.label,
+        leftSlot: <Icon icon={a.icon ?? "empty"} />,
+        onSelect: async () => {
+          const model = getModel("folder", child.id)
+          if (model != null) await a.call(model)
+        }
+      }))
+    ]
+    const modelCreationItems: DropdownItem[] =
+      items.length === 1 && child.model === "folder"
+        ? [
+            { type: "separator" },
+            ...getCreateDropdownItems({
+              workspaceId,
+              activeRequest: null,
+              folderId: child.id
+            })
+          ]
+        : []
+    const menuItems: ContextMenuProps["items"] = [
+      ...initialItems,
+      {
+        type: "separator",
+        hidden: initialItems.filter((v) => !v.hidden).length === 0 || gitItems.length === 0
+      },
+      ...gitItems,
+      { type: "separator", hidden: gitItems.length === 0 },
+      {
+        label: t("Rename"),
+        leftSlot: <Icon icon="pencil" />,
+        hidden: items.length > 1,
+        hotKeyAction: "sidebar.selected.rename",
+        hotKeyLabelOnly: true,
+        onSelect: () => handleRenameSelected(items)
+      },
+      {
+        label: t("Duplicate"),
+        hotKeyAction: "model.duplicate",
+        hotKeyLabelOnly: true, // Would trigger for every request (bad)
+        leftSlot: <Icon icon="copy" />,
+        onSelect: () => handleDuplicateSelected(items)
+      },
+      {
+        label: items.length <= 1 ? t("Move") : t("Move {{p0}} Requests", { p0: String(requestItems.length) }),
+        hotKeyAction: "sidebar.selected.move",
+        hotKeyLabelOnly: true,
+        leftSlot: <Icon icon="arrow_right_circle" />,
+        hidden: workspaces.length <= 1 || requestItems.length === 0 || requestItems.length !== items.length,
+        onSelect: () => handleMoveSelected(items)
+      },
+      {
+        color: "danger",
+        label: t("Delete"),
+        hotKeyAction: "sidebar.selected.delete",
+        hotKeyLabelOnly: true,
+        leftSlot: <Icon icon="trash" />,
+        onSelect: () => handleDeleteSelected(items)
+      },
+      ...modelCreationItems
+    ]
+    return menuItems
+  }, [])
 
-  const renderContextMenuFn = useCallback<
-    NonNullable<TreeProps<SidebarModel>["renderContextMenu"]>
-  >(
+  const renderContextMenuFn = useCallback<NonNullable<TreeProps<SidebarModel>["renderContextMenu"]>>(
     ({ items, position, onClose }) => (
       <ContextMenu items={items as DropdownItem[]} triggerPosition={position} onClose={onClose} />
     ),
-    [],
-  );
+    []
+  )
 
   // Use a language compartment for the filter so we can reconfigure it when the autocompletion changes
-  const filterLanguageCompartmentRef = useRef(new Compartment());
-  const filterCompartmentMountExtRef = useRef<Extension | null>(null);
+  const filterLanguageCompartmentRef = useRef(new Compartment())
+  const filterCompartmentMountExtRef = useRef<Extension | null>(null)
   if (filterCompartmentMountExtRef.current == null) {
-    filterCompartmentMountExtRef.current = filterLanguageCompartmentRef.current.of(
-      filter({ fields: allFields ?? [] }),
-    );
+    filterCompartmentMountExtRef.current = filterLanguageCompartmentRef.current.of(filter({ fields: allFields ?? [] }))
   }
 
   useEffect(() => {
-    const view = filterRef.current;
-    if (!view) return;
-    const ext = filter({ fields: allFields ?? [] });
+    const view = filterRef.current
+    if (!view) return
+    const ext = filter({ fields: allFields ?? [] })
     view.dispatch({
-      effects: filterLanguageCompartmentRef.current.reconfigure(ext),
-    });
-  }, [allFields]);
+      effects: filterLanguageCompartmentRef.current.reconfigure(ext)
+    })
+  }, [allFields])
 
   if (tree == null || hidden) {
-    return null;
+    return null
   }
 
   return (
     <aside
       ref={wrapperRef}
       aria-hidden={hidden ?? undefined}
-      className={classNames(className, "h-full grid grid-rows-[auto_minmax(0,1fr)_auto]")}
+      className={classNames(className, "grid h-full grid-rows-[auto_minmax(0,1fr)_auto]")}
     >
-      <div className="w-full pl-3 pr-0.5 pt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center">
+      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center pt-3 pr-0.5 pl-3">
         {(tree.children?.length ?? 0) > 0 && (
           <>
             <Input
@@ -597,7 +560,7 @@ function Sidebar({ className }: { className?: string }) {
               rightSlot={
                 filterText.text && (
                   <IconButton
-                    className="bg-transparent! h-auto! min-h-full opacity-50 hover:opacity-100 -mr-1"
+                    className="-mr-1 h-auto! min-h-full bg-transparent! opacity-50 hover:opacity-100"
                     icon="x"
                     title={t("Clear filter")}
                     onClick={clearFilterText}
@@ -611,60 +574,57 @@ function Sidebar({ className }: { className?: string }) {
                   label: t("Focus Active Request"),
                   leftSlot: <Icon icon="crosshair" />,
                   onSelect: () => {
-                    const activeId = jotaiStore.get(activeIdAtom);
-                    if (activeId == null) return;
+                    const activeId = jotaiStore.get(activeIdAtom)
+                    if (activeId == null) return
 
-                    const folders = jotaiStore.get(foldersAtom);
-                    const workspaces = jotaiStore.get(workspacesAtom);
-                    const currentModel = getAnyModel(activeId);
-                    const ancestors = getModelAncestors(folders, workspaces, currentModel);
+                    const folders = jotaiStore.get(foldersAtom)
+                    const workspaces = jotaiStore.get(workspacesAtom)
+                    const currentModel = getAnyModel(activeId)
+                    const ancestors = getModelAncestors(folders, workspaces, currentModel)
                     jotaiStore.set(collapsedFamily(treeId), (prev) => {
-                      const n = { ...prev };
+                      const n = { ...prev }
                       for (const ancestor of ancestors) {
                         if (ancestor.model === "folder") {
-                          delete n[ancestor.id];
+                          delete n[ancestor.id]
                         }
                       }
-                      return n;
-                    });
-                    treeRef.current?.selectItem(activeId, false);
-                    treeRef.current?.focus();
-                  },
+                      return n
+                    })
+                    treeRef.current?.selectItem(activeId, false)
+                    treeRef.current?.focus()
+                  }
                 },
                 {
                   label: t("Expand All Folders"),
                   leftSlot: <Icon icon="chevrons_up_down" />,
                   onSelect: () => jotaiStore.set(collapsedFamily(treeId), {}),
                   hotKeyAction: "sidebar.expand_all",
-                  hotKeyLabelOnly: true,
+                  hotKeyLabelOnly: true
                 },
                 {
                   label: t("Collapse All Folders"),
                   leftSlot: <Icon icon="chevrons_down_up" />,
                   onSelect: () => {
-                    if (tree == null) return;
-                    const next = (
-                      node: TreeNode<SidebarModel>,
-                      collapsed: Record<string, boolean>,
-                    ) => {
-                      let newCollapsed = { ...collapsed };
+                    if (tree == null) return
+                    const next = (node: TreeNode<SidebarModel>, collapsed: Record<string, boolean>) => {
+                      let newCollapsed = { ...collapsed }
                       for (const n of node.children ?? []) {
-                        if (n.item.model !== "folder") continue;
-                        newCollapsed[n.item.id] = true;
-                        newCollapsed = next(n, newCollapsed);
+                        if (n.item.model !== "folder") continue
+                        newCollapsed[n.item.id] = true
+                        newCollapsed = next(n, newCollapsed)
                       }
-                      return newCollapsed;
-                    };
-                    jotaiStore.set(collapsedFamily(treeId), next(tree, {}));
+                      return newCollapsed
+                    }
+                    jotaiStore.set(collapsedFamily(treeId), next(tree, {}))
                   },
                   hotKeyAction: "sidebar.collapse_all",
-                  hotKeyLabelOnly: true,
-                },
+                  hotKeyLabelOnly: true
+                }
               ]}
             >
               <IconButton
                 size="xs"
-                className="ml-0.5 text-text-subtle hover:text-text"
+                className="text-text-subtle hover:text-text ml-0.5"
                 icon="ellipsis_vertical"
                 title={t("Show sidebar actions menu")}
               />
@@ -673,11 +633,11 @@ function Sidebar({ className }: { className?: string }) {
         )}
       </div>
       {allHidden ? (
-        <div className="p-3 text-sm text-center">
+        <div className="p-3 text-center text-sm">
           {(emptyFilterSuggestions?.length ?? 0) > 0 ? (
             <EmptyStateText
               wrapperClassName="h-auto! mb-auto"
-              className="h-auto! py-3 px-3 text-text-subtle! text-sm leading-relaxed text-center"
+              className="text-text-subtle! h-auto! px-3 py-3 text-center text-sm leading-relaxed"
             >
               <div>
                 {t("No results, but found matches for")}{" "}
@@ -686,10 +646,10 @@ function Sidebar({ className }: { className?: string }) {
                     {i > 0 && " or "}
                     <button
                       type="button"
-                      className="max-w-full rounded-sm align-middle focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-info"
+                      className="focus-visible:outline-info max-w-full rounded-sm align-middle focus-visible:outline-2 focus-visible:outline-solid"
                       onClick={() => applyFilterExample(suggestion.filterText)}
                     >
-                      <InlineCode className="inline-block max-w-36 truncate align-middle whitespace-nowrap transition-colors hover:border-border hover:bg-surface-active hover:text-text">
+                      <InlineCode className="hover:border-border hover:bg-surface-active hover:text-text inline-block max-w-36 truncate align-middle whitespace-nowrap transition-colors">
                         {suggestion.filterText}
                       </InlineCode>
                     </button>
@@ -700,13 +660,11 @@ function Sidebar({ className }: { className?: string }) {
           ) : (
             <EmptyStateText
               wrapperClassName="h-auto! mb-auto"
-              className="h-auto! py-3 px-3 text-text-subtle! text-sm leading-relaxed text-center"
+              className="text-text-subtle! h-auto! px-3 py-3 text-center text-sm leading-relaxed"
             >
               <div>
                 {t("No results for")}{" "}
-                <InlineCode className="inline-block max-w-36 truncate align-middle">
-                  {filterText.text}
-                </InlineCode>
+                <InlineCode className="inline-block max-w-36 truncate align-middle">{filterText.text}</InlineCode>
               </div>
             </EmptyStateText>
           )}
@@ -724,40 +682,39 @@ function Sidebar({ className }: { className?: string }) {
           renderContextMenu={renderContextMenuFn}
           onActivate={handleActivate}
           getEditOptions={getEditOptions}
-          className="pl-2 pr-3 pt-2 pb-2"
+          className="pt-2 pr-3 pb-2 pl-2"
           onDragEnd={handleDragEnd}
         />
       )}
       <GitDropdown />
     </aside>
-  );
+  )
 }
 
 // Memoized so route navigations (which re-render the workspace layout) don't
 // re-render the sidebar subtree. In large workspaces a sidebar re-render is
 // very expensive: it re-renders DndContext, whose context churn re-renders
 // every visible TreeItem regardless of their memo comparators.
-export default memo(Sidebar);
+export default memo(Sidebar)
 
 function getGitContextMenuItems({
   items,
-  syncDir,
+  syncDir
 }: {
-  items: SidebarModel[];
-  syncDir: string | null | undefined;
+  items: SidebarModel[]
+  syncDir: string | null | undefined
 }): DropdownItem[] {
-  if (syncDir == null) return [];
+  if (syncDir == null) return []
 
   const gitStatusEntries = items.flatMap((item) => {
-    const status = jotaiStore.get(gitWorktreeStatusFamily(item.id));
-    return status == null || status.status === "current" ? [] : [status];
-  });
-  const historyItem = items.length === 1 ? items[0] : null;
+    const status = jotaiStore.get(gitWorktreeStatusFamily(item.id))
+    return status == null || status.status === "current" ? [] : [status]
+  })
+  const historyItem = items.length === 1 ? items[0] : null
   const historyPath =
     historyItem == null
       ? null
-      : (jotaiStore.get(gitWorktreeStatusFamily(historyItem.id))?.relaPath ??
-        syncPathForModel(historyItem));
+      : (jotaiStore.get(gitWorktreeStatusFamily(historyItem.id))?.relaPath ?? syncPathForModel(historyItem))
 
   return [
     {
@@ -765,16 +722,16 @@ function getGitContextMenuItems({
       leftSlot: <Icon icon="history" />,
       hidden: historyPath == null,
       onSelect: () => {
-        if (historyPath == null) return;
+        if (historyPath == null) return
         showDialog({
           id: "git-history",
           size: "lg",
           title: t("File History"),
           noPadding: true,
           noScroll: true,
-          render: () => <FileHistoryDialog dir={syncDir} relaPath={historyPath} />,
-        });
-      },
+          render: () => <FileHistoryDialog dir={syncDir} relaPath={historyPath} />
+        })
+      }
     },
     {
       label: t("Restore Changes"),
@@ -788,352 +745,303 @@ function getGitContextMenuItems({
             gitStatusEntries.length === 1
               ? t("This will discard uncommitted changes for the selected item.")
               : t("This will discard uncommitted changes for {{p0}} selected items.", {
-                  p0: String(gitStatusEntries.length),
+                  p0: String(gitStatusEntries.length)
                 }),
           confirmText: t("Restore"),
-          color: "danger",
-        });
-        if (!confirmed) return;
+          color: "danger"
+        })
+        if (!confirmed) return
 
         await gitMutations(syncDir, gitCallbacks(syncDir)).restore.mutateAsync({
-          relaPaths: gitStatusEntries.map((entry) => entry.relaPath),
-        });
-        await sync({ force: true });
-      },
-    },
-  ];
+          relaPaths: gitStatusEntries.map((entry) => entry.relaPath)
+        })
+        await sync({ force: true })
+      }
+    }
+  ]
 }
 
 function syncPathForModel(item: SidebarModel) {
-  return `yaak.${item.id}.yaml`;
+  return `yaak.${item.id}.yaml`
 }
 
 const activeIdAtom = atom<string | null>((get) => {
-  return get(activeRequestIdAtom) || get(activeFolderIdAtom);
-});
+  return get(activeRequestIdAtom) || get(activeFolderIdAtom)
+})
 
-function getEditOptions(
-  item: SidebarModel,
-): ReturnType<NonNullable<TreeItemProps<SidebarModel>["getEditOptions"]>> {
+function getEditOptions(item: SidebarModel): ReturnType<NonNullable<TreeItemProps<SidebarModel>["getEditOptions"]>> {
   return {
     onChange: handleSubmitEdit,
     defaultValue: resolvedModelName(item),
-    placeholder: item.name,
-  };
+    placeholder: item.name
+  }
 }
 
 async function handleSubmitEdit(item: SidebarModel, text: string) {
-  await patchModel(item, { name: text });
+  await patchModel(item, { name: text })
 }
 
 function handleActivate(item: SidebarModel) {
   // TODO: Add folder layout support
   if (item.model !== "folder" && item.model !== "workspace") {
-    navigateToRequestOrFolderOrWorkspace(item.id, item.model);
+    navigateToRequestOrFolderOrWorkspace(item.id, item.model)
   }
 }
 
 const allPotentialChildrenAtom = atom<SidebarModel[]>((get) => {
-  const requests = get(allRequestsAtom);
-  const folders = get(foldersAtom);
-  return [...requests, ...folders];
-});
+  const requests = get(allRequestsAtom)
+  const folders = get(foldersAtom)
+  return [...requests, ...folders]
+})
 
-const memoAllPotentialChildrenAtom = deepEqualAtom(allPotentialChildrenAtom);
+const memoAllPotentialChildrenAtom = deepEqualAtom(allPotentialChildrenAtom)
 
 const sidebarFilterAtom = atom<{ text: string; key: string }>({
   text: "",
-  key: "",
-});
+  key: ""
+})
 
 type SidebarFilterSuggestion = {
-  field: string;
-  filterText: string;
-};
+  field: string
+  filterText: string
+}
 
 function setSidebarFilterText(text: string) {
-  jotaiStore.set(sidebarFilterAtom, { text, key: `${Math.random()}` });
+  jotaiStore.set(sidebarFilterAtom, { text, key: `${Math.random()}` })
 }
 
 function getSidebarSuggestionValue(ast: Ast | null) {
-  if (ast == null) return null;
+  if (ast == null) return null
 
   if (ast.type === "Term" || ast.type === "Phrase") {
-    const value = ast.value.trim();
-    return value.length > 0 ? value : null;
+    const value = ast.value.trim()
+    return value.length > 0 ? value : null
   }
 
   if (ast.type === "Field") {
-    const value = ast.value.trim();
-    return value.length > 0 ? value : null;
+    const value = ast.value.trim()
+    return value.length > 0 ? value : null
   }
 
-  return null;
+  return null
 }
 
 function sidebarFieldMatchesValue(fieldValue: string, filterValue: string) {
-  return fieldValue.toLowerCase().includes(filterValue.toLowerCase());
+  return fieldValue.toLowerCase().includes(filterValue.toLowerCase())
 }
 
-const sidebarSuggestionFieldOrder = [
-  "url",
-  "folder",
-  "method",
-  "type",
-  "grpc_service",
-  "grpc_method",
-  "name",
-];
+const sidebarSuggestionFieldOrder = ["url", "folder", "method", "type", "grpc_service", "grpc_method", "name"]
 
-const sidebarTreeAtom = atom<
-  [TreeNode<SidebarModel>, FieldDef[], SidebarFilterSuggestion[]] | null
->((get) => {
-  const allModels = get(memoAllPotentialChildrenAtom);
-  const activeWorkspace = get(activeWorkspaceAtom);
-  const filter = get(sidebarFilterAtom);
+const sidebarTreeAtom = atom<[TreeNode<SidebarModel>, FieldDef[], SidebarFilterSuggestion[]] | null>((get) => {
+  const allModels = get(memoAllPotentialChildrenAtom)
+  const activeWorkspace = get(activeWorkspaceAtom)
+  const filter = get(sidebarFilterAtom)
 
-  const childrenMap: Record<string, Exclude<SidebarModel, Workspace>[]> = {};
+  const childrenMap: Record<string, Exclude<SidebarModel, Workspace>[]> = {}
   for (const item of allModels) {
     if ("folderId" in item && item.folderId == null) {
-      childrenMap[item.workspaceId] = childrenMap[item.workspaceId] ?? [];
-      childrenMap[item.workspaceId]?.push(item);
+      childrenMap[item.workspaceId] = childrenMap[item.workspaceId] ?? []
+      childrenMap[item.workspaceId]?.push(item)
     } else if ("folderId" in item && item.folderId != null) {
-      childrenMap[item.folderId] = childrenMap[item.folderId] ?? [];
-      childrenMap[item.folderId]?.push(item);
+      childrenMap[item.folderId] = childrenMap[item.folderId] ?? []
+      childrenMap[item.folderId]?.push(item)
     }
   }
 
   if (activeWorkspace == null) {
-    return null;
+    return null
   }
 
-  const queryAst = parseQuery(filter.text);
-  const suggestionValue = getSidebarSuggestionValue(queryAst);
+  const queryAst = parseQuery(filter.text)
+  const suggestionValue = getSidebarSuggestionValue(queryAst)
 
   // returns true if this node OR any child matches the filter
-  const allFields: Record<string, Set<string>> = {};
-  const suggestionFields = new Set<string>();
+  const allFields: Record<string, Set<string>> = {}
+  const suggestionFields = new Set<string>()
   const build = (node: TreeNode<SidebarModel>, depth: number): boolean => {
-    const childItems = childrenMap[node.item.id] ?? [];
-    let matchesSelf = true;
-    const fields = getItemFields(node);
-    const model = node.item.model;
-    const isLeafNode = !(model === "folder" || model === "workspace");
+    const childItems = childrenMap[node.item.id] ?? []
+    let matchesSelf = true
+    const fields = getItemFields(node)
+    const model = node.item.model
+    const isLeafNode = !(model === "folder" || model === "workspace")
 
     for (const [field, value] of Object.entries(fields)) {
-      if (!value) continue;
-      allFields[field] = allFields[field] ?? new Set();
-      allFields[field].add(value);
-      if (
-        isLeafNode &&
-        suggestionValue != null &&
-        sidebarFieldMatchesValue(value, suggestionValue)
-      ) {
-        suggestionFields.add(field);
+      if (!value) continue
+      allFields[field] = allFields[field] ?? new Set()
+      allFields[field].add(value)
+      if (isLeafNode && suggestionValue != null && sidebarFieldMatchesValue(value, suggestionValue)) {
+        suggestionFields.add(field)
       }
     }
 
     if (queryAst != null) {
-      matchesSelf = isLeafNode && evaluate(queryAst, { text: getItemText(node.item), fields });
+      matchesSelf = isLeafNode && evaluate(queryAst, { text: getItemText(node.item), fields })
     }
 
-    let matchesChild = false;
+    let matchesChild = false
 
     // Recurse to children
-    node.children = !isLeafNode ? [] : undefined;
+    node.children = !isLeafNode ? [] : undefined
 
     if (node.children != null) {
       childItems.sort((a, b) => {
         if (a.sortPriority !== b.sortPriority) {
-          return a.sortPriority - b.sortPriority;
+          return a.sortPriority - b.sortPriority
         }
         // Keep equal-priority items in a stable order when they are edited.
         if (a.createdAt !== b.createdAt) {
-          return a.createdAt > b.createdAt ? 1 : -1;
+          return a.createdAt > b.createdAt ? 1 : -1
         }
-        return a.id === b.id ? 0 : a.id > b.id ? 1 : -1;
-      });
+        return a.id === b.id ? 0 : a.id > b.id ? 1 : -1
+      })
 
       for (const item of childItems) {
-        const childNode = { item, parent: node, depth };
-        const childMatches = build(childNode, depth + 1);
+        const childNode = { item, parent: node, depth }
+        const childMatches = build(childNode, depth + 1)
         if (childMatches) {
-          matchesChild = true;
+          matchesChild = true
         }
-        node.children.push(childNode);
+        node.children.push(childNode)
       }
     }
 
     // hide node IFF nothing in its subtree matches
-    const anyMatch = matchesSelf || matchesChild;
-    node.hidden = !anyMatch;
+    const anyMatch = matchesSelf || matchesChild
+    node.hidden = !anyMatch
 
-    return anyMatch;
-  };
+    return anyMatch
+  }
 
   const root: TreeNode<SidebarModel> = {
     item: activeWorkspace,
     parent: null,
     children: [],
-    depth: 0,
-  };
+    depth: 0
+  }
 
   // Build tree and mark visibility in one pass
-  build(root, 1);
+  build(root, 1)
 
-  const fields: FieldDef[] = [];
+  const fields: FieldDef[] = []
   for (const [name, values] of Object.entries(allFields)) {
     fields.push({
       name,
-      values: Array.from(values).filter((v) => v.length < 20),
-    });
+      values: Array.from(values).filter((v) => v.length < 20)
+    })
   }
   const suggestions = Array.from(suggestionFields)
     .sort((a, b) => {
-      const aIndex = sidebarSuggestionFieldOrder.indexOf(a);
-      const bIndex = sidebarSuggestionFieldOrder.indexOf(b);
-      if (aIndex === -1 && bIndex === -1) return a.localeCompare(b);
-      return (aIndex === -1 ? Infinity : aIndex) - (bIndex === -1 ? Infinity : bIndex);
+      const aIndex = sidebarSuggestionFieldOrder.indexOf(a)
+      const bIndex = sidebarSuggestionFieldOrder.indexOf(b)
+      if (aIndex === -1 && bIndex === -1) return a.localeCompare(b)
+      return (aIndex === -1 ? Infinity : aIndex) - (bIndex === -1 ? Infinity : bIndex)
     })
     .map((field) => ({
       field,
-      filterText: formatFieldFilter(field, suggestionValue ?? ""),
-    }));
-  return [root, fields, suggestions] as const;
-});
+      filterText: formatFieldFilter(field, suggestionValue ?? "")
+    }))
+  return [root, fields, suggestions] as const
+})
 
 const sidebarGitStatusByModelIdAtom = atom<Record<string, GitStatus>>((get) => {
-  const allModels = get(memoAllPotentialChildrenAtom);
-  const activeWorkspace = get(activeWorkspaceAtom);
-  const gitStatusByModelId = get(gitWorktreeStatusByModelIdAtom);
-  const childrenMap: Record<string, Exclude<SidebarModel, Workspace>[]> = {};
-  const statusByModelId: Record<string, GitStatus> = {};
+  const allModels = get(memoAllPotentialChildrenAtom)
+  const activeWorkspace = get(activeWorkspaceAtom)
+  const gitStatusByModelId = get(gitWorktreeStatusByModelIdAtom)
+  const childrenMap: Record<string, Exclude<SidebarModel, Workspace>[]> = {}
+  const statusByModelId: Record<string, GitStatus> = {}
 
   for (const item of allModels) {
     if ("folderId" in item && item.folderId == null) {
-      childrenMap[item.workspaceId] = childrenMap[item.workspaceId] ?? [];
-      childrenMap[item.workspaceId]?.push(item);
+      childrenMap[item.workspaceId] = childrenMap[item.workspaceId] ?? []
+      childrenMap[item.workspaceId]?.push(item)
     } else if ("folderId" in item && item.folderId != null) {
-      childrenMap[item.folderId] = childrenMap[item.folderId] ?? [];
-      childrenMap[item.folderId]?.push(item);
+      childrenMap[item.folderId] = childrenMap[item.folderId] ?? []
+      childrenMap[item.folderId]?.push(item)
     }
   }
 
   const visit = (item: SidebarModel): GitStatus | null => {
-    const statuses: GitStatus[] = [];
-    const directStatus = gitStatusByModelId[item.id]?.status;
+    const statuses: GitStatus[] = []
+    const directStatus = gitStatusByModelId[item.id]?.status
     if (directStatus != null && directStatus !== "current") {
-      statuses.push(directStatus);
+      statuses.push(directStatus)
     }
 
     for (const child of childrenMap[item.id] ?? []) {
-      const childStatus = visit(child);
-      if (childStatus != null) statuses.push(childStatus);
+      const childStatus = visit(child)
+      if (childStatus != null) statuses.push(childStatus)
     }
 
-    const status = summarizeGitStatuses(statuses);
+    const status = summarizeGitStatuses(statuses)
     if (status != null) {
-      statusByModelId[item.id] = status;
+      statusByModelId[item.id] = status
     }
-    return status;
-  };
+    return status
+  }
 
   if (activeWorkspace != null) {
-    visit(activeWorkspace);
+    visit(activeWorkspace)
   }
 
-  return statusByModelId;
-});
+  return statusByModelId
+})
 
 const sidebarGitStatusFamily = atomFamily(
-  (modelId: string) =>
-    selectAtom(
-      sidebarGitStatusByModelIdAtom,
-      (statusByModelId) => statusByModelId[modelId] ?? null,
-    ),
-  Object.is,
-);
+  (modelId: string) => selectAtom(sidebarGitStatusByModelIdAtom, (statusByModelId) => statusByModelId[modelId] ?? null),
+  Object.is
+)
 
 function summarizeGitStatuses(statuses: GitStatus[]): GitStatus | null {
-  if (statuses.length === 0) return null;
-  const firstStatus = statuses[0];
+  if (statuses.length === 0) return null
+  const firstStatus = statuses[0]
   if (firstStatus != null && statuses.every((status) => status === firstStatus)) {
-    return firstStatus;
+    return firstStatus
   }
-  return "modified";
+  return "modified"
 }
 
 function getItemKey(item: SidebarModel) {
-  const responses = jotaiStore.get(httpResponsesAtom);
-  const latestResponse = responses.find((r) => r.requestId === item.id) ?? null;
-  const url = "url" in item ? item.url : "n/a";
-  const method = "method" in item ? item.method : "n/a";
-  const service = "service" in item ? item.service : "n/a";
-  return [
-    item.id,
-    item.name,
-    url,
-    method,
-    service,
-    latestResponse?.elapsed,
-    latestResponse?.id ?? "n/a",
-  ].join("::");
+  const responses = jotaiStore.get(httpResponsesAtom)
+  const latestResponse = responses.find((r) => r.requestId === item.id) ?? null
+  const url = "url" in item ? item.url : "n/a"
+  const method = "method" in item ? item.method : "n/a"
+  const service = "service" in item ? item.service : "n/a"
+  return [item.id, item.name, url, method, service, latestResponse?.elapsed, latestResponse?.id ?? "n/a"].join("::")
 }
 
-const SidebarLeftSlot = memo(function SidebarLeftSlot({
-  treeId,
-  item,
-}: {
-  treeId: string;
-  item: SidebarModel;
-}) {
+const SidebarLeftSlot = memo(function SidebarLeftSlot({ treeId, item }: { treeId: string; item: SidebarModel }) {
   if (item.model === "folder") {
-    return <Icon icon="folder" />;
+    return <Icon icon="folder" />
   }
   if (item.model === "workspace") {
-    return null;
+    return null
   }
-  const isSelected = jotaiStore.get(isSelectedFamily({ treeId, itemId: item.id }));
-  return (
-    <HttpMethodTag
-      short
-      className={classNames("text-xs pl-1.5", !isSelected && OPACITY_SUBTLE)}
-      request={item}
-    />
-  );
-});
+  const isSelected = jotaiStore.get(isSelectedFamily({ treeId, itemId: item.id }))
+  return <HttpMethodTag short className={classNames("pl-1.5 text-xs", !isSelected && OPACITY_SUBTLE)} request={item} />
+})
 
-const SidebarInnerItem = memo(function SidebarInnerItem({
-  item,
-}: {
-  treeId: string;
-  item: SidebarModel;
-}) {
-  const gitStatus = useAtomValue(sidebarGitStatusFamily(item.id));
+const SidebarInnerItem = memo(function SidebarInnerItem({ item }: { treeId: string; item: SidebarModel }) {
+  const gitStatus = useAtomValue(sidebarGitStatusFamily(item.id))
   const response = useAtomValue(
     useMemo(
       () =>
         selectAtom(
-          atom((get) => [
-            ...get(grpcConnectionsAtom),
-            ...get(httpResponsesAtom),
-            ...get(websocketConnectionsAtom),
-          ]),
+          atom((get) => [...get(grpcConnectionsAtom), ...get(httpResponsesAtom), ...get(websocketConnectionsAtom)]),
           (responses) => responses.find((r) => r.requestId === item.id),
-          (a, b) => a?.state === b?.state && a?.id === b?.id, // Only update when the response state changes updated
+          (a, b) => a?.state === b?.state && a?.id === b?.id // Only update when the response state changes updated
         ),
-      [item.id],
-    ),
-  );
+      [item.id]
+    )
+  )
 
   return (
-    <div className="flex items-center gap-2 min-w-0 h-full w-full text-left">
+    <div className="flex h-full w-full min-w-0 items-center gap-2 text-left">
       <div
         className={classNames(
           "truncate",
           gitStatus === "modified" && "text-info",
           gitStatus === "untracked" && "text-success",
-          gitStatus === "removed" && "text-danger",
+          gitStatus === "removed" && "text-danger"
         )}
       >
         {resolvedModelName(item)}
@@ -1148,45 +1056,45 @@ const SidebarInnerItem = memo(function SidebarInnerItem({
         </div>
       )}
     </div>
-  );
-});
+  )
+})
 
 function getItemFields(node: TreeNode<SidebarModel>): Record<string, string> {
-  const item = node.item;
+  const item = node.item
 
-  if (item.model === "workspace") return {};
+  if (item.model === "workspace") return {}
 
-  const fields: Record<string, string> = {};
+  const fields: Record<string, string> = {}
   if (item.model === "http_request") {
-    fields.method = item.method.toUpperCase();
+    fields.method = item.method.toUpperCase()
   }
 
   if (item.model === "grpc_request") {
-    fields.grpc_method = item.method ?? "";
-    fields.grpc_service = item.service ?? "";
+    fields.grpc_method = item.method ?? ""
+    fields.grpc_service = item.service ?? ""
   }
 
-  if ("url" in item) fields.url = item.url;
-  fields.name = resolvedModelName(item);
+  if ("url" in item) fields.url = item.url
+  fields.name = resolvedModelName(item)
 
-  fields.type = "http";
-  if (item.model === "grpc_request") fields.type = "grpc";
-  else if (item.model === "websocket_request") fields.type = "ws";
+  fields.type = "http"
+  if (item.model === "grpc_request") fields.type = "grpc"
+  else if (item.model === "websocket_request") fields.type = "ws"
 
   if (node.parent?.item.model === "folder") {
-    fields.folder = node.parent.item.name;
+    fields.folder = node.parent.item.name
   }
 
-  return fields;
+  return fields
 }
 
 function getItemText(item: SidebarModel): string {
-  const segments = [];
+  const segments = []
   if (item.model === "http_request") {
-    segments.push(item.method);
+    segments.push(item.method)
   }
 
-  segments.push(resolvedModelName(item));
+  segments.push(resolvedModelName(item))
 
-  return segments.join(" ");
+  return segments.join(" ")
 }

@@ -1,32 +1,31 @@
-import classNames from "classnames";
-import type { HTMLAttributes } from "react";
-import type { ReactNode } from "react";
+import classNames from "classnames"
+import type { HTMLAttributes, ReactNode } from "react"
 
 export function Table({
   children,
   className,
   scrollable,
-  style,
+  style
 }: {
-  children: ReactNode;
-  className?: string;
-  scrollable?: boolean;
-  style?: React.CSSProperties;
+  children: ReactNode
+  className?: string
+  scrollable?: boolean
+  style?: React.CSSProperties
 }) {
   return (
     <div style={style} className={classNames("w-full", scrollable && "h-full overflow-y-auto")}>
       <table
         className={classNames(
           className,
-          "w-full text-sm mb-auto min-w-full max-w-full",
+          "mb-auto w-full max-w-full min-w-full text-sm",
           "border-separate border-spacing-0",
-          scrollable && "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10",
+          scrollable && "[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10"
         )}
       >
         {children}
       </table>
     </div>
-  );
+  )
 }
 
 export function TableBody({ children, className }: { children: ReactNode; className?: string }) {
@@ -35,7 +34,7 @@ export function TableBody({ children, className }: { children: ReactNode; classN
       className={classNames(
         className,
         "[&>tr:not(:last-child):not([data-table-spacer])>td]:border-b",
-        "[&>tr:not(:last-child):not([data-table-spacer])>td]:border-b-surface-highlight",
+        "[&>tr:not(:last-child):not([data-table-spacer])>td]:border-b-surface-highlight"
       )}
     >
       <tr aria-hidden data-table-spacer className="h-0.5">
@@ -43,20 +42,15 @@ export function TableBody({ children, className }: { children: ReactNode; classN
       </tr>
       {children}
     </tbody>
-  );
+  )
 }
 
 export function TableHead({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <thead
-      className={classNames(
-        className,
-        "bg-surface [&_th]:border-b [&_th]:border-b-surface-highlight",
-      )}
-    >
+    <thead className={classNames(className, "bg-surface [&_th]:border-b-surface-highlight [&_th]:border-b")}>
       {children}
     </thead>
-  );
+  )
 }
 
 export function TableRow({
@@ -64,65 +58,46 @@ export function TableRow({
   className,
   ...props
 }: {
-  children: ReactNode;
-  className?: string;
+  children: ReactNode
+  className?: string
 } & HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr className={className} {...props}>
       {children}
     </tr>
-  );
+  )
 }
 
 export function TableCell({
   children,
   className,
-  align = "left",
+  align = "left"
 }: {
-  children: ReactNode;
-  className?: string;
-  align?: "left" | "center" | "right";
+  children: ReactNode
+  className?: string
+  align?: "left" | "center" | "right"
 }) {
   return (
     <td
       className={classNames(
         className,
-        "py-2 not-first:pl-4 whitespace-nowrap",
-        align === "left" ? "text-left" : align === "center" ? "text-center" : "text-right",
+        "py-2 whitespace-nowrap not-first:pl-4",
+        align === "left" ? "text-left" : align === "center" ? "text-center" : "text-right"
       )}
     >
       {children}
     </td>
-  );
+  )
 }
 
-export function TruncatedWideTableCell({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <TableCell className={classNames(className, "truncate max-w-0 w-full")}>{children}</TableCell>
-  );
+export function TruncatedWideTableCell({ children, className }: { children: ReactNode; className?: string }) {
+  return <TableCell className={classNames(className, "w-full max-w-0 truncate")}>{children}</TableCell>
 }
 
-export function TableHeaderCell({
-  children,
-  className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
+export function TableHeaderCell({ children, className }: { children?: ReactNode; className?: string }) {
   return (
-    <th
-      className={classNames(
-        className,
-        "whitespace-nowrap py-2 not-first:pl-4 text-left text-text-subtle",
-      )}
-    >
+    <th className={classNames(className, "text-text-subtle py-2 text-left whitespace-nowrap not-first:pl-4")}>
       {children}
     </th>
-  );
+  )
 }

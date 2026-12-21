@@ -1,18 +1,19 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { platform } from "@yaakapp-internal/platform";
-import type { SettingsTab, SettingsTabWithSubtab } from "../components/Settings/Settings";
-import { activeWorkspaceIdAtom } from "../hooks/useActiveWorkspace";
-import { createFastMutation } from "../hooks/useFastMutation";
-import { showDialog } from "../lib/dialog";
-import { jotaiStore } from "../lib/jotai";
-import { router } from "../lib/router";
-import { rpc } from "../lib/rpc";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
+
+import type { SettingsTab, SettingsTabWithSubtab } from "../components/Settings/Settings"
+import { activeWorkspaceIdAtom } from "../hooks/useActiveWorkspace"
+import { createFastMutation } from "../hooks/useFastMutation"
+import { showDialog } from "../lib/dialog"
+import { jotaiStore } from "../lib/jotai"
+import { router } from "../lib/router"
+import { rpc } from "../lib/rpc"
 
 export const openSettings = createFastMutation<void, string, SettingsTabWithSubtab | null>({
   mutationKey: ["open_settings"],
   mutationFn: async (tab) => {
-    const workspaceId = jotaiStore.get(activeWorkspaceIdAtom);
-    if (workspaceId == null) return;
+    const workspaceId = jotaiStore.get(activeWorkspaceIdAtom)
+    if (workspaceId == null) return
 
     // Settings is its own window where the host has windows to give. Where it
     // doesn't — a browser tab — it's a dialog like any other, so opening it
@@ -20,7 +21,7 @@ export const openSettings = createFastMutation<void, string, SettingsTabWithSubt
     if (!platform.capabilities.multiWindow) {
       // Imported here so Settings stays out of the startup bundle, the way the
       // route that renders it on desktop already keeps it
-      const { default: Settings } = await import("../components/Settings/Settings");
+      const { default: Settings } = await import("../components/Settings/Settings")
       showDialog({
         id: "settings",
         size: "md",
@@ -28,22 +29,22 @@ export const openSettings = createFastMutation<void, string, SettingsTabWithSubt
         noPadding: true,
         noScroll: true,
         // Keyed so opening a specific tab while the dialog is already up moves to it
-        render: ({ hide }) => <Settings key={tab ?? "general"} tab={tab} hide={hide} />,
-      });
-      return;
+        render: ({ hide }) => <Settings key={tab ?? "general"} tab={tab} hide={hide} />
+      })
+      return
     }
 
     const location = router.buildLocation({
       to: "/workspaces/$workspaceId/settings",
       params: { workspaceId },
-      search: { tab: (tab ?? undefined) as SettingsTab | undefined },
-    });
+      search: { tab: (tab ?? undefined) as SettingsTab | undefined }
+    })
 
     await rpc("cmd_new_child_window", {
       url: location.href,
       label: "settings",
       title: t("Yaak Settings"),
-      innerSize: [750, 600],
-    });
-  },
-});
+      innerSize: [750, 600]
+    })
+  }
+})

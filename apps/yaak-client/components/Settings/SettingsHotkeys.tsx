@@ -1,5 +1,5 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { patchModel, settingsAtom } from "@yaakapp-internal/models";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { patchModel, settingsAtom } from "@yaakapp-internal/models"
 import {
   Heading,
   HStack,
@@ -10,98 +10,90 @@ import {
   TableHead,
   TableHeaderCell,
   TableRow,
-  VStack,
-} from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { fuzzyMatch } from "fuzzbunny";
-import { useAtomValue } from "jotai";
-import { useCallback, useEffect, useMemo, useState } from "react";
+  VStack
+} from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { fuzzyMatch } from "fuzzbunny"
+import { useAtomValue } from "jotai"
+import { useCallback, useEffect, useMemo, useState } from "react"
+
 import {
   defaultHotkeys,
   formatHotkeyString,
-  getHotkeyScope,
   getHotkeyLabel,
+  getHotkeyScope,
   type HotkeyAction,
   hotkeyActions,
   hotkeysAtom,
-  useHotkeyLabel,
-} from "../../hooks/useHotKey";
-import { capitalize } from "../../lib/capitalize";
-import { showDialog } from "../../lib/dialog";
-import { Button } from "../core/Button";
-import { Dropdown, type DropdownItem } from "../core/Dropdown";
-import { HotkeyRaw } from "../core/Hotkey";
-import { IconButton } from "../core/IconButton";
-import { PlainInput } from "../core/PlainInput";
+  useHotkeyLabel
+} from "../../hooks/useHotKey"
+import { capitalize } from "../../lib/capitalize"
+import { showDialog } from "../../lib/dialog"
+import { Button } from "../core/Button"
+import { Dropdown, type DropdownItem } from "../core/Dropdown"
+import { HotkeyRaw } from "../core/Hotkey"
+import { IconButton } from "../core/IconButton"
+import { PlainInput } from "../core/PlainInput"
 
-const HOLD_KEYS = ["Shift", "Control", "Alt", "Meta"];
-const LAYOUT_INSENSITIVE_KEYS = [
-  "Equal",
-  "Minus",
-  "BracketLeft",
-  "BracketRight",
-  "Backquote",
-  "Space",
-];
+const HOLD_KEYS = ["Shift", "Control", "Alt", "Meta"]
+const LAYOUT_INSENSITIVE_KEYS = ["Equal", "Minus", "BracketLeft", "BracketRight", "Backquote", "Space"]
 
 /** Convert a KeyboardEvent to a hotkey string like "Meta+Shift+k" or "Control+Shift+k" */
 function eventToHotkeyString(e: KeyboardEvent): string | null {
   // Don't capture modifier-only key presses
   if (HOLD_KEYS.includes(e.key)) {
-    return null;
+    return null
   }
 
-  const parts: string[] = [];
+  const parts: string[] = []
 
   // Add modifiers in consistent order (Meta, Control, Alt, Shift)
   if (e.metaKey) {
-    parts.push("Meta");
+    parts.push("Meta")
   }
   if (e.ctrlKey) {
-    parts.push("Control");
+    parts.push("Control")
   }
   if (e.altKey) {
-    parts.push("Alt");
+    parts.push("Alt")
   }
   if (e.shiftKey) {
-    parts.push("Shift");
+    parts.push("Shift")
   }
 
   // Get the main key - use the same logic as useHotKey.ts
-  const key = LAYOUT_INSENSITIVE_KEYS.includes(e.code) ? e.code : e.key;
-  parts.push(key);
+  const key = LAYOUT_INSENSITIVE_KEYS.includes(e.code) ? e.code : e.key
+  parts.push(key)
 
-  return parts.join("+");
+  return parts.join("+")
 }
 
 export function SettingsHotkeys() {
-  const settings = useAtomValue(settingsAtom);
-  const hotkeys = useAtomValue(hotkeysAtom);
-  const [filter, setFilter] = useState("");
+  const settings = useAtomValue(settingsAtom)
+  const hotkeys = useAtomValue(hotkeysAtom)
+  const [filter, setFilter] = useState("")
 
   const filteredActions = useMemo(() => {
     if (!filter.trim()) {
-      return hotkeyActions;
+      return hotkeyActions
     }
     return hotkeyActions.filter((action) => {
-      const scope = getHotkeyScope(action).replace(/_/g, " ");
-      const label = action.replace(/[_.]/g, " ");
-      const searchText = `${scope} ${label} ${t(capitalize(scope))} ${getHotkeyLabel(action)}`;
-      return fuzzyMatch(searchText, filter) != null;
-    });
-  }, [filter]);
+      const scope = getHotkeyScope(action).replace(/_/g, " ")
+      const label = action.replace(/[_.]/g, " ")
+      const searchText = `${scope} ${label} ${t(capitalize(scope))} ${getHotkeyLabel(action)}`
+      return fuzzyMatch(searchText, filter) != null
+    })
+  }, [filter])
 
   if (settings == null) {
-    return null;
+    return null
   }
 
   return (
     <VStack space={3} className="mb-4">
       <div className="mb-3">
         <Heading>{t("Keyboard Shortcuts")}</Heading>
-        <p className="text-text-subtle">
-          {t("Click the menu button to add, remove, or reset keyboard shortcuts.")}
-        </p>
+        <p className="text-text-subtle">{t("Click the menu button to add, remove, or reset keyboard shortcuts.")}</p>
       </div>
       <PlainInput
         label={t("Filter")}
@@ -129,42 +121,42 @@ export function SettingsHotkeys() {
               currentKeys={hotkeys[action] ?? []}
               defaultKeys={defaultHotkeys[action]}
               onSave={async (keys) => {
-                const newHotkeys = { ...settings.hotkeys };
+                const newHotkeys = { ...settings.hotkeys }
                 if (arraysEqual(keys, defaultHotkeys[action])) {
                   // Remove from settings if it matches default (use default)
-                  delete newHotkeys[action];
+                  delete newHotkeys[action]
                 } else {
                   // Store the keys (including empty array to disable)
-                  newHotkeys[action] = keys;
+                  newHotkeys[action] = keys
                 }
-                await patchModel(settings, { hotkeys: newHotkeys });
+                await patchModel(settings, { hotkeys: newHotkeys })
               }}
               onReset={async () => {
-                const newHotkeys = { ...settings.hotkeys };
-                delete newHotkeys[action];
-                await patchModel(settings, { hotkeys: newHotkeys });
+                const newHotkeys = { ...settings.hotkeys }
+                delete newHotkeys[action]
+                await patchModel(settings, { hotkeys: newHotkeys })
               }}
             />
           ))}
         </TableBody>
       </Table>
     </VStack>
-  );
+  )
 }
 
 interface HotkeyRowProps {
-  action: HotkeyAction;
-  currentKeys: string[];
-  defaultKeys: string[];
-  onSave: (keys: string[]) => Promise<void>;
-  onReset: () => Promise<void>;
+  action: HotkeyAction
+  currentKeys: string[]
+  defaultKeys: string[]
+  onSave: (keys: string[]) => Promise<void>
+  onReset: () => Promise<void>
 }
 
 function HotkeyRow({ action, currentKeys, defaultKeys, onSave, onReset }: HotkeyRowProps) {
-  const label = useHotkeyLabel(action);
-  const scope = t(capitalize(getHotkeyScope(action).replace(/_/g, " ")));
-  const isCustomized = !arraysEqual(currentKeys, defaultKeys);
-  const isDisabled = currentKeys.length === 0;
+  const label = useHotkeyLabel(action)
+  const scope = t(capitalize(getHotkeyScope(action).replace(/_/g, " ")))
+  const isCustomized = !arraysEqual(currentKeys, defaultKeys)
+  const isDisabled = currentKeys.length === 0
 
   const handleStartRecording = useCallback(() => {
     showDialog({
@@ -175,35 +167,35 @@ function HotkeyRow({ action, currentKeys, defaultKeys, onSave, onReset }: Hotkey
         <RecordHotkeyDialog
           label={label}
           onSave={async (key) => {
-            await onSave([...currentKeys, key]);
-            hide();
+            await onSave([...currentKeys, key])
+            hide()
           }}
           onCancel={hide}
         />
-      ),
-    });
-  }, [action, label, currentKeys, onSave]);
+      )
+    })
+  }, [action, label, currentKeys, onSave])
 
   const handleRemove = useCallback(
     async (keyToRemove: string) => {
-      const newKeys = currentKeys.filter((k) => k !== keyToRemove);
-      await onSave(newKeys);
+      const newKeys = currentKeys.filter((k) => k !== keyToRemove)
+      await onSave(newKeys)
     },
-    [currentKeys, onSave],
-  );
+    [currentKeys, onSave]
+  )
 
   const handleClearAll = useCallback(async () => {
-    await onSave([]);
-  }, [onSave]);
+    await onSave([])
+  }, [onSave])
 
   // Build dropdown items dynamically
   const dropdownItems: DropdownItem[] = [
     {
       label: t("Add Keyboard Shortcut"),
       leftSlot: <Icon icon="plus" />,
-      onSelect: handleStartRecording,
-    },
-  ];
+      onSelect: handleStartRecording
+    }
+  ]
 
   // Add remove options for each existing shortcut
   if (!isDisabled) {
@@ -216,39 +208,39 @@ function HotkeyRow({ action, currentKeys, defaultKeys, onSave, onReset }: Hotkey
           </HStack>
         ),
         leftSlot: <Icon icon="trash" />,
-        onSelect: () => handleRemove(key),
-      });
-    });
+        onSelect: () => handleRemove(key)
+      })
+    })
 
     if (currentKeys.length > 1) {
       dropdownItems.push(
         {
-          type: "separator",
+          type: "separator"
         },
         {
           label: t("Remove All Shortcuts"),
           leftSlot: <Icon icon="trash" />,
-          onSelect: handleClearAll,
-        },
-      );
+          onSelect: handleClearAll
+        }
+      )
     }
   }
 
   if (isCustomized) {
     dropdownItems.push({
-      type: "separator",
-    });
+      type: "separator"
+    })
     dropdownItems.push({
       label: t("Reset to Default"),
       leftSlot: <Icon icon="refresh" />,
-      onSelect: onReset,
-    });
+      onSelect: onReset
+    })
   }
 
   return (
     <TableRow>
       <TableCell>
-        <span className="text-sm text-text-subtlest">{scope}</span>
+        <span className="text-text-subtlest text-sm">{scope}</span>
       </TableCell>
       <TableCell>
         <span className="text-sm">{label}</span>
@@ -258,9 +250,7 @@ function HotkeyRow({ action, currentKeys, defaultKeys, onSave, onReset }: Hotkey
           {isDisabled ? (
             <span className="text-text-subtlest">{t("Disabled")}</span>
           ) : (
-            currentKeys.map((k) => (
-              <HotkeyRaw key={k} labelParts={formatHotkeyString(k)} variant="with-bg" />
-            ))
+            currentKeys.map((k) => <HotkeyRaw key={k} labelParts={formatHotkeyString(k)} variant="with-bg" />)
           )}
         </HStack>
       </TableCell>
@@ -270,60 +260,60 @@ function HotkeyRow({ action, currentKeys, defaultKeys, onSave, onReset }: Hotkey
             icon="ellipsis_vertical"
             size="sm"
             title={t("Hotkey actions")}
-            className="ml-auto text-text-subtlest"
+            className="text-text-subtlest ml-auto"
           />
         </Dropdown>
       </TableCell>
     </TableRow>
-  );
+  )
 }
 
 function arraysEqual(a: string[], b: string[]): boolean {
-  if (a.length !== b.length) return false;
-  const sortedA = [...a].sort();
-  const sortedB = [...b].sort();
-  return sortedA.every((v, i) => v === sortedB[i]);
+  if (a.length !== b.length) return false
+  const sortedA = [...a].sort()
+  const sortedB = [...b].sort()
+  return sortedA.every((v, i) => v === sortedB[i])
 }
 
 interface RecordHotkeyDialogProps {
-  label: string;
-  onSave: (key: string) => void;
-  onCancel: () => void;
+  label: string
+  onSave: (key: string) => void
+  onCancel: () => void
 }
 
 function RecordHotkeyDialog({ label, onSave, onCancel }: RecordHotkeyDialogProps) {
-  const [recordedKey, setRecordedKey] = useState<string | null>(null);
-  const [isFocused, setIsFocused] = useState(false);
+  const [recordedKey, setRecordedKey] = useState<string | null>(null)
+  const [isFocused, setIsFocused] = useState(false)
 
   useEffect(() => {
-    if (!isFocused) return;
+    if (!isFocused) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault()
+      e.stopPropagation()
 
       if (e.key === "Escape") {
-        onCancel();
-        return;
+        onCancel()
+        return
       }
 
-      const hotkeyString = eventToHotkeyString(e);
+      const hotkeyString = eventToHotkeyString(e)
       if (hotkeyString) {
-        setRecordedKey(hotkeyString);
+        setRecordedKey(hotkeyString)
       }
-    };
+    }
 
-    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    window.addEventListener("keydown", handleKeyDown, { capture: true })
     return () => {
-      window.removeEventListener("keydown", handleKeyDown, { capture: true });
-    };
-  }, [isFocused, onCancel]);
+      window.removeEventListener("keydown", handleKeyDown, { capture: true })
+    }
+  }, [isFocused, onCancel])
 
   const handleSave = useCallback(() => {
     if (recordedKey) {
-      onSave(recordedKey);
+      onSave(recordedKey)
     }
-  }, [recordedKey, onSave]);
+  }, [recordedKey, onSave])
 
   return (
     <VStack space={4}>
@@ -339,13 +329,13 @@ function RecordHotkeyDialog({ label, onSave, onCancel }: RecordHotkeyDialogProps
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           onClick={(e) => {
-            e.preventDefault();
-            e.currentTarget.focus();
+            e.preventDefault()
+            e.currentTarget.focus()
           }}
           className={classNames(
             "flex items-center justify-center",
-            "px-4 py-2 rounded-lg bg-surface-highlight border outline-hidden cursor-default w-full",
-            "border-border-subtle focus:border-border-focus",
+            "bg-surface-highlight w-full cursor-default rounded-lg border px-4 py-2 outline-hidden",
+            "border-border-subtle focus:border-border-focus"
           )}
         >
           {recordedKey ? (
@@ -364,5 +354,5 @@ function RecordHotkeyDialog({ label, onSave, onCancel }: RecordHotkeyDialogProps
         </Button>
       </HStack>
     </VStack>
-  );
+  )
 }

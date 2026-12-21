@@ -1,26 +1,26 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { AnyModel } from "@yaakapp-internal/models";
-import { deleteModel, modelTypeLabel } from "@yaakapp-internal/models";
-import { InlineCode } from "@yaakapp-internal/ui";
-import { Prose } from "../components/Prose";
-import { showConfirmDelete } from "./confirm";
-import { pluralizeCount } from "@yaakapp-internal/lib/pluralize";
-import { resolvedModelName } from "./resolvedModelName";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { pluralizeCount } from "@yaakapp-internal/lib/pluralize"
+import type { AnyModel } from "@yaakapp-internal/models"
+import { deleteModel, modelTypeLabel } from "@yaakapp-internal/models"
+import { InlineCode } from "@yaakapp-internal/ui"
+
+import { Prose } from "../components/Prose"
+import { showConfirmDelete } from "./confirm"
+import { resolvedModelName } from "./resolvedModelName"
 
 export async function deleteModelWithConfirm(
   model: AnyModel | AnyModel[] | null,
-  options: { confirmName?: string } = {},
+  options: { confirmName?: string } = {}
 ): Promise<boolean> {
   if (model == null) {
-    console.warn("Tried to delete null model");
-    return false;
+    console.warn("Tried to delete null model")
+    return false
   }
-  const models = Array.isArray(model) ? model : [model];
-  const firstModel = models[0];
-  if (firstModel == null) return false;
+  const models = Array.isArray(model) ? model : [model]
+  const firstModel = models[0]
+  if (firstModel == null) return false
 
-  const descriptor =
-    models.length === 1 ? modelTypeLabel(firstModel) : pluralizeCount("Item", models.length);
+  const descriptor = models.length === 1 ? modelTypeLabel(firstModel) : pluralizeCount("Item", models.length)
   const confirmed = await showConfirmDelete({
     id: `delete-model-${models.map((m) => m.id).join(",")}`,
     title: t("Delete {{p0}}", { p0: String(descriptor) }),
@@ -39,10 +39,7 @@ export async function deleteModelWithConfirm(
               <ul className="space-y-1">
                 {models.map((m) => (
                   <li key={m.id}>
-                    <InlineCode
-                      className="inline-block truncate align-bottom max-w-full"
-                      title={resolvedModelName(m)}
-                    >
+                    <InlineCode className="inline-block max-w-full truncate align-bottom" title={resolvedModelName(m)}>
                       {resolvedModelName(m)}
                     </InlineCode>
                   </li>
@@ -54,13 +51,13 @@ export async function deleteModelWithConfirm(
           `all ${pluralizeCount("item", models.length)}?`
         )}
       </>
-    ),
-  });
+    )
+  })
 
   if (!confirmed) {
-    return false;
+    return false
   }
 
-  await Promise.allSettled(models.map((m) => deleteModel(m)));
-  return true;
+  await Promise.allSettled(models.map((m) => deleteModel(m)))
+  return true
 }

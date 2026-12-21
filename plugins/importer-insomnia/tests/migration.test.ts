@@ -1,7 +1,9 @@
-import { Buffer } from "node:buffer";
-import { describe, expect, test } from "vite-plus/test";
-import YAML from "yaml";
-import { convertInsomnia } from "../src";
+import { Buffer } from "node:buffer"
+
+import { describe, expect, test } from "vite-plus/test"
+import YAML from "yaml"
+
+import { convertInsomnia } from "../src"
 
 describe.each([4, 5])("Insomnia v%i migration", (version) => {
   test("imports GraphQL, credentials and forward response references together", () => {
@@ -16,7 +18,7 @@ describe.each([4, 5])("Insomnia v%i migration", (version) => {
         url: "{{ _['host'] }}/graphql",
         authentication: {
           type: "bearer",
-          token: "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::abc', 'when-expired', 60 %}",
+          token: "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::abc', 'when-expired', 60 %}"
         },
         headers: [{ name: "X-Request-ID", value: "{% uuid 'v4' %}" }],
         parameters: [{ name: "id", value: '{{ _["id"] }}' }],
@@ -25,9 +27,9 @@ describe.each([4, 5])("Insomnia v%i migration", (version) => {
           text: JSON.stringify({
             query: "query Get($id: ID!) { node(id: $id) { id } }",
             variables: '{"id":"{{ _.id }}"}',
-            operationName: "Get",
-          }),
-        },
+            operationName: "Get"
+          })
+        }
       },
       {
         _id: "req_login",
@@ -36,10 +38,10 @@ describe.each([4, 5])("Insomnia v%i migration", (version) => {
         parentId: "wrk_test",
         name: "Login",
         method: "POST",
-        url: "{{ _.host }}/login",
+        url: "{{ _.host }}/login"
         // Missing authentication is normal in minimal exports.
-      },
-    ];
+      }
+    ]
     const source =
       version === 5
         ? YAML.stringify({
@@ -48,9 +50,9 @@ describe.each([4, 5])("Insomnia v%i migration", (version) => {
             meta: { id: "wrk_test" },
             environments: {
               meta: { id: "env_base" },
-              data: { host: "https://example.com", id: "123" },
+              data: { host: "https://example.com", id: "123" }
             },
-            collection: requests,
+            collection: requests
           })
         : JSON.stringify({
             _type: "export",
@@ -61,35 +63,35 @@ describe.each([4, 5])("Insomnia v%i migration", (version) => {
                 _type: "environment",
                 _id: "env_base",
                 parentId: "wrk_test",
-                data: { host: "https://example.com", id: "123" },
+                data: { host: "https://example.com", id: "123" }
               },
-              ...requests,
-            ],
-          });
-    const imported = convertInsomnia(source)!;
-    const [query, login] = imported.resources.httpRequests;
+              ...requests
+            ]
+          })
+    const imported = convertInsomnia(source)!
+    const [query, login] = imported.resources.httpRequests
     expect(query?.body).toEqual({
       query: "query Get($id: ID!) { node(id: $id) { id } }",
       variables: '{"id":"${[ id ]}"}',
-      operationName: "Get",
-    });
-    expect(query?.url).toBe("${[ host ]}/graphql");
-    expect(query?.urlParameters?.[0]?.value).toBe("${[ id ]}");
+      operationName: "Get"
+    })
+    expect(query?.url).toBe("${[ host ]}/graphql")
+    expect(query?.urlParameters?.[0]?.value).toBe("${[ id ]}")
     expect(query?.headers).toContainEqual({
       name: "X-Request-ID",
       value: "${[ uuid.v4() ]}",
-      enabled: true,
-    });
+      enabled: true
+    })
     expect(query?.headers).toContainEqual({
       name: "Content-Type",
       value: "application/json",
-      enabled: true,
-    });
-    const ref = `b64'${Buffer.from(login!.id).toString("base64url")}'`;
+      enabled: true
+    })
+    const ref = `b64'${Buffer.from(login!.id).toString("base64url")}'`
     expect(query?.authentication?.token).toBe(
-      `\${[ response.body.path(request=${ref}, behavior='ttl', ttl='60', path=b64'JC50b2tlbg', result='first') ]}`,
-    );
-    expect(imported.sourceKeys[login!.id]).toBe("req_login");
-    expect(imported.sourceKeys[query!.id]).toBe("req_query");
-  });
-});
+      `\${[ response.body.path(request=${ref}, behavior='ttl', ttl='60', path=b64'JC50b2tlbg', result='first') ]}`
+    )
+    expect(imported.sourceKeys[login!.id]).toBe("req_login")
+    expect(imported.sourceKeys[query!.id]).toBe("req_query")
+  })
+})

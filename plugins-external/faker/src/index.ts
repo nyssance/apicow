@@ -1,5 +1,5 @@
-import { faker } from "@faker-js/faker";
-import type { DynamicTemplateFunctionArg, PluginDefinition } from "@yaakapp/api";
+import { faker } from "@faker-js/faker"
+import type { DynamicTemplateFunctionArg, PluginDefinition } from "@yaakapp/api"
 
 const modules = [
   "airline",
@@ -24,13 +24,13 @@ const modules = [
   "string",
   "system",
   "vehicle",
-  "word",
-];
+  "word"
+]
 
 function normalizeResult(result: unknown): string {
-  if (typeof result === "string") return result;
-  if (result instanceof Date) return result.toISOString();
-  return JSON.stringify(result);
+  if (typeof result === "string") return result
+  if (result instanceof Date) return result.toISOString()
+  return JSON.stringify(result)
 }
 
 // Whatever Yaak’s arg type shape is – rough example
@@ -42,9 +42,9 @@ function args(modName: string, fnName: string): DynamicTemplateFunctionArg[] {
       inputs: [
         {
           type: "markdown",
-          content: `Need help? View documentation for [\`${modName}.${fnName}(…)\`](https://fakerjs.dev/api/${encodeURIComponent(modName)}.html#${encodeURIComponent(fnName)})`,
-        },
-      ],
+          content: `Need help? View documentation for [\`${modName}.${fnName}(…)\`](https://fakerjs.dev/api/${encodeURIComponent(modName)}.html#${encodeURIComponent(fnName)})`
+        }
+      ]
     },
     {
       name: "options",
@@ -52,55 +52,55 @@ function args(modName: string, fnName: string): DynamicTemplateFunctionArg[] {
       type: "editor",
       language: "json",
       optional: true,
-      placeholder: 'e.g. { "min": 1, "max": 10 } or 10 or ["en","US"]',
-    },
-  ];
+      placeholder: 'e.g. { "min": 1, "max": 10 } or 10 or ["en","US"]'
+    }
+  ]
 }
 
 export const plugin: PluginDefinition = {
   templateFunctions: modules.flatMap((modName) => {
-    const mod = faker[modName as keyof typeof faker];
+    const mod = faker[modName as keyof typeof faker]
     return Object.keys(mod)
       .filter((n) => n !== "faker")
       .map((fnName) => ({
         name: ["faker", modName, fnName].join("."),
         args: args(modName, fnName),
         async onRender(_ctx, args) {
-          const fn = mod[fnName as keyof typeof mod] as (...a: unknown[]) => unknown;
-          const options = args.values.options;
+          const fn = mod[fnName as keyof typeof mod] as (...a: unknown[]) => unknown
+          const options = args.values.options
 
           // No options supplied
           if (options == null || options === "") {
-            return normalizeResult(fn());
+            return normalizeResult(fn())
           }
 
           // Try JSON first
-          let parsed: unknown = options;
+          let parsed: unknown = options
           if (typeof options === "string") {
             try {
-              parsed = JSON.parse(options);
+              parsed = JSON.parse(options)
             } catch {
               // Not valid JSON – maybe just a scalar
-              const n = Number(options);
+              const n = Number(options)
               if (!Number.isNaN(n)) {
-                parsed = n;
+                parsed = n
               } else {
-                parsed = options;
+                parsed = options
               }
             }
           }
 
-          let result: unknown;
+          let result: unknown
           if (Array.isArray(parsed)) {
             // Treat as positional arguments
-            result = fn(...parsed);
+            result = fn(...parsed)
           } else {
             // Treat as a single argument (option object or scalar)
-            result = fn(parsed);
+            result = fn(parsed)
           }
 
-          return normalizeResult(result);
-        },
-      }));
-  }),
-};
+          return normalizeResult(result)
+        }
+      }))
+  })
+}

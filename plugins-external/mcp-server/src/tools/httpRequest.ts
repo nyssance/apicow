@@ -1,7 +1,8 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import * as z from "zod";
-import type { McpServerContext } from "../types.js";
-import { getWorkspaceContext } from "./helpers.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+import * as z from "zod"
+
+import type { McpServerContext } from "../types.js"
+import { getWorkspaceContext } from "./helpers.js"
 import {
   authenticationSchema,
   authenticationTypeSchema,
@@ -9,8 +10,8 @@ import {
   bodyTypeSchema,
   headersSchema,
   urlParametersSchema,
-  workspaceIdSchema,
-} from "./schemas.js";
+  workspaceIdSchema
+} from "./schemas.js"
 
 export function registerHttpRequestTools(server: McpServer, ctx: McpServerContext) {
   server.registerTool(
@@ -19,23 +20,23 @@ export function registerHttpRequestTools(server: McpServer, ctx: McpServerContex
       title: "List HTTP Requests",
       description: "List all HTTP requests in a workspace",
       inputSchema: {
-        workspaceId: workspaceIdSchema,
-      },
+        workspaceId: workspaceIdSchema
+      }
     },
     async ({ workspaceId }) => {
-      const workspaceCtx = await getWorkspaceContext(ctx, workspaceId);
-      const requests = await workspaceCtx.yaak.httpRequest.list();
+      const workspaceCtx = await getWorkspaceContext(ctx, workspaceId)
+      const requests = await workspaceCtx.yaak.httpRequest.list()
 
       return {
         content: [
           {
             type: "text" as const,
-            text: JSON.stringify(requests, null, 2),
-          },
-        ],
-      };
-    },
-  );
+            text: JSON.stringify(requests, null, 2)
+          }
+        ]
+      }
+    }
+  )
 
   server.registerTool(
     "get_http_request",
@@ -44,23 +45,23 @@ export function registerHttpRequestTools(server: McpServer, ctx: McpServerContex
       description: "Get details of a specific HTTP request by ID",
       inputSchema: {
         id: z.string().describe("The HTTP request ID"),
-        workspaceId: workspaceIdSchema,
-      },
+        workspaceId: workspaceIdSchema
+      }
     },
     async ({ id, workspaceId }) => {
-      const workspaceCtx = await getWorkspaceContext(ctx, workspaceId);
-      const request = await workspaceCtx.yaak.httpRequest.getById({ id });
+      const workspaceCtx = await getWorkspaceContext(ctx, workspaceId)
+      const request = await workspaceCtx.yaak.httpRequest.getById({ id })
 
       return {
         content: [
           {
             type: "text" as const,
-            text: JSON.stringify(request, null, 2),
-          },
-        ],
-      };
-    },
-  );
+            text: JSON.stringify(request, null, 2)
+          }
+        ]
+      }
+    }
+  )
 
   server.registerTool(
     "send_http_request",
@@ -73,31 +74,31 @@ export function registerHttpRequestTools(server: McpServer, ctx: McpServerContex
           .string()
           .optional()
           .describe("Environment ID for this send only; defaults to the active environment"),
-        workspaceId: workspaceIdSchema,
-      },
+        workspaceId: workspaceIdSchema
+      }
     },
     async ({ id, workspaceId, environmentId }) => {
-      const workspaceCtx = await getWorkspaceContext(ctx, workspaceId);
-      const httpRequest = await workspaceCtx.yaak.httpRequest.getById({ id });
+      const workspaceCtx = await getWorkspaceContext(ctx, workspaceId)
+      const httpRequest = await workspaceCtx.yaak.httpRequest.getById({ id })
       if (httpRequest == null) {
-        throw new Error(`HTTP request with ID ${id} not found`);
+        throw new Error(`HTTP request with ID ${id} not found`)
       }
 
       const { httpResponse: response } = await workspaceCtx.yaak.httpRequest.send({
         httpRequest,
-        environmentId,
-      });
+        environmentId
+      })
 
       return {
         content: [
           {
             type: "text" as const,
-            text: JSON.stringify(response, null, 2),
-          },
-        ],
-      };
-    },
-  );
+            text: JSON.stringify(response, null, 2)
+          }
+        ]
+      }
+    }
+  )
 
   server.registerTool(
     "create_http_request",
@@ -106,10 +107,7 @@ export function registerHttpRequestTools(server: McpServer, ctx: McpServerContex
       description: "Create a new HTTP request",
       inputSchema: {
         workspaceId: workspaceIdSchema,
-        name: z
-          .string()
-          .optional()
-          .describe("Request name (empty string to auto-generate from URL)"),
+        name: z.string().optional().describe("Request name (empty string to auto-generate from URL)"),
         url: z.string().describe("Request URL"),
         method: z.string().optional().describe("HTTP method (defaults to GET)"),
         folderId: z.string().optional().describe("Parent folder ID"),
@@ -119,26 +117,26 @@ export function registerHttpRequestTools(server: McpServer, ctx: McpServerContex
         bodyType: bodyTypeSchema,
         body: bodySchema,
         authenticationType: authenticationTypeSchema,
-        authentication: authenticationSchema,
-      },
+        authentication: authenticationSchema
+      }
     },
     async ({ workspaceId: ogWorkspaceId, ...args }) => {
-      const workspaceCtx = await getWorkspaceContext(ctx, ogWorkspaceId);
-      const workspaceId = await workspaceCtx.yaak.window.workspaceId();
+      const workspaceCtx = await getWorkspaceContext(ctx, ogWorkspaceId)
+      const workspaceId = await workspaceCtx.yaak.window.workspaceId()
       if (!workspaceId) {
-        throw new Error("No workspace is open");
+        throw new Error("No workspace is open")
       }
 
       const httpRequest = await workspaceCtx.yaak.httpRequest.create({
         workspaceId: workspaceId,
-        ...args,
-      });
+        ...args
+      })
 
       return {
-        content: [{ type: "text" as const, text: JSON.stringify(httpRequest, null, 2) }],
-      };
-    },
-  );
+        content: [{ type: "text" as const, text: JSON.stringify(httpRequest, null, 2) }]
+      }
+    }
+  )
 
   server.registerTool(
     "update_http_request",
@@ -158,27 +156,27 @@ export function registerHttpRequestTools(server: McpServer, ctx: McpServerContex
         bodyType: bodyTypeSchema,
         body: bodySchema,
         authenticationType: authenticationTypeSchema,
-        authentication: authenticationSchema,
-      },
+        authentication: authenticationSchema
+      }
     },
     async ({ id, workspaceId, ...updates }) => {
-      const workspaceCtx = await getWorkspaceContext(ctx, workspaceId);
+      const workspaceCtx = await getWorkspaceContext(ctx, workspaceId)
       // Fetch existing request to merge with updates
-      const existing = await workspaceCtx.yaak.httpRequest.getById({ id });
+      const existing = await workspaceCtx.yaak.httpRequest.getById({ id })
       if (!existing) {
-        throw new Error(`HTTP request with ID ${id} not found`);
+        throw new Error(`HTTP request with ID ${id} not found`)
       }
       // Merge existing fields with updates
       const httpRequest = await workspaceCtx.yaak.httpRequest.update({
         ...existing,
         ...updates,
-        id,
-      });
+        id
+      })
       return {
-        content: [{ type: "text" as const, text: JSON.stringify(httpRequest, null, 2) }],
-      };
-    },
-  );
+        content: [{ type: "text" as const, text: JSON.stringify(httpRequest, null, 2) }]
+      }
+    }
+  )
 
   server.registerTool(
     "delete_http_request",
@@ -186,16 +184,14 @@ export function registerHttpRequestTools(server: McpServer, ctx: McpServerContex
       title: "Delete HTTP Request",
       description: "Delete an HTTP request by ID",
       inputSchema: {
-        id: z.string().describe("HTTP request ID to delete"),
-      },
+        id: z.string().describe("HTTP request ID to delete")
+      }
     },
     async ({ id }) => {
-      const httpRequest = await ctx.yaak.httpRequest.delete({ id });
+      const httpRequest = await ctx.yaak.httpRequest.delete({ id })
       return {
-        content: [
-          { type: "text" as const, text: `Deleted: ${httpRequest.name} (${httpRequest.id})` },
-        ],
-      };
-    },
-  );
+        content: [{ type: "text" as const, text: `Deleted: ${httpRequest.name} (${httpRequest.id})` }]
+      }
+    }
+  )
 }

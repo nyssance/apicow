@@ -1,1 +1,1 @@
-export { getNodeText } from "@yaakapp-internal/ui";
+export { getNodeText } from "@yaakapp-internal/ui"

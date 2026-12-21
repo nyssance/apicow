@@ -1,10 +1,11 @@
-import type { Context } from "@yaakapp/api";
-import type { CustomParams } from "../customParams";
-import { NO_CUSTOM_PARAMS } from "../customParams";
-import { fetchAccessToken } from "../fetchAccessToken";
-import { getOrRefreshAccessToken } from "../getOrRefreshAccessToken";
-import type { AccessToken, TokenStoreArgs } from "../store";
-import { storeToken } from "../store";
+import type { Context } from "@yaakapp/api"
+
+import type { CustomParams } from "../customParams"
+import { NO_CUSTOM_PARAMS } from "../customParams"
+import { fetchAccessToken } from "../fetchAccessToken"
+import { getOrRefreshAccessToken } from "../getOrRefreshAccessToken"
+import type { AccessToken, TokenStoreArgs } from "../store"
+import { storeToken } from "../store"
 
 export async function getPassword(
   ctx: Context,
@@ -18,36 +19,36 @@ export async function getPassword(
     credentialsInBody,
     audience,
     scope,
-    customParams = NO_CUSTOM_PARAMS,
+    customParams = NO_CUSTOM_PARAMS
   }: {
-    accessTokenUrl: string;
-    clientId: string;
-    clientSecret: string;
-    username: string;
-    password: string;
-    scope: string | null;
-    audience: string | null;
-    credentialsInBody: boolean;
-    customParams?: CustomParams;
-  },
+    accessTokenUrl: string
+    clientId: string
+    clientSecret: string
+    username: string
+    password: string
+    scope: string | null
+    audience: string | null
+    credentialsInBody: boolean
+    customParams?: CustomParams
+  }
 ): Promise<AccessToken> {
   const tokenArgs: TokenStoreArgs = {
     contextId,
     clientId,
     accessTokenUrl,
     authorizationUrl: null,
-    username,
-  };
+    username
+  }
   const token = await getOrRefreshAccessToken(ctx, tokenArgs, {
     accessTokenUrl,
     scope,
     clientId,
     clientSecret,
     credentialsInBody,
-    custom: customParams.refresh,
-  });
+    custom: customParams.refresh
+  })
   if (token != null) {
-    return token;
+    return token
   }
 
   const response = await fetchAccessToken(ctx, {
@@ -60,10 +61,10 @@ export async function getPassword(
     credentialsInBody,
     params: [
       { name: "username", value: username },
-      { name: "password", value: password },
+      { name: "password", value: password }
     ],
-    custom: customParams.token,
-  });
+    custom: customParams.token
+  })
 
-  return storeToken(ctx, tokenArgs, response);
+  return storeToken(ctx, tokenArgs, response)
 }

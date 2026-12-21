@@ -1,4 +1,4 @@
-import type { PluginDefinition } from "@yaakapp/api";
+import type { PluginDefinition } from "@yaakapp/api"
 
 export const plugin: PluginDefinition = {
   authentication: {
@@ -13,8 +13,8 @@ export const plugin: PluginDefinition = {
         defaultValue: "header",
         options: [
           { label: "Insert Header", value: "header" },
-          { label: "Append Query Parameter", value: "query" },
-        ],
+          { label: "Append Query Parameter", value: "query" }
+        ]
       },
       {
         type: "text",
@@ -24,31 +24,31 @@ export const plugin: PluginDefinition = {
           return values.location === "query"
             ? {
                 label: "Parameter Name",
-                description: "The name of the query parameter to add to the request",
+                description: "The name of the query parameter to add to the request"
               }
             : {
                 label: "Header Name",
-                description: "The name of the header to add to the request",
-              };
-        },
+                description: "The name of the header to add to the request"
+              }
+        }
       },
       {
         type: "text",
         name: "value",
         label: "API Key",
         optional: true,
-        password: true,
-      },
+        password: true
+      }
     ],
     async onApply(_ctx, { values }) {
-      const key = String(values.key ?? "");
-      const value = String(values.value ?? "");
-      const location = String(values.location);
+      const key = String(values.key ?? "")
+      const value = String(values.value ?? "")
+      const location = String(values.location)
 
       if (location === "query") {
-        return { setQueryParameters: [{ name: key, value }] };
+        return { setQueryParameters: [{ name: key, value }] }
       }
-      return { setHeaders: [{ name: key, value }] };
-    },
-  },
-};
+      return { setHeaders: [{ name: key, value }] }
+    }
+  }
+}

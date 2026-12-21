@@ -1,12 +1,13 @@
-import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
-import { formatSize } from "@yaakapp-internal/lib/formatSize";
-import type { EditorState, Extension, Range } from "@codemirror/state";
-import type { Tree as SyntaxTree } from "@lezer/common";
-import type { DecorationSet, ViewUpdate } from "@codemirror/view";
-import { Decoration, EditorView, ViewPlugin, WidgetType } from "@codemirror/view";
-import { fireAndForget } from "../../../lib/fireAndForget";
-import type { SniffedValue } from "./sniffValue";
-import { isEncodedRun, SNIFF_HEAD_CHARS, sniffValue } from "./sniffValue";
+import { ensureSyntaxTree, syntaxTree } from "@codemirror/language"
+import type { EditorState, Extension, Range } from "@codemirror/state"
+import type { DecorationSet, ViewUpdate } from "@codemirror/view"
+import { Decoration, EditorView, ViewPlugin, WidgetType } from "@codemirror/view"
+import type { Tree as SyntaxTree } from "@lezer/common"
+import { formatSize } from "@yaakapp-internal/lib/formatSize"
+
+import { fireAndForget } from "../../../lib/fireAndForget"
+import type { SniffedValue } from "./sniffValue"
+import { isEncodedRun, SNIFF_HEAD_CHARS, sniffValue } from "./sniffValue"
 
 /**
  * How much of a line may be rendered before the rest is collapsed.
@@ -15,13 +16,13 @@ import { isEncodedRun, SNIFF_HEAD_CHARS, sniffValue } from "./sniffValue";
  * reason. It can afford to be blunt about it because it doesn't soft wrap by default; we
  * collapse to a placeholder that can be opened instead.
  */
-export const MAX_VISIBLE_LINE_CHARS = 10_000;
+export const MAX_VISIBLE_LINE_CHARS = 10_000
 
 /**
  * A quoted value longer than this is collapsed whole, whatever it turns out to hold. Long
  * enough that nothing a person might actually read is ever hidden on length alone.
  */
-export const COLLAPSE_TOKEN_CHARS = 5_000;
+export const COLLAPSE_TOKEN_CHARS = 5_000
 
 /**
  * A quoted value longer than this is collapsed too, but only when {@link sniffValue} can say
@@ -30,7 +31,7 @@ export const COLLAPSE_TOKEN_CHARS = 5_000;
  * this covers the avatars and icons that make up most base64 in real payloads. Anything we
  * can't identify stays visible until it's big enough to be a problem on its own.
  */
-export const COLLAPSE_MEDIA_CHARS = 1_000;
+export const COLLAPSE_MEDIA_CHARS = 1_000
 
 /**
  * Collapses what can't be read: over-long lines, which stall layout, and encoded media, which
@@ -78,7 +79,7 @@ export const COLLAPSE_MEDIA_CHARS = 1_000;
  *
  * `media` is the subset safe for a document being edited: collapse only what we can name.
  */
-export type CollapseRules = "all" | "media";
+export type CollapseRules = "all" | "media"
 
 /**
  * A hidden range, the value it belongs to, and what that value turned out to be.
@@ -88,10 +89,10 @@ export type CollapseRules = "all" | "media";
  * [from, to) and copies exactly that; the viewer needs the whole value, [valueFrom, to).
  */
 interface Collapse {
-  from: number;
-  to: number;
-  valueFrom: number;
-  sniffed: SniffedValue | null;
+  from: number
+  to: number
+  valueFrom: number
+  sniffed: SniffedValue | null
 }
 
 /**
@@ -101,7 +102,7 @@ interface Collapse {
 const CHEVRON_DOWN =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" ' +
   'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' +
-  'aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  'aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 
 /**
  * Marks the tag as the thing that opens the menu.
@@ -114,42 +115,42 @@ const CHEVRON_DOWN =
  * taller — the one thing this extension exists to keep from happening.
  */
 function makeTagButton(el: HTMLElement, title: string, onOpen: () => void) {
-  el.role = "button";
-  el.ariaHasPopup = "menu";
-  el.tabIndex = 0;
-  el.title = title;
-  el.ariaLabel = title;
+  el.role = "button"
+  el.ariaHasPopup = "menu"
+  el.tabIndex = 0
+  el.title = title
+  el.ariaLabel = title
 
   // Keep the editor from moving the cursor when the tag is pressed
   el.addEventListener("mousedown", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-  });
+    e.preventDefault()
+    e.stopPropagation()
+  })
   el.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onOpen();
-  });
+    e.preventDefault()
+    e.stopPropagation()
+    onOpen()
+  })
   el.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    e.preventDefault();
-    e.stopPropagation();
-    onOpen();
-  });
+    if (e.key !== "Enter" && e.key !== " ") return
+    e.preventDefault()
+    e.stopPropagation()
+    onOpen()
+  })
 }
 
 class LargeValueWidget extends WidgetType {
-  private readonly from: number;
-  private readonly to: number;
-  private readonly valueFrom: number;
-  private readonly sniffed: SniffedValue | null;
+  private readonly from: number
+  private readonly to: number
+  private readonly valueFrom: number
+  private readonly sniffed: SniffedValue | null
 
   constructor(from: number, to: number, valueFrom: number, sniffed: SniffedValue | null) {
-    super();
-    this.from = from;
-    this.to = to;
-    this.valueFrom = valueFrom;
-    this.sniffed = sniffed;
+    super()
+    this.from = from
+    this.to = to
+    this.valueFrom = valueFrom
+    this.sniffed = sniffed
   }
 
   override eq(other: LargeValueWidget) {
@@ -158,45 +159,41 @@ class LargeValueWidget extends WidgetType {
       other.to === this.to &&
       other.valueFrom === this.valueFrom &&
       other.sniffed?.mime === this.sniffed?.mime
-    );
+    )
   }
 
   toDOM(view: EditorView) {
-    const length = this.to - this.from;
+    const length = this.to - this.from
 
-    const el = document.createElement("span");
+    const el = document.createElement("span")
     // The same neutral tag styling a path parameter uses. The theme scope matters: these
     // tokens resolve against the tag palette, not the editor's ambient one, where a
     // tag-sized border is meant to be near invisible.
-    el.className = "x-theme-templateTag x-theme-templateTag--secondary template-tag";
+    el.className = "x-theme-templateTag x-theme-templateTag--secondary template-tag"
 
-    const thumbnail = buildThumbnail(view, this.valueFrom, this.to, this.sniffed);
+    const thumbnail = buildThumbnail(view, this.valueFrom, this.to, this.sniffed)
     if (thumbnail != null) {
-      el.appendChild(thumbnail);
+      el.appendChild(thumbnail)
     }
 
-    const label = document.createElement("span");
+    const label = document.createElement("span")
     // A named type reads as a stand-in for the value, so it only needs to say what and how big.
     // Without a name there is nothing to show but the fact that something is missing.
     label.textContent =
-      this.sniffed == null
-        ? `${formatSize(length)} hidden…`
-        : `${this.sniffed.label} · ${formatSize(length)}`;
-    el.appendChild(label);
+      this.sniffed == null ? `${formatSize(length)} hidden…` : `${this.sniffed.label} · ${formatSize(length)}`
+    el.appendChild(label)
 
-    const chevron = document.createElement("span");
-    chevron.className = "tag-action";
-    chevron.ariaHidden = "true";
-    chevron.innerHTML = CHEVRON_DOWN;
-    el.appendChild(chevron);
+    const chevron = document.createElement("span")
+    chevron.className = "tag-action"
+    chevron.ariaHidden = "true"
+    chevron.innerHTML = CHEVRON_DOWN
+    el.appendChild(chevron)
 
-    makeTagButton(
-      el,
-      this.sniffed == null ? "Value actions" : `${this.sniffed.label} actions`,
-      () => fireAndForget(this.openMenu(view, el)),
-    );
+    makeTagButton(el, this.sniffed == null ? "Value actions" : `${this.sniffed.label} actions`, () =>
+      fireAndForget(this.openMenu(view, el))
+    )
 
-    return el;
+    return el
   }
 
   /**
@@ -207,23 +204,19 @@ class LargeValueWidget extends WidgetType {
    * asks for them.
    */
   private async openMenu(view: EditorView, tag: HTMLElement) {
-    const [{ toggleContextMenu }, { showLargeValueDialog }, { encodingLabel, largeValueActions }] =
-      await Promise.all([
-        import("../../../lib/contextMenu"),
-        import("../../LargeValueDialog"),
-        import("../../../lib/largeValue"),
-      ]);
+    const [{ toggleContextMenu }, { showLargeValueDialog }, { encodingLabel, largeValueActions }] = await Promise.all([
+      import("../../../lib/contextMenu"),
+      import("../../LargeValueDialog"),
+      import("../../../lib/largeValue")
+    ])
 
-    const { sniffed } = this;
+    const { sniffed } = this
     // Sliced when an action runs rather than now, so opening the menu never touches the value
-    const value = () => view.state.sliceDoc(this.valueFrom, this.to);
-    const head = view.state.sliceDoc(
-      this.valueFrom,
-      Math.min(this.valueFrom + SNIFF_HEAD_CHARS, this.to),
-    );
+    const value = () => view.state.sliceDoc(this.valueFrom, this.to)
+    const head = view.state.sliceDoc(this.valueFrom, Math.min(this.valueFrom + SNIFF_HEAD_CHARS, this.to))
 
     // The whole tag, so the menu can align to whichever edge has room beside it
-    const rect = tag.getBoundingClientRect();
+    const rect = tag.getBoundingClientRect()
     toggleContextMenu({
       id: "large-value",
       triggerPosition: { x: rect.left, y: rect.bottom },
@@ -236,14 +229,14 @@ class LargeValueWidget extends WidgetType {
           sniffed,
           // Exactly what the tag stands in for, which under the column rule is only the tail
           copyText: () => view.state.sliceDoc(this.from, this.to),
-          onView: () => showLargeValueDialog({ text: value(), sniffed }),
-        }),
-      ],
-    });
+          onView: () => showLargeValueDialog({ text: value(), sniffed })
+        })
+      ]
+    })
   }
 
   override ignoreEvent() {
-    return false;
+    return false
   }
 }
 
@@ -258,7 +251,7 @@ class LargeValueWidget extends WidgetType {
  * that previews some images and not others is worse than one that previews none. Only widgets in
  * the viewport are ever built, so a screenful is the most that decode at once.
  */
-const THUMBNAIL_MAX_CHARS = 4_000_000;
+const THUMBNAIL_MAX_CHARS = 4_000_000
 
 /**
  * A preview of the value, at a size fixed before it loads.
@@ -275,32 +268,32 @@ function buildThumbnail(
   view: EditorView,
   valueFrom: number,
   to: number,
-  sniffed: SniffedValue | null,
+  sniffed: SniffedValue | null
 ): HTMLElement | null {
-  if (sniffed == null || !sniffed.mime.startsWith("image/")) return null;
-  if (sniffed.encoding !== "base64") return null;
-  if (to - valueFrom > THUMBNAIL_MAX_CHARS) return null;
+  if (sniffed == null || !sniffed.mime.startsWith("image/")) return null
+  if (sniffed.encoding !== "base64") return null
+  if (to - valueFrom > THUMBNAIL_MAX_CHARS) return null
 
-  const img = document.createElement("img");
-  img.className = "tag-thumbnail";
-  img.alt = "";
-  img.ariaHidden = "true";
-  img.decoding = "async";
+  const img = document.createElement("img")
+  img.className = "tag-thumbnail"
+  img.alt = ""
+  img.ariaHidden = "true"
+  img.decoding = "async"
   // A magic number can be wrong, and a data URI can lie. Drop the box rather than leave a
   // broken-image glyph sitting in the tag.
-  img.addEventListener("error", () => img.remove());
+  img.addEventListener("error", () => img.remove())
   // Read the document and build the data URI after the widget is measured and on screen
   requestAnimationFrame(() => {
-    if (!img.isConnected) return;
-    const payload = view.state.sliceDoc(valueFrom + sniffed.offset, to);
-    img.src = `data:${sniffed.mime};base64,${payload}`;
-  });
-  return img;
+    if (!img.isConnected) return
+    const payload = view.state.sliceDoc(valueFrom + sniffed.offset, to)
+    img.src = `data:${sniffed.mime};base64,${payload}`
+  })
+  return img
 }
 
 interface Line {
-  from: number;
-  to: number;
+  from: number
+  to: number
 }
 
 /**
@@ -310,25 +303,25 @@ interface Line {
  * ordinary documents: no grammar is consulted and no tree is walked for a screen of short lines.
  */
 function collapsibleLines(state: EditorState, ranges: readonly { from: number; to: number }[]) {
-  const lines: Line[] = [];
-  let lastFrom = -1;
+  const lines: Line[] = []
+  let lastFrom = -1
 
   for (const range of ranges) {
-    let pos = range.from;
+    let pos = range.from
     for (;;) {
-      const line = state.doc.lineAt(pos);
+      const line = state.doc.lineAt(pos)
       if (line.from > lastFrom) {
-        lastFrom = line.from;
+        lastFrom = line.from
         if (line.to - line.from >= COLLAPSE_MEDIA_CHARS) {
-          lines.push({ from: line.from, to: line.to });
+          lines.push({ from: line.from, to: line.to })
         }
       }
-      if (line.to >= range.to) break;
-      pos = line.to + 1;
+      if (line.to >= range.to) break
+      pos = line.to + 1
     }
   }
 
-  return lines;
+  return lines
 }
 
 /**
@@ -338,7 +331,7 @@ function collapsibleLines(state: EditorState, ranges: readonly { from: number; t
  * large values, and we'd only find the first one. Parsing the rest of a 1 MB body costs about
  * 12 ms, against the 171 ms of layout it saves.
  */
-const PARSE_TIMEOUT_MS = 100;
+const PARSE_TIMEOUT_MS = 100
 
 /**
  * The parsed tree covering these lines.
@@ -349,21 +342,21 @@ const PARSE_TIMEOUT_MS = 100;
  * document, so making one happen on every scroll would cost far more than the tags are worth.
  */
 function treeForLines(state: EditorState, lines: Line[]): SyntaxTree {
-  const last = lines[lines.length - 1];
-  const stalls = lines.some((l) => l.to - l.from > MAX_VISIBLE_LINE_CHARS);
+  const last = lines[lines.length - 1]
+  const stalls = lines.some((l) => l.to - l.from > MAX_VISIBLE_LINE_CHARS)
   if (last == null || !stalls) {
-    return syntaxTree(state);
+    return syntaxTree(state)
   }
-  return ensureSyntaxTree(state, last.to, PARSE_TIMEOUT_MS) ?? syntaxTree(state);
+  return ensureSyntaxTree(state, last.to, PARSE_TIMEOUT_MS) ?? syntaxTree(state)
 }
 
-const QUOTES = ['"', "'", "`"];
+const QUOTES = ['"', "'", "`"]
 
 /** A run of base64, long enough to be worth looking at. Nothing else can be encoded media. */
-const ENCODED_RUN = new RegExp(`[A-Za-z0-9+/=_-]{${COLLAPSE_MEDIA_CHARS},}`, "g");
+const ENCODED_RUN = new RegExp(`[A-Za-z0-9+/=_-]{${COLLAPSE_MEDIA_CHARS},}`, "g")
 
 /** The header that turns a bare run into a data URI, when one sits right before it. */
-const DATA_URI_HEAD = /data:[^,;\s"']*(?:;[^,;\s"']*)*;base64,$/;
+const DATA_URI_HEAD = /data:[^,;\s"']*(?:;[^,;\s"']*)*;base64,$/
 
 /**
  * Encoded media on this line, found by reading the text rather than the grammar.
@@ -379,31 +372,31 @@ const DATA_URI_HEAD = /data:[^,;\s"']*(?:;[^,;\s"']*)*;base64,$/;
  * as one thing and its declared type is what names it.
  */
 function findMediaRuns(state: EditorState, line: Line): Collapse[] {
-  const text = state.sliceDoc(line.from, line.to);
-  const collapses: Collapse[] = [];
+  const text = state.sliceDoc(line.from, line.to)
+  const collapses: Collapse[] = []
 
-  ENCODED_RUN.lastIndex = 0;
+  ENCODED_RUN.lastIndex = 0
   for (let m = ENCODED_RUN.exec(text); m != null; m = ENCODED_RUN.exec(text)) {
-    let start = m.index;
+    let start = m.index
     // A data URI's own header breaks the alphabet, so the run starts after it
-    const header = DATA_URI_HEAD.exec(text.slice(0, start));
+    const header = DATA_URI_HEAD.exec(text.slice(0, start))
     if (header != null) {
-      start = header.index;
+      start = header.index
     }
 
-    const valueFrom = line.from + start;
-    const valueTo = line.from + m.index + m[0].length;
-    const head = state.sliceDoc(valueFrom, Math.min(valueFrom + SNIFF_HEAD_CHARS, valueTo));
-    const sniffed = sniffValue(head);
+    const valueFrom = line.from + start
+    const valueTo = line.from + m.index + m[0].length
+    const head = state.sliceDoc(valueFrom, Math.min(valueFrom + SNIFF_HEAD_CHARS, valueTo))
+    const sniffed = sniffValue(head)
 
     // Only hide what we can name. A short magic number matches by chance now and then, so the
     // run itself has to look encoded too.
     if (sniffed != null && sniffed.encoding === "base64" && isEncodedRun(head, sniffed.offset)) {
-      collapses.push({ from: valueFrom, to: valueTo, valueFrom, sniffed });
+      collapses.push({ from: valueFrom, to: valueTo, valueFrom, sniffed })
     }
   }
 
-  return collapses;
+  return collapses
 }
 
 /**
@@ -413,35 +406,35 @@ function findMediaRuns(state: EditorState, line: Line): Collapse[] {
  * nobody is editing — which is also the only place this rule applies.
  */
 function findLargeTokens(state: EditorState, tree: SyntaxTree, line: Line): Collapse[] {
-  const collapses: Collapse[] = [];
+  const collapses: Collapse[] = []
 
   tree.iterate({
     from: line.from,
     to: line.to,
     enter: (node) => {
       // A node this small can't contain anything worth collapsing, and neither can its children
-      if (node.to - node.from < COLLAPSE_TOKEN_CHARS) return false;
+      if (node.to - node.from < COLLAPSE_TOKEN_CHARS) return false
       // Only leaves, so we collapse the string itself rather than the object holding it
-      if (node.node.firstChild != null) return true;
+      if (node.node.firstChild != null) return true
 
-      const from = Math.max(node.from, line.from);
-      const to = Math.min(node.to, line.to);
-      const open = state.sliceDoc(from, from + 1);
-      const quoted = to - from >= 2 && QUOTES.includes(open) && state.sliceDoc(to - 1, to) === open;
-      if (!quoted) return false;
+      const from = Math.max(node.from, line.from)
+      const to = Math.min(node.to, line.to)
+      const open = state.sliceDoc(from, from + 1)
+      const quoted = to - from >= 2 && QUOTES.includes(open) && state.sliceDoc(to - 1, to) === open
+      if (!quoted) return false
 
       // Everything inside the quotes. The whole value is hidden, so it is its own value range
-      const valueFrom = from + 1;
-      const valueTo = to - 1;
-      if (valueTo - valueFrom < COLLAPSE_TOKEN_CHARS) return false;
+      const valueFrom = from + 1
+      const valueTo = to - 1
+      if (valueTo - valueFrom < COLLAPSE_TOKEN_CHARS) return false
 
-      const head = state.sliceDoc(valueFrom, Math.min(valueFrom + SNIFF_HEAD_CHARS, valueTo));
-      collapses.push({ from: valueFrom, to: valueTo, valueFrom, sniffed: sniffValue(head) });
-      return false;
-    },
-  });
+      const head = state.sliceDoc(valueFrom, Math.min(valueFrom + SNIFF_HEAD_CHARS, valueTo))
+      collapses.push({ from: valueFrom, to: valueTo, valueFrom, sniffed: sniffValue(head) })
+      return false
+    }
+  })
 
-  return collapses;
+  return collapses
 }
 
 /**
@@ -452,13 +445,13 @@ function findLargeTokens(state: EditorState, tree: SyntaxTree, line: Line): Coll
  * the structure around it readable.
  */
 function mergeCollapses(tokens: Collapse[], runs: Collapse[]): Collapse[] {
-  const merged = [...tokens];
+  const merged = [...tokens]
   for (const run of runs) {
     if (!tokens.some((t) => run.from < t.to && t.from < run.to)) {
-      merged.push(run);
+      merged.push(run)
     }
   }
-  return merged.sort((a, b) => a.from - b.from);
+  return merged.sort((a, b) => a.from - b.from)
 }
 
 /**
@@ -466,54 +459,49 @@ function mergeCollapses(tokens: Collapse[], runs: Collapse[]): Collapse[] {
  * token collapses, or -1 if it fits.
  */
 function findColumnCut(line: Line, tokens: Collapse[]): number {
-  let visible = 0;
-  let pos = line.from;
+  let visible = 0
+  let pos = line.from
 
   for (const token of [...tokens, null]) {
-    const segmentEnd = token == null ? line.to : token.from;
+    const segmentEnd = token == null ? line.to : token.from
     if (segmentEnd > pos) {
       if (visible + (segmentEnd - pos) > MAX_VISIBLE_LINE_CHARS) {
-        return pos + (MAX_VISIBLE_LINE_CHARS - visible);
+        return pos + (MAX_VISIBLE_LINE_CHARS - visible)
       }
-      visible += segmentEnd - pos;
+      visible += segmentEnd - pos
     }
     if (token != null) {
-      pos = token.to;
+      pos = token.to
     }
   }
 
-  return -1;
+  return -1
 }
 
-function collapsesForLine(
-  state: EditorState,
-  tree: SyntaxTree,
-  line: Line,
-  rules: CollapseRules,
-): Collapse[] {
-  const runs = findMediaRuns(state, line);
+function collapsesForLine(state: EditorState, tree: SyntaxTree, line: Line, rules: CollapseRules): Collapse[] {
+  const runs = findMediaRuns(state, line)
   // Length alone only hides things on a line that would stall without it, and never in a
   // document being edited, where hiding text by size would put it out of reach
-  const stalls = rules === "all" && line.to - line.from > MAX_VISIBLE_LINE_CHARS;
-  const tokens = mergeCollapses(stalls ? findLargeTokens(state, tree, line) : [], runs);
+  const stalls = rules === "all" && line.to - line.from > MAX_VISIBLE_LINE_CHARS
+  const tokens = mergeCollapses(stalls ? findLargeTokens(state, tree, line) : [], runs)
 
   // Short enough to render, so there is nothing left to cut
   if (!stalls) {
-    return tokens;
+    return tokens
   }
 
-  const cut = findColumnCut(line, tokens);
+  const cut = findColumnCut(line, tokens)
   if (cut < 0) {
-    return tokens;
+    return tokens
   }
 
   // The cut always lands in a visible stretch, so it never splits a token collapse
-  const kept = tokens.filter((t) => t.to <= cut);
+  const kept = tokens.filter((t) => t.to <= cut)
   // Only the tail is hidden, but the value it belongs to runs from the start of the line — a
   // body that is nothing but one base64 blob is still recognisable from there
-  const head = state.sliceDoc(line.from, Math.min(line.from + SNIFF_HEAD_CHARS, line.to));
-  kept.push({ from: cut, to: line.to, valueFrom: line.from, sniffed: sniffValue(head) });
-  return kept;
+  const head = state.sliceDoc(line.from, Math.min(line.from + SNIFF_HEAD_CHARS, line.to))
+  kept.push({ from: cut, to: line.to, valueFrom: line.from, sniffed: sniffValue(head) })
+  return kept
 }
 
 /**
@@ -525,22 +513,22 @@ function collapsesForLine(
 export function collapseDecorations(
   state: EditorState,
   ranges: readonly { from: number; to: number }[],
-  rules: CollapseRules = "all",
+  rules: CollapseRules = "all"
 ): DecorationSet {
-  const lines = collapsibleLines(state, ranges);
+  const lines = collapsibleLines(state, ranges)
   if (lines.length === 0) {
-    return Decoration.none;
+    return Decoration.none
   }
 
-  const tree = treeForLines(state, lines);
-  const decorations: Range<Decoration>[] = [];
+  const tree = treeForLines(state, lines)
+  const decorations: Range<Decoration>[] = []
   for (const line of lines) {
     for (const { from, to, valueFrom, sniffed } of collapsesForLine(state, tree, line, rules)) {
-      const widget = new LargeValueWidget(from, to, valueFrom, sniffed);
-      decorations.push(Decoration.replace({ widget }).range(from, to));
+      const widget = new LargeValueWidget(from, to, valueFrom, sniffed)
+      decorations.push(Decoration.replace({ widget }).range(from, to))
     }
   }
-  return Decoration.set(decorations);
+  return Decoration.set(decorations)
 }
 
 /**
@@ -552,37 +540,28 @@ export function collapseDecorations(
 function collapsePlugin(rules: CollapseRules) {
   return ViewPlugin.fromClass(
     class {
-      decorations: DecorationSet;
+      decorations: DecorationSet
 
       constructor(view: EditorView) {
-        this.decorations = collapseDecorations(view.state, view.visibleRanges, rules);
+        this.decorations = collapseDecorations(view.state, view.visibleRanges, rules)
       }
 
       update(update: ViewUpdate) {
-        if (
-          update.docChanged ||
-          update.viewportChanged ||
-          syntaxTree(update.startState) !== syntaxTree(update.state)
-        ) {
-          this.decorations = collapseDecorations(
-            update.view.state,
-            update.view.visibleRanges,
-            rules,
-          );
+        if (update.docChanged || update.viewportChanged || syntaxTree(update.startState) !== syntaxTree(update.state)) {
+          this.decorations = collapseDecorations(update.view.state, update.view.visibleRanges, rules)
         }
       }
     },
     {
       decorations: (v) => v.decorations,
       // Step the cursor over a placeholder instead of stranding it inside, and delete it whole
-      provide: (plugin) =>
-        EditorView.atomicRanges.of((view) => view.plugin(plugin)?.decorations ?? Decoration.none),
-    },
-  );
+      provide: (plugin) => EditorView.atomicRanges.of((view) => view.plugin(plugin)?.decorations ?? Decoration.none)
+    }
+  )
 }
 
 /** All three rules. For a document nobody is editing. */
-export const largeValues: Extension = [collapsePlugin("all")];
+export const largeValues: Extension = [collapsePlugin("all")]
 
 /** Only what we can name, which is the part that is safe to hide while someone is editing. */
-export const mediaValues: Extension = [collapsePlugin("media")];
+export const mediaValues: Extension = [collapsePlugin("media")]

@@ -1,5 +1,5 @@
-import { setPlatform } from "./registry";
-import { createWebPlatform } from "./web";
+import { setPlatform } from "./registry"
+import { createWebPlatform } from "./web"
 
 /**
  * The package entry for browser builds, selected by aliasing
@@ -16,8 +16,8 @@ import { createWebPlatform } from "./web";
  * Like `index.ts`, this must install the host eagerly and synchronously:
  * boot-time modules call commands while the module graph is still evaluating.
  */
-setPlatform(createWebPlatform());
+setPlatform(createWebPlatform())
 
-export * from "./capabilities";
-export { platform, setPlatform } from "./registry";
-export * from "./types";
+export * from "./capabilities"
+export { platform, setPlatform } from "./registry"
+export * from "./types"

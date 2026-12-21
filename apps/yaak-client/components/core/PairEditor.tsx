@@ -1,5 +1,4 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { DragEndEvent, DragMoveEvent, DragStartEvent } from "@dnd-kit/core";
+import type { DragEndEvent, DragMoveEvent, DragStartEvent } from "@dnd-kit/core"
 import {
   DndContext,
   DragOverlay,
@@ -8,32 +7,33 @@ import {
   useDraggable,
   useDroppable,
   useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import classNames from "classnames";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { WrappedEnvironmentVariable } from "../../hooks/useEnvironmentVariables";
-import { useRandomKey } from "../../hooks/useRandomKey";
-import { useToggle } from "../../hooks/useToggle";
-import { showDialog } from "../../lib/dialog";
-import { computeSideForDragMove, DropMarker, languageFromContentType } from "@yaakapp-internal/ui";
-import { showPrompt } from "../../lib/prompt";
-import { SelectFile } from "../SelectFile";
-import { Button } from "./Button";
-import { Checkbox } from "./Checkbox";
-import type { DropdownItem } from "./Dropdown";
-import { Dropdown } from "./Dropdown";
-import type { EditorProps } from "./Editor/Editor";
-import type { GenericCompletionConfig } from "./Editor/genericCompletion";
-import { Editor } from "./Editor/LazyEditor";
-import { Icon } from "@yaakapp-internal/ui";
-import { IconButton } from "./IconButton";
-import type { InputHandle, InputProps } from "./Input";
-import { Input } from "./Input";
-import { ensurePairId } from "./PairEditor.util";
-import type { RadioDropdownItem } from "./RadioDropdown";
-import { RadioDropdown } from "./RadioDropdown";
-import { platform } from "@yaakapp-internal/platform";
+  useSensors
+} from "@dnd-kit/core"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
+import { computeSideForDragMove, DropMarker, Icon, languageFromContentType } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react"
+
+import type { WrappedEnvironmentVariable } from "../../hooks/useEnvironmentVariables"
+import { useRandomKey } from "../../hooks/useRandomKey"
+import { useToggle } from "../../hooks/useToggle"
+import { showDialog } from "../../lib/dialog"
+import { showPrompt } from "../../lib/prompt"
+import { SelectFile } from "../SelectFile"
+import { Button } from "./Button"
+import { Checkbox } from "./Checkbox"
+import type { DropdownItem } from "./Dropdown"
+import { Dropdown } from "./Dropdown"
+import type { EditorProps } from "./Editor/Editor"
+import type { GenericCompletionConfig } from "./Editor/genericCompletion"
+import { Editor } from "./Editor/LazyEditor"
+import { IconButton } from "./IconButton"
+import type { InputHandle, InputProps } from "./Input"
+import { Input } from "./Input"
+import { ensurePairId } from "./PairEditor.util"
+import type { RadioDropdownItem } from "./RadioDropdown"
+import { RadioDropdown } from "./RadioDropdown"
 
 export interface PairEditorHandle {
   /**
@@ -41,51 +41,51 @@ export interface PairEditorHandle {
    * row isn't mounted yet or the editor is hidden — eg. sitting in a tab that's still becoming
    * active — so this retries for up to ~1s. A newer focus request cancels a pending one.
    */
-  focusName(id: string): void;
+  focusName(id: string): void
   /** Focus a row's value field. See {@link PairEditorHandle.focusName} for timing. */
-  focusValue(id: string): void;
+  focusValue(id: string): void
 }
 
 /** ~1s at 60fps, plenty for a tab switch to land without spinning forever if it never does */
-const MAX_FOCUS_ATTEMPTS = 60;
+const MAX_FOCUS_ATTEMPTS = 60
 
 export type PairEditorProps = {
-  allowFileValues?: boolean;
-  allowMultilineValues?: boolean;
-  className?: string;
-  forcedEnvironmentId?: string;
-  forceUpdateKey?: string;
-  nameAutocomplete?: GenericCompletionConfig;
-  nameAutocompleteFunctions?: boolean;
-  nameAutocompleteVariables?: boolean;
-  namePlaceholder?: string;
-  nameValidate?: InputProps["validate"];
-  noScroll?: boolean;
-  onChange: (pairs: PairWithId[]) => void;
-  pairs: EditablePair[];
-  stateKey: InputProps["stateKey"];
-  setRef?: (n: PairEditorHandle) => void;
-  valueAutocomplete?: (name: string) => GenericCompletionConfig | undefined;
-  valueAutocompleteFunctions?: boolean;
-  valueAutocompleteVariables?: boolean | "environment";
-  valuePlaceholder?: string;
-  valueType?: InputProps["type"] | ((pair: Pair) => InputProps["type"]);
-  valueValidate?: InputProps["validate"];
-};
+  allowFileValues?: boolean
+  allowMultilineValues?: boolean
+  className?: string
+  forcedEnvironmentId?: string
+  forceUpdateKey?: string
+  nameAutocomplete?: GenericCompletionConfig
+  nameAutocompleteFunctions?: boolean
+  nameAutocompleteVariables?: boolean
+  namePlaceholder?: string
+  nameValidate?: InputProps["validate"]
+  noScroll?: boolean
+  onChange: (pairs: PairWithId[]) => void
+  pairs: EditablePair[]
+  stateKey: InputProps["stateKey"]
+  setRef?: (n: PairEditorHandle) => void
+  valueAutocomplete?: (name: string) => GenericCompletionConfig | undefined
+  valueAutocompleteFunctions?: boolean
+  valueAutocompleteVariables?: boolean | "environment"
+  valuePlaceholder?: string
+  valueType?: InputProps["type"] | ((pair: Pair) => InputProps["type"])
+  valueValidate?: InputProps["validate"]
+}
 
 export type Pair = {
-  id?: string;
-  enabled?: boolean;
-  name: string;
-  value: string;
-  contentType?: string;
-  filename?: string;
-  isFile?: boolean;
-};
+  id?: string
+  enabled?: boolean
+  name: string
+  value: string
+  contentType?: string
+  filename?: string
+  isFile?: boolean
+}
 
 export type PairWithId = Pair & {
-  id: string;
-};
+  id: string
+}
 
 /**
  * A pair as handed to the editor. Adds behaviour that only the editor cares about, so the plain
@@ -98,27 +98,27 @@ export type EditablePair = Pair & {
    * the field. For names that can't be written directly, like a URL path placeholder that lives
    * in the URL itself.
    */
-  commitName?: (name: string) => boolean;
-};
+  commitName?: (name: string) => boolean
+}
 
 type EditablePairWithId = EditablePair & {
-  id: string;
-};
+  id: string
+}
 
 /** Strip the editor-only fields, so they can never reach a model write */
 function toPairData({ commitName: _commitName, ...pair }: EditablePairWithId): PairWithId {
-  return pair;
+  return pair
 }
 
 /** Max number of pairs to show before prompting the user to reveal the rest */
-const MAX_INITIAL_PAIRS = 30;
+const MAX_INITIAL_PAIRS = 30
 
 // Keyed on `stateKey` so no state survives a change of owner. Row ids alone can't tell owners
 // apart — two pair sets can share ids (eg. one duplicated from the other), and the same-rows
 // fast path below would swap in the new data without rebuilding the row editors, leaving any
 // still-focused input showing the old owner's text.
 export function PairEditor(props: PairEditorProps) {
-  return <PairEditorInner key={props.stateKey} {...props} />;
+  return <PairEditorInner key={props.stateKey} {...props} />
 }
 
 function PairEditorInner({
@@ -142,217 +142,216 @@ function PairEditorInner({
   valuePlaceholder,
   valueType,
   valueValidate,
-  setRef,
+  setRef
 }: PairEditorProps) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [isDragging, setIsDragging] = useState<EditablePairWithId | null>(null);
-  const [pairs, setPairs] = useState<EditablePairWithId[]>([]);
-  const [showAll, toggleShowAll] = useToggle(false);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const [isDragging, setIsDragging] = useState<EditablePairWithId | null>(null)
+  const [pairs, setPairs] = useState<EditablePairWithId[]>([])
+  const [showAll, toggleShowAll] = useToggle(false)
   // NOTE: Use local force update key because we trigger an effect on forceUpdateKey change. If
   //  we simply pass forceUpdateKey to the editor, the data set by useEffect will be stale.
-  const [localForceUpdateKey, regenerateLocalForceUpdateKey] = useRandomKey();
+  const [localForceUpdateKey, regenerateLocalForceUpdateKey] = useRandomKey()
 
-  const rowsRef = useRef<Record<string, RowHandle | null>>({});
+  const rowsRef = useRef<Record<string, RowHandle | null>>({})
 
-  const pendingFocusFrame = useRef<number | null>(null);
+  const pendingFocusFrame = useRef<number | null>(null)
   useEffect(
     () => () => {
-      if (pendingFocusFrame.current != null) cancelAnimationFrame(pendingFocusFrame.current);
+      if (pendingFocusFrame.current != null) cancelAnimationFrame(pendingFocusFrame.current)
     },
-    [],
-  );
+    []
+  )
 
   const focusWhenReady = useCallback((id: string, field: "name" | "value") => {
-    if (pendingFocusFrame.current != null) cancelAnimationFrame(pendingFocusFrame.current);
+    if (pendingFocusFrame.current != null) cancelAnimationFrame(pendingFocusFrame.current)
 
-    let attemptsLeft = MAX_FOCUS_ATTEMPTS;
+    let attemptsLeft = MAX_FOCUS_ATTEMPTS
     const attempt = () => {
-      pendingFocusFrame.current = null;
-      const row = rowsRef.current[id];
-      const landed = field === "name" ? row?.focusName() : row?.focusValue();
-      if (landed || --attemptsLeft <= 0) return;
-      pendingFocusFrame.current = requestAnimationFrame(attempt);
-    };
-    attempt();
-  }, []);
+      pendingFocusFrame.current = null
+      const row = rowsRef.current[id]
+      const landed = field === "name" ? row?.focusName() : row?.focusValue()
+      if (landed || --attemptsLeft <= 0) return
+      pendingFocusFrame.current = requestAnimationFrame(attempt)
+    }
+    attempt()
+  }, [])
 
   const handle = useMemo<PairEditorHandle>(
     () => ({
       focusName(id: string) {
-        focusWhenReady(id, "name");
+        focusWhenReady(id, "name")
       },
       focusValue(id: string) {
-        focusWhenReady(id, "value");
-      },
+        focusWhenReady(id, "value")
+      }
     }),
-    [focusWhenReady],
-  );
+    [focusWhenReady]
+  )
 
   const initPairEditorRow = useCallback(
     (id: string, n: RowHandle | null) => {
-      const isLast = id === pairs[pairs.length - 1]?.id;
-      if (isLast) return; // Never add the last pair
+      const isLast = id === pairs[pairs.length - 1]?.id
+      if (isLast) return // Never add the last pair
 
-      rowsRef.current[id] = n;
-      const validHandles = Object.values(rowsRef.current).filter((v) => v != null);
+      rowsRef.current[id] = n
+      const validHandles = Object.values(rowsRef.current).filter((v) => v != null)
 
       // Use >= because more might be added if an ID of one changes (eg. editing placeholder in URL regenerates fresh pairs every keystroke)
-      const ready = validHandles.length >= pairs.length - 1;
+      const ready = validHandles.length >= pairs.length - 1
       if (ready) {
-        setRef?.(handle);
+        setRef?.(handle)
       }
     },
-    [handle, pairs, setRef],
-  );
+    [handle, pairs, setRef]
+  )
 
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- Only care about forceUpdateKey
   useEffect(() => {
     // Remove empty headers on initial render and ensure they all have valid ids (pairs didn't use to have IDs)
-    const newPairs: EditablePairWithId[] = [];
+    const newPairs: EditablePairWithId[] = []
     for (let i = 0; i < originalPairs.length; i++) {
-      const p = originalPairs[i];
-      if (!p) continue; // Make TS happy
-      if (isPairEmpty(p)) continue;
-      newPairs.push(ensurePairId(p));
+      const p = originalPairs[i]
+      if (!p) continue // Make TS happy
+      if (isPairEmpty(p)) continue
+      newPairs.push(ensurePairId(p))
     }
 
     // When the reset holds the exact same rows (eg. renaming a URL path placeholder, which keeps
     // every row id), swap the data in without rebuilding the row editors. Unfocused inputs re-seed
     // themselves when `defaultValue` changes, and a rebuild would drop the user's focus and
     // selection — like tabbing from a placeholder's name into its value.
-    const trailingPair = pairs[pairs.length - 1];
+    const trailingPair = pairs[pairs.length - 1]
     const sameRows =
       trailingPair != null &&
       isPairEmpty(trailingPair) &&
       pairs.length === newPairs.length + 1 &&
-      newPairs.every((p, i) => p.id === pairs[i]?.id);
+      newPairs.every((p, i) => p.id === pairs[i]?.id)
     if (sameRows) {
-      setPairs([...newPairs, trailingPair]);
-      return;
+      setPairs([...newPairs, trailingPair])
+      return
     }
 
     // Add empty last pair if there is none
-    const lastPair = newPairs[newPairs.length - 1];
+    const lastPair = newPairs[newPairs.length - 1]
     if (lastPair == null || !isPairEmpty(lastPair)) {
-      newPairs.push(emptyPair());
+      newPairs.push(emptyPair())
     }
 
-    setPairs(newPairs);
-    regenerateLocalForceUpdateKey();
-  }, [forceUpdateKey]);
+    setPairs(newPairs)
+    regenerateLocalForceUpdateKey()
+  }, [forceUpdateKey])
 
   const setPairsAndSave = useCallback(
     (fn: (pairs: EditablePairWithId[]) => EditablePairWithId[]) => {
       setPairs((oldPairs) => {
-        const pairs = fn(oldPairs);
-        onChange(pairs.map(toPairData));
-        return pairs;
-      });
+        const pairs = fn(oldPairs)
+        onChange(pairs.map(toPairData))
+        return pairs
+      })
     },
-    [onChange],
-  );
+    [onChange]
+  )
 
   const handleChange = useCallback(
-    (pair: EditablePairWithId) =>
-      setPairsAndSave((pairs) => pairs.map((p) => (pair.id !== p.id ? p : pair))),
-    [setPairsAndSave],
-  );
+    (pair: EditablePairWithId) => setPairsAndSave((pairs) => pairs.map((p) => (pair.id !== p.id ? p : pair))),
+    [setPairsAndSave]
+  )
 
   const handleDelete = useCallback(
     (pair: Pair, focusPrevious: boolean) => {
       if (focusPrevious) {
-        const index = pairs.findIndex((p) => p.id === pair.id);
-        const id = pairs[index - 1]?.id ?? null;
-        rowsRef.current[id ?? "n/a"]?.focusName();
+        const index = pairs.findIndex((p) => p.id === pair.id)
+        const id = pairs[index - 1]?.id ?? null
+        rowsRef.current[id ?? "n/a"]?.focusName()
       }
-      return setPairsAndSave((oldPairs) => oldPairs.filter((p) => p.id !== pair.id));
+      return setPairsAndSave((oldPairs) => oldPairs.filter((p) => p.id !== pair.id))
     },
-    [setPairsAndSave, pairs],
-  );
+    [setPairsAndSave, pairs]
+  )
 
   const handleFocusName = useCallback(
     (pair: Pair) => {
-      const isLast = pair.id === pairs[pairs.length - 1]?.id;
-      if (isLast) setPairs([...pairs, emptyPair()]);
+      const isLast = pair.id === pairs[pairs.length - 1]?.id
+      if (isLast) setPairs([...pairs, emptyPair()])
     },
-    [pairs],
-  );
+    [pairs]
+  )
 
   const handleFocusValue = useCallback(
     (pair: Pair) => {
-      const isLast = pair.id === pairs[pairs.length - 1]?.id;
-      if (isLast) setPairs([...pairs, emptyPair()]);
+      const isLast = pair.id === pairs[pairs.length - 1]?.id
+      if (isLast) setPairs([...pairs, emptyPair()])
     },
-    [pairs],
-  );
+    [pairs]
+  )
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
 
   // dnd-kit: show the “between rows” marker while hovering
   const onDragMove = useCallback(
     (e: DragMoveEvent) => {
-      const overId = e.over?.id as string | undefined;
-      if (!overId) return setHoveredIndex(null);
+      const overId = e.over?.id as string | undefined
+      if (!overId) return setHoveredIndex(null)
 
-      const overPair = pairs.find((p) => p.id === overId);
-      if (overPair == null) return setHoveredIndex(null);
+      const overPair = pairs.find((p) => p.id === overId)
+      if (overPair == null) return setHoveredIndex(null)
 
-      const side = computeSideForDragMove(overPair.id, e);
-      const overIndex = pairs.findIndex((p) => p.id === overId);
-      const hoveredIndex = overIndex + (side === "before" ? 0 : 1);
+      const side = computeSideForDragMove(overPair.id, e)
+      const overIndex = pairs.findIndex((p) => p.id === overId)
+      const hoveredIndex = overIndex + (side === "before" ? 0 : 1)
 
-      setHoveredIndex(hoveredIndex);
+      setHoveredIndex(hoveredIndex)
     },
-    [pairs],
-  );
+    [pairs]
+  )
 
   const onDragStart = useCallback(
     (e: DragStartEvent) => {
-      const pair = pairs.find((p) => p.id === e.active.id);
-      setIsDragging(pair ?? null);
+      const pair = pairs.find((p) => p.id === e.active.id)
+      setIsDragging(pair ?? null)
     },
-    [pairs],
-  );
+    [pairs]
+  )
 
-  const onDragCancel = useCallback(() => setIsDragging(null), []);
+  const onDragCancel = useCallback(() => setIsDragging(null), [])
 
   const onDragEnd = useCallback(
     (e: DragEndEvent) => {
-      setIsDragging(null);
-      setHoveredIndex(null);
-      const activeId = e.active.id as string | undefined;
-      const overId = e.over?.id as string | undefined;
-      if (!activeId || !overId) return;
+      setIsDragging(null)
+      setHoveredIndex(null)
+      const activeId = e.active.id as string | undefined
+      const overId = e.over?.id as string | undefined
+      if (!activeId || !overId) return
 
-      const from = pairs.findIndex((p) => p.id === activeId);
-      const baseTo = pairs.findIndex((p) => p.id === overId);
-      const to = hoveredIndex ?? (baseTo === -1 ? from : baseTo);
+      const from = pairs.findIndex((p) => p.id === activeId)
+      const baseTo = pairs.findIndex((p) => p.id === overId)
+      const to = hoveredIndex ?? (baseTo === -1 ? from : baseTo)
 
       if (from !== -1 && to !== -1 && from !== to) {
         setPairsAndSave((ps) => {
-          const next = [...ps];
-          const [moved] = next.splice(from, 1);
-          if (moved === undefined) return ps; // Make TS happy
-          next.splice(to > from ? to - 1 : to, 0, moved);
-          return next;
-        });
+          const next = [...ps]
+          const [moved] = next.splice(from, 1)
+          if (moved === undefined) return ps // Make TS happy
+          next.splice(to > from ? to - 1 : to, 0, moved)
+          return next
+        })
       }
     },
-    [pairs, hoveredIndex, setPairsAndSave],
-  );
+    [pairs, hoveredIndex, setPairsAndSave]
+  )
 
   return (
     <div
       className={classNames(
         className,
         "@container relative",
-        "pb-2 mb-auto h-full",
-        !noScroll && "overflow-y-auto max-h-full",
+        "mb-auto h-full pb-2",
+        !noScroll && "max-h-full overflow-y-auto",
         // Move over the width of the drag handle
         "-mr-2 pr-2",
         // Pad to make room for the drag divider
         "pt-0.5",
-        "grid grid-rows-[auto_1fr]",
+        "grid grid-rows-[auto_1fr]"
       )}
     >
       <div>
@@ -366,9 +365,9 @@ function PairEditorInner({
           collisionDetection={pointerWithin}
         >
           {pairs.map((p, i) => {
-            if (!showAll && i > MAX_INITIAL_PAIRS) return null;
+            if (!showAll && i > MAX_INITIAL_PAIRS) return null
 
-            const isLast = i === pairs.length - 1;
+            const isLast = i === pairs.length - 1
             return (
               <Fragment key={p.id}>
                 {hoveredIndex === i && <DropMarker />}
@@ -401,7 +400,7 @@ function PairEditorInner({
                   valueValidate={valueValidate}
                 />
               </Fragment>
-            );
+            )
           })}
           {!showAll && pairs.length > MAX_INITIAL_PAIRS && (
             <Button onClick={toggleShowAll} variant="border" className="m-2" size="xs">
@@ -429,30 +428,30 @@ function PairEditorInner({
         // it to focus. Putting this element here prevents that
         aria-hidden
         onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
+          e.preventDefault()
+          e.stopPropagation()
         }}
       />
     </div>
-  );
+  )
 }
 
 type PairEditorRowProps = {
-  className?: string;
-  pair: EditablePairWithId;
-  forceFocusNamePairId?: string | null;
-  forceFocusValuePairId?: string | null;
-  onChange?: (pair: EditablePairWithId) => void;
-  onDelete?: (pair: EditablePairWithId, focusPrevious: boolean) => void;
-  onFocusName?: (pair: EditablePairWithId) => void;
-  onFocusValue?: (pair: EditablePairWithId) => void;
-  onSubmit?: (pair: EditablePairWithId) => void;
-  isLast?: boolean;
-  disabled?: boolean;
-  disableDrag?: boolean;
-  index: number;
-  isDraggingGlobal?: boolean;
-  setRef?: (id: string, n: RowHandle | null) => void;
+  className?: string
+  pair: EditablePairWithId
+  forceFocusNamePairId?: string | null
+  forceFocusValuePairId?: string | null
+  onChange?: (pair: EditablePairWithId) => void
+  onDelete?: (pair: EditablePairWithId, focusPrevious: boolean) => void
+  onFocusName?: (pair: EditablePairWithId) => void
+  onFocusValue?: (pair: EditablePairWithId) => void
+  onSubmit?: (pair: EditablePairWithId) => void
+  isLast?: boolean
+  disabled?: boolean
+  disableDrag?: boolean
+  index: number
+  isDraggingGlobal?: boolean
+  setRef?: (id: string, n: RowHandle | null) => void
 } & Pick<
   PairEditorProps,
   | "allowFileValues"
@@ -471,11 +470,11 @@ type PairEditorRowProps = {
   | "valuePlaceholder"
   | "valueType"
   | "valueValidate"
->;
+>
 
 interface RowHandle {
-  focusName(): boolean;
-  focusValue(): boolean;
+  focusName(): boolean
+  focusValue(): boolean
 }
 
 export function PairEditorRow({
@@ -506,102 +505,99 @@ export function PairEditorRow({
   valuePlaceholder,
   valueType,
   valueValidate,
-  setRef,
+  setRef
 }: PairEditorRowProps) {
-  const nameInputRef = useRef<InputHandle>(null);
-  const valueInputRef = useRef<InputHandle>(null);
+  const nameInputRef = useRef<InputHandle>(null)
+  const valueInputRef = useRef<InputHandle>(null)
   const handle = useRef<RowHandle>({
     focusName() {
-      nameInputRef.current?.focus();
-      return nameInputRef.current?.isFocused() ?? false;
+      nameInputRef.current?.focus()
+      return nameInputRef.current?.isFocused() ?? false
     },
     focusValue() {
-      valueInputRef.current?.focus();
-      return valueInputRef.current?.isFocused() ?? false;
-    },
-  });
+      valueInputRef.current?.focus()
+      return valueInputRef.current?.isFocused() ?? false
+    }
+  })
 
   const initNameInputRef = useCallback(
     (n: InputHandle | null) => {
-      nameInputRef.current = n;
+      nameInputRef.current = n
       if (nameInputRef.current && valueInputRef.current) {
-        setRef?.(pair.id, handle.current);
+        setRef?.(pair.id, handle.current)
       }
     },
-    [pair.id, setRef],
-  );
+    [pair.id, setRef]
+  )
 
   const initValueInputRef = useCallback(
     (n: InputHandle | null) => {
-      valueInputRef.current = n;
+      valueInputRef.current = n
       if (nameInputRef.current && valueInputRef.current) {
-        setRef?.(pair.id, handle.current);
+        setRef?.(pair.id, handle.current)
       }
     },
-    [pair.id, setRef],
-  );
+    [pair.id, setRef]
+  )
 
-  const handleFocusName = useCallback(() => onFocusName?.(pair), [onFocusName, pair]);
-  const handleFocusValue = useCallback(() => onFocusValue?.(pair), [onFocusValue, pair]);
-  const handleDelete = useCallback(() => onDelete?.(pair, false), [onDelete, pair]);
+  const handleFocusName = useCallback(() => onFocusName?.(pair), [onFocusName, pair])
+  const handleFocusValue = useCallback(() => onFocusValue?.(pair), [onFocusValue, pair])
+  const handleDelete = useCallback(() => onDelete?.(pair, false), [onDelete, pair])
 
-  const handleChangeEnabled = useMemo(
-    () => (enabled: boolean) => onChange?.({ ...pair, enabled }),
-    [onChange, pair],
-  );
+  const handleChangeEnabled = useMemo(() => (enabled: boolean) => onChange?.({ ...pair, enabled }), [onChange, pair])
 
   // The name being typed into a deferred-commit field, before it's committed or reverted
-  const pendingName = useRef<string | null>(null);
+  const pendingName = useRef<string | null>(null)
 
   const handleChangeName = useMemo(
     () => (name: string) => {
       // Keep the edit local until commit. Writing on every keystroke would reset the editor from
       // beneath the cursor, since the pairs are derived from the name being edited.
-      if (pair.commitName != null) pendingName.current = name;
-      else onChange?.({ ...pair, name });
+      if (pair.commitName != null) pendingName.current = name
+      else onChange?.({ ...pair, name })
     },
-    [onChange, pair],
-  );
+    [onChange, pair]
+  )
 
   const revertName = useCallback(() => {
-    const nameInput = nameInputRef.current;
+    const nameInput = nameInputRef.current
     if (nameInput != null) {
-      const changes = { from: 0, to: nameInput.value().length, insert: pair.name };
-      nameInput.dispatch({ changes });
+      const changes = { from: 0, to: nameInput.value().length, insert: pair.name }
+      nameInput.dispatch({ changes })
     }
-    pendingName.current = null;
-  }, [pair.name]);
+    pendingName.current = null
+  }, [pair.name])
 
   const handleBlurName = useCallback(() => {
-    if (pair.commitName == null) return;
+    if (pair.commitName == null) return
 
-    const name = pendingName.current;
-    pendingName.current = null;
-    if (name == null || name === pair.name) return;
-    if (!pair.commitName(name)) revertName();
-  }, [pair, revertName]);
+    const name = pendingName.current
+    pendingName.current = null
+    if (name == null || name === pair.name) return
+    if (!pair.commitName(name)) revertName()
+  }, [pair, revertName])
 
   const handleChangeValueText = useMemo(
     () => (value: string) => onChange?.({ ...pair, value, isFile: false }),
-    [onChange, pair],
-  );
+    [onChange, pair]
+  )
 
   const handleChangeValueFile = useMemo(
     () =>
       ({ filePath }: { filePath: string | null }) =>
         onChange?.({ ...pair, value: filePath ?? "", isFile: true }),
-    [onChange, pair],
-  );
+    [onChange, pair]
+  )
 
   const handleChangeValueContentType = useMemo(
     () => (contentType: string) => onChange?.({ ...pair, contentType }),
-    [onChange, pair],
-  );
+    [onChange, pair]
+  )
 
   const handleChangeValueFilename = useMemo(
     () => (filename: string) => onChange?.({ ...pair, filename }),
-    [onChange, pair],
-  );
+    [onChange, pair]
+  )
 
   const handleEditMultiLineValue = useCallback(
     () =>
@@ -621,49 +617,49 @@ export function PairEditorRow({
             defaultValue={pair.value}
             contentType={pair.contentType ?? null}
           />
-        ),
+        )
       }),
-    [handleChangeValueText, pair.contentType, pair.name, pair.value],
-  );
+    [handleChangeValueText, pair.contentType, pair.name, pair.value]
+  )
 
   const defaultItems = useMemo(
     (): DropdownItem[] => [
       {
         label: t("Edit Multi-line"),
         onSelect: handleEditMultiLineValue,
-        hidden: !allowMultilineValues,
+        hidden: !allowMultilineValues
       },
       {
         label: t("Delete"),
         onSelect: handleDelete,
-        color: "danger",
-      },
+        color: "danger"
+      }
     ],
-    [allowMultilineValues, handleDelete, handleEditMultiLineValue],
-  );
+    [allowMultilineValues, handleDelete, handleEditMultiLineValue]
+  )
 
-  const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({ id: pair.id });
-  const { setNodeRef: setDroppableRef } = useDroppable({ id: pair.id });
+  const { attributes, listeners, setNodeRef: setDraggableRef } = useDraggable({ id: pair.id })
+  const { setNodeRef: setDroppableRef } = useDroppable({ id: pair.id })
 
   // Filter out the current pair name
   const valueAutocompleteVariablesFiltered = useMemo<EditorProps["autocompleteVariables"]>(() => {
     if (valueAutocompleteVariables === "environment") {
-      return (v: WrappedEnvironmentVariable): boolean => v.variable.name !== pair.name;
+      return (v: WrappedEnvironmentVariable): boolean => v.variable.name !== pair.name
     }
-    return valueAutocompleteVariables;
-  }, [pair.name, valueAutocompleteVariables]);
+    return valueAutocompleteVariables
+  }, [pair.name, valueAutocompleteVariables])
 
   const handleSetRef = useCallback(
     (n: HTMLDivElement | null) => {
-      setDraggableRef(n);
-      setDroppableRef(n);
+      setDraggableRef(n)
+      setDroppableRef(n)
     },
-    [setDraggableRef, setDroppableRef],
-  );
+    [setDraggableRef, setDroppableRef]
+  )
 
   // Skip the trailing placeholder row. It exists to start a new pair, so a picker there would
   // imply it's already a real row. `Input` handles the rest, including having no options to show.
-  const showOptionsPicker = !isLast;
+  const showOptionsPicker = !isLast
 
   return (
     <div
@@ -672,7 +668,7 @@ export function PairEditorRow({
         className,
         "group/pair-row grid grid-cols-[auto_auto_minmax(0,1fr)_auto]",
         "grid-rows-1 items-center",
-        !pair.enabled && "opacity-60",
+        !pair.enabled && "opacity-60"
       )}
     >
       <Checkbox
@@ -688,8 +684,8 @@ export function PairEditorRow({
           {...attributes}
           {...listeners}
           className={classNames(
-            "py-2 h-7 w-4 flex items-center",
-            "justify-center opacity-0 group-hover/pair-row:opacity-70",
+            "flex h-7 w-4 items-center py-2",
+            "justify-center opacity-0 group-hover/pair-row:opacity-70"
           )}
         >
           <Icon size="sm" icon="grip_vertical" className="pointer-events-none" />
@@ -700,8 +696,8 @@ export function PairEditorRow({
       <div
         className={classNames(
           "grid items-center",
-          "@xs:gap-2 @xs:grid-rows-1! @xs:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]!",
-          "gap-0.5 grid-cols-1 grid-rows-2",
+          "@xs:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]! @xs:grid-rows-1! @xs:gap-2",
+          "grid-cols-1 grid-rows-2 gap-0.5"
         )}
       >
         <Input
@@ -729,7 +725,7 @@ export function PairEditorRow({
           autocompleteFunctions={nameAutocompleteFunctions}
           showOptionsPicker={showOptionsPicker}
         />
-        <div className="w-full grid grid-cols-[minmax(0,1fr)_auto] gap-1 items-center">
+        <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-1">
           {pair.isFile ? (
             <SelectFile
               disabled={disabled}
@@ -745,7 +741,7 @@ export function PairEditorRow({
               size="sm"
               onClick={handleEditMultiLineValue}
               title={pair.value}
-              className="text-xs font-mono"
+              className="font-mono text-xs"
             >
               {pair.value.split("\n").join(" ")}
             </Button>
@@ -801,13 +797,13 @@ export function PairEditorRow({
         </Dropdown>
       )}
     </div>
-  );
+  )
 }
 
 const fileItems: RadioDropdownItem<string>[] = [
   { label: t("Text"), value: "text" },
-  { label: t("File"), value: "file" },
-];
+  { label: t("File"), value: "file" }
+]
 
 function FileActionsDropdown({
   pair,
@@ -816,23 +812,23 @@ function FileActionsDropdown({
   onChangeContentType,
   onChangeFilename,
   onDelete,
-  editMultiLine,
+  editMultiLine
 }: {
-  pair: Pair;
-  onChangeFile: ({ filePath }: { filePath: string | null }) => void;
-  onChangeText: (text: string) => void;
-  onChangeContentType: (contentType: string) => void;
-  onChangeFilename: (filename: string) => void;
-  onDelete: () => void;
-  editMultiLine: () => void;
+  pair: Pair
+  onChangeFile: ({ filePath }: { filePath: string | null }) => void
+  onChangeText: (text: string) => void
+  onChangeContentType: (contentType: string) => void
+  onChangeFilename: (filename: string) => void
+  onDelete: () => void
+  editMultiLine: () => void
 }) {
   const onChange = useCallback(
     (v: string) => {
-      if (v === "file") onChangeFile({ filePath: "" });
-      else onChangeText("");
+      if (v === "file") onChangeFile({ filePath: "" })
+      else onChangeText("")
     },
-    [onChangeFile, onChangeText],
-  );
+    [onChangeFile, onChangeText]
+  )
 
   const itemsAfter = useMemo<DropdownItem[]>(
     () => [
@@ -840,7 +836,7 @@ function FileActionsDropdown({
         label: t("Edit Multi-Line"),
         leftSlot: <Icon icon="file_code" />,
         hidden: pair.isFile,
-        onSelect: editMultiLine,
+        onSelect: editMultiLine
       },
       {
         label: t("Set Content-Type"),
@@ -854,18 +850,18 @@ function FileActionsDropdown({
             placeholder: "text/plain",
             defaultValue: pair.contentType ?? "",
             confirmText: t("Set"),
-            description: t("Leave blank to auto-detect"),
-          });
-          if (contentType == null) return;
-          onChangeContentType(contentType);
-        },
+            description: t("Leave blank to auto-detect")
+          })
+          if (contentType == null) return
+          onChangeContentType(contentType)
+        }
       },
       {
         label: t("Set File Name"),
         leftSlot: <Icon icon="file_code" />,
         onSelect: async () => {
-          console.log("PAIR", pair);
-          const defaultFilename = await platform.files.basename(pair.value ?? "");
+          console.log("PAIR", pair)
+          const defaultFilename = await platform.files.basename(pair.value ?? "")
           const filename = await showPrompt({
             id: "filename",
             title: t("Override Filename"),
@@ -874,27 +870,27 @@ function FileActionsDropdown({
             placeholder: defaultFilename ?? "myfile.png",
             defaultValue: pair.filename,
             confirmText: t("Set"),
-            description: t("Leave blank to use the name of the selected file"),
-          });
-          if (filename == null) return;
-          onChangeFilename(filename);
-        },
+            description: t("Leave blank to use the name of the selected file")
+          })
+          if (filename == null) return
+          onChangeFilename(filename)
+        }
       },
       {
         label: t("Unset File"),
         leftSlot: <Icon icon="x" />,
         hidden: pair.isFile,
         onSelect: async () => {
-          onChangeFile({ filePath: null });
-        },
+          onChangeFile({ filePath: null })
+        }
       },
       {
         label: t("Delete"),
         onSelect: onDelete,
         variant: "danger",
         leftSlot: <Icon icon="trash" />,
-        color: "danger",
-      },
+        color: "danger"
+      }
     ],
     [
       editMultiLine,
@@ -905,17 +901,12 @@ function FileActionsDropdown({
       pair.isFile,
       onChangeFilename,
       pair.filename,
-      pair,
-    ],
-  );
+      pair
+    ]
+  )
 
   return (
-    <RadioDropdown
-      value={pair.isFile ? "file" : "text"}
-      onChange={onChange}
-      items={fileItems}
-      itemsAfter={itemsAfter}
-    >
+    <RadioDropdown value={pair.isFile ? "file" : "text"} onChange={onChange} items={fileItems} itemsAfter={itemsAfter}>
       <IconButton
         iconSize="sm"
         size="xs"
@@ -925,32 +916,32 @@ function FileActionsDropdown({
         className="text-text-subtlest"
       />
     </RadioDropdown>
-  );
+  )
 }
 
 function emptyPair(): EditablePairWithId {
-  return ensurePairId({ enabled: true, name: "", value: "" });
+  return ensurePairId({ enabled: true, name: "", value: "" })
 }
 
 function isPairEmpty(pair: Pair): boolean {
-  return !pair.name && !pair.value;
+  return !pair.name && !pair.value
 }
 
 function MultilineEditDialog({
   defaultValue,
   contentType,
   onChange,
-  hide,
+  hide
 }: {
-  defaultValue: string;
-  contentType: string | null;
-  onChange: (value: string) => void;
-  hide: () => void;
+  defaultValue: string
+  contentType: string | null
+  onChange: (value: string) => void
+  hide: () => void
 }) {
-  const [value, setValue] = useState<string>(defaultValue);
-  const language = languageFromContentType(contentType, value);
+  const [value, setValue] = useState<string>(defaultValue)
+  const language = languageFromContentType(contentType, value)
   return (
-    <div className="w-screen max-w-160 h-[50vh] max-h-full grid grid-rows-[minmax(0,1fr)_auto]">
+    <div className="grid h-[50vh] max-h-full w-screen max-w-160 grid-rows-[minmax(0,1fr)_auto]">
       <Editor
         heightMode="auto"
         defaultValue={defaultValue}
@@ -963,15 +954,15 @@ function MultilineEditDialog({
       <div>
         <Button
           color="primary"
-          className="ml-auto my-2"
+          className="my-2 ml-auto"
           onClick={() => {
-            onChange(value);
-            hide();
+            onChange(value)
+            hide()
           }}
         >
           {t("Done")}
         </Button>
       </div>
     </div>
-  );
+  )
 }

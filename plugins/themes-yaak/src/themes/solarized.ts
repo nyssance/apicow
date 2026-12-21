@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const solarizedDark: Theme = {
   id: "solarized-dark",
@@ -16,23 +16,23 @@ export const solarizedDark: Theme = {
     success: "#859900",
     notice: "#b58900",
     warning: "#cb4b16",
-    danger: "#dc322f",
+    danger: "#dc322f"
   },
   components: {
     dialog: {
-      surface: "#002b36",
+      surface: "#002b36"
     },
     sidebar: {
       surface: "#073642",
-      border: "hsl(192,81%,17%)",
+      border: "hsl(192,81%,17%)"
     },
     appHeader: {
       surface: "#002b36",
-      border: "hsl(192,81%,16%)",
+      border: "hsl(192,81%,16%)"
     },
     responsePane: {
       surface: "#073642",
-      border: "hsl(192,81%,17%)",
+      border: "hsl(192,81%,17%)"
     },
     button: {
       primary: "#268bd2",
@@ -41,10 +41,10 @@ export const solarizedDark: Theme = {
       success: "#859900",
       notice: "#b58900",
       warning: "#cb4b16",
-      danger: "#dc322f",
-    },
-  },
-};
+      danger: "#dc322f"
+    }
+  }
+}
 
 export const solarizedLight: Theme = {
   id: "solarized-light",
@@ -62,16 +62,16 @@ export const solarizedLight: Theme = {
     success: "#859900",
     notice: "#b58900",
     warning: "#cb4b16",
-    danger: "#dc322f",
+    danger: "#dc322f"
   },
   components: {
     sidebar: {
       surface: "#eee8d5",
-      border: "#d3cbb7",
+      border: "#d3cbb7"
     },
     appHeader: {
       surface: "#eee8d5",
-      border: "#d3cbb7",
-    },
-  },
-};
+      border: "#d3cbb7"
+    }
+  }
+}

@@ -1,39 +1,40 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpResponse } from "@yaakapp-internal/models";
-import { useQueryClient } from "@tanstack/react-query";
-import { languageFromContentType, type TextFilterApi, WebPageViewer } from "@yaakapp-internal/ui";
-import type { CodeEditorProps } from "@yaakapp-internal/ui/editor";
-import { useCallback } from "react";
-import { useCopyHttpResponse } from "../../hooks/useCopyHttpResponse";
-import { useRecentFilters } from "../../hooks/useRecentFilters";
-import { responseBodyTextQuery, useResponseBodyText } from "../../hooks/useResponseBodyText";
-import { useSaveResponse } from "../../hooks/useSaveResponse";
-import { getContentTypeFromHeaders } from "../../lib/model_util";
-import { IconButton } from "../core/IconButton";
-import { EmptyStateText } from "../EmptyStateText";
-import { RecentFiltersDropdown } from "./RecentFiltersDropdown";
-import { TextViewer } from "./TextViewer";
+import { useQueryClient } from "@tanstack/react-query"
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpResponse } from "@yaakapp-internal/models"
+import { languageFromContentType, type TextFilterApi, WebPageViewer } from "@yaakapp-internal/ui"
+import type { CodeEditorProps } from "@yaakapp-internal/ui/editor"
+import { useCallback } from "react"
+
+import { useCopyHttpResponse } from "../../hooks/useCopyHttpResponse"
+import { useRecentFilters } from "../../hooks/useRecentFilters"
+import { responseBodyTextQuery, useResponseBodyText } from "../../hooks/useResponseBodyText"
+import { useSaveResponse } from "../../hooks/useSaveResponse"
+import { getContentTypeFromHeaders } from "../../lib/model_util"
+import { IconButton } from "../core/IconButton"
+import { EmptyStateText } from "../EmptyStateText"
+import { RecentFiltersDropdown } from "./RecentFiltersDropdown"
+import { TextViewer } from "./TextViewer"
 
 interface Props {
-  response: HttpResponse;
-  pretty: boolean;
-  textViewerClassName?: string;
+  response: HttpResponse
+  pretty: boolean
+  textViewerClassName?: string
 }
 
 export function HTMLOrTextViewer({ response, pretty, textViewerClassName }: Props) {
-  const rawTextBody = useResponseBodyText({ response, filter: null });
-  const contentType = getContentTypeFromHeaders(response.headers);
-  const language = languageFromContentType(contentType, rawTextBody.data ?? "");
+  const rawTextBody = useResponseBodyText({ response, filter: null })
+  const contentType = getContentTypeFromHeaders(response.headers)
+  const language = languageFromContentType(contentType, rawTextBody.data ?? "")
 
   if (rawTextBody.isLoading || response.state === "initialized") {
-    return null;
+    return null
   }
 
   if (language === "html" && pretty) {
-    return <WebPageViewer html={rawTextBody.data ?? ""} baseUrl={response.url} />;
+    return <WebPageViewer html={rawTextBody.data ?? ""} baseUrl={response.url} />
   }
   if (rawTextBody.data == null) {
-    return <EmptyStateText>{t("Empty response")}</EmptyStateText>;
+    return <EmptyStateText>{t("Empty response")}</EmptyStateText>
   }
   return (
     <HttpTextViewer
@@ -43,30 +44,29 @@ export function HTMLOrTextViewer({ response, pretty, textViewerClassName }: Prop
       pretty={pretty}
       className={textViewerClassName}
     />
-  );
+  )
 }
 
 interface HttpTextViewerProps {
-  response: HttpResponse;
-  text: string;
-  language: CodeEditorProps["language"];
-  pretty: boolean;
-  className?: string;
+  response: HttpResponse
+  text: string
+  language: CodeEditorProps["language"]
+  pretty: boolean
+  className?: string
 }
 
 function HttpTextViewer({ response, text, language, pretty, className }: HttpTextViewerProps) {
-  const queryClient = useQueryClient();
-  const filterStateKey = `response.body.${response.requestId}`;
+  const queryClient = useQueryClient()
+  const filterStateKey = `response.body.${response.requestId}`
   // Shares the response body query's cache, so applying and showing a filter cost one RPC
   const filterText = useCallback(
     (f: string) => queryClient.fetchQuery(responseBodyTextQuery({ response, filter: f })),
-    [queryClient, response],
-  );
-  const { recentFilters, addFilter, removeFilter, togglePin, clearFilters } =
-    useRecentFilters(filterStateKey);
+    [queryClient, response]
+  )
+  const { recentFilters, addFilter, removeFilter, togglePin, clearFilters } = useRecentFilters(filterStateKey)
   const filterLeftSlot = useCallback(
     (filter: TextFilterApi) => (
-      <div className="py-0.5 flex">
+      <div className="flex py-0.5">
         <RecentFiltersDropdown
           recentFilters={recentFilters}
           activeFilter={filter.appliedFilter}
@@ -77,11 +77,11 @@ function HttpTextViewer({ response, text, language, pretty, className }: HttpTex
         />
       </div>
     ),
-    [recentFilters, removeFilter, togglePin, clearFilters],
-  );
-  const saveResponse = useSaveResponse(response);
-  const copyResponse = useCopyHttpResponse(response);
-  const actionsDisabled = response.state !== "closed" && response.status >= 100;
+    [recentFilters, removeFilter, togglePin, clearFilters]
+  )
+  const saveResponse = useSaveResponse(response)
+  const copyResponse = useCopyHttpResponse(response)
+  const actionsDisabled = response.state !== "closed" && response.status >= 100
 
   return (
     <TextViewer
@@ -98,7 +98,7 @@ function HttpTextViewer({ response, text, language, pretty, className }: HttpTex
           title={t("Save response to file")}
           disabled={actionsDisabled}
           onClick={() => saveResponse.mutate()}
-          className="border !border-border-subtle"
+          className="!border-border-subtle border"
         />,
         <IconButton
           key="copy"
@@ -107,13 +107,13 @@ function HttpTextViewer({ response, text, language, pretty, className }: HttpTex
           title={t("Copy response body")}
           disabled={actionsDisabled}
           onClick={() => copyResponse.mutate()}
-          className="border !border-border-subtle"
-        />,
+          className="!border-border-subtle border"
+        />
       ]}
       filterText={filterText}
       filterStateKey={filterStateKey}
       onFilterApplied={addFilter}
       filterLeftSlot={filterLeftSlot}
     />
-  );
+  )
 }

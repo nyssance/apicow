@@ -20,7 +20,7 @@ export type ToWorker =
   | { type: "blob_put"; id: number; blobId: string; bytes: ArrayBuffer }
   | { type: "blob_delete"; id: number; blobId: string }
   /** The tab is going away; the worker can forget its port. */
-  | { type: "goodbye" };
+  | { type: "goodbye" }
 
 /** Worker → tab */
 export type FromWorker =
@@ -38,10 +38,10 @@ export type FromWorker =
   | { type: "result"; id: number; result: unknown }
   | { type: "error"; id: number; message: string }
   /** A backend event for the app — today only `model_writes`. Sent to every port. */
-  | { type: "event"; event: string; payload: unknown };
+  | { type: "event"; event: string; payload: unknown }
 
 /** Dedicated worker name shown in browser developer tools. */
-export const WORKER_NAME = "yaak-db";
+export const WORKER_NAME = "yaak-db"
 
 /** Exclusive OPFS owner election; queued workers take over when the owner closes. */
-export const DB_LOCK_NAME = "yaak-db";
+export const DB_LOCK_NAME = "yaak-db"

@@ -1,13 +1,14 @@
-import { syntaxTree } from "@codemirror/language";
-import type { Extension } from "@codemirror/state";
-import type { EditorView, ViewUpdate } from "@codemirror/view";
-import { ViewPlugin } from "@codemirror/view";
-import type { JsonPathSegment } from "./jsonPath";
-import { jsonPathSegmentsAt } from "./jsonPath";
+import { syntaxTree } from "@codemirror/language"
+import type { Extension } from "@codemirror/state"
+import type { EditorView, ViewUpdate } from "@codemirror/view"
+import { ViewPlugin } from "@codemirror/view"
+
+import type { JsonPathSegment } from "./jsonPath"
+import { jsonPathSegmentsAt } from "./jsonPath"
 
 export interface BreadcrumbUpdate {
   /** Path to the cursor, or `null` when the document isn't JSON. */
-  segments: JsonPathSegment[] | null;
+  segments: JsonPathSegment[] | null
 }
 
 /**
@@ -21,21 +22,17 @@ export interface BreadcrumbUpdate {
  */
 export function jsonBreadcrumbExtension(onUpdate: (update: BreadcrumbUpdate) => void): Extension {
   const report = (view: EditorView) => {
-    onUpdate({ segments: jsonPathSegmentsAt(view.state, view.state.selection.main.head) });
-  };
+    onUpdate({ segments: jsonPathSegmentsAt(view.state, view.state.selection.main.head) })
+  }
 
   return ViewPlugin.define((view) => {
-    report(view);
+    report(view)
     return {
       update(update: ViewUpdate) {
-        if (
-          update.selectionSet ||
-          update.docChanged ||
-          syntaxTree(update.startState) !== syntaxTree(update.state)
-        ) {
-          report(update.view);
+        if (update.selectionSet || update.docChanged || syntaxTree(update.startState) !== syntaxTree(update.state)) {
+          report(update.view)
         }
-      },
-    };
-  });
+      }
+    }
+  })
 }

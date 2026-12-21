@@ -2,4 +2,4 @@
 export const pairs = 1,
   Key = 2,
   Sep = 3,
-  Value = 4;
+  Value = 4

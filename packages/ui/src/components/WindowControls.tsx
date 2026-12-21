@@ -1,45 +1,37 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { platform } from "@yaakapp-internal/platform";
-import classNames from "classnames";
-import { useState } from "react";
-import { WINDOW_CONTROLS_WIDTH } from "../lib/constants";
-import { Button } from "./Button";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { platform } from "@yaakapp-internal/platform"
+import classNames from "classnames"
+import { useState } from "react"
+
+import { WINDOW_CONTROLS_WIDTH } from "../lib/constants"
+import { Button } from "./Button"
 
 interface Props {
-  className?: string;
-  onlyX?: boolean;
-  osType: string;
-  hideWindowControls: boolean;
-  useNativeTitlebar: boolean;
+  className?: string
+  onlyX?: boolean
+  osType: string
+  hideWindowControls: boolean
+  useNativeTitlebar: boolean
 }
 
-export function WindowControls({
-  className,
-  onlyX,
-  osType,
-  hideWindowControls,
-  useNativeTitlebar,
-}: Props) {
-  const [maximized, setMaximized] = useState<boolean>(false);
+export function WindowControls({ className, onlyX, osType, hideWindowControls, useNativeTitlebar }: Props) {
+  const [maximized, setMaximized] = useState<boolean>(false)
 
   // Never show controls on macOS or if hideWindowControls is true
   if (osType === "macos" || hideWindowControls || useNativeTitlebar) {
-    return null;
+    return null
   }
 
   return (
     <div
-      className={classNames(
-        className,
-        "ml-4 absolute right-0 top-0 bottom-0 flex items-center justify-end",
-      )}
+      className={classNames(className, "absolute top-0 right-0 bottom-0 ml-4 flex items-center justify-end")}
       style={{ width: WINDOW_CONTROLS_WIDTH }}
       data-tauri-drag-region
     >
       {!onlyX && (
         <>
           <Button
-            className="h-full! px-4 text-text-subtle hocus:text hocus:bg-surface-highlight rounded-none"
+            className="text-text-subtle hocus:text hocus:bg-surface-highlight h-full! rounded-none px-4"
             color="custom"
             onClick={() => platform.window.minimize()}
           >
@@ -49,17 +41,17 @@ export function WindowControls({
             </svg>
           </Button>
           <Button
-            className="h-full! px-4 text-text-subtle hocus:text hocus:bg-surface-highlight rounded-none"
+            className="text-text-subtle hocus:text hocus:bg-surface-highlight h-full! rounded-none px-4"
             color="custom"
             onClick={async () => {
-              const w = platform.window;
-              const isMaximized = await w.isMaximized();
+              const w = platform.window
+              const isMaximized = await w.isMaximized()
               if (isMaximized) {
-                await w.unmaximize();
-                setMaximized(false);
+                await w.unmaximize()
+                setMaximized(false)
               } else {
-                await w.maximize();
-                setMaximized(true);
+                await w.maximize()
+                setMaximized(true)
               }
             }}
           >
@@ -82,7 +74,7 @@ export function WindowControls({
       )}
       <Button
         color="custom"
-        className="h-full! px-4 text-text-subtle rounded-none hocus:bg-danger hocus:text-text"
+        className="text-text-subtle hocus:bg-danger hocus:text-text h-full! rounded-none px-4"
         onClick={() => platform.window.close()}
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
@@ -96,5 +88,5 @@ export function WindowControls({
         </svg>
       </Button>
     </div>
-  );
+  )
 }

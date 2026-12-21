@@ -1,11 +1,12 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import type { Plugin } from "@yaakapp-internal/models";
-import { patchModel, pluginsAtom } from "@yaakapp-internal/models";
-import type { PluginVersion } from "@yaakapp-internal/plugins";
-import { checkPluginUpdates, installPlugin, searchPlugins } from "@yaakapp-internal/plugins";
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { Plugin } from "@yaakapp-internal/models"
+import { patchModel, pluginsAtom } from "@yaakapp-internal/models"
+import type { PluginVersion } from "@yaakapp-internal/plugins"
+import { checkPluginUpdates, installPlugin, searchPlugins } from "@yaakapp-internal/plugins"
 import {
   Banner,
+  CountBadge,
   HStack,
   Icon,
   InlineCode,
@@ -16,36 +17,36 @@ import {
   TableHead,
   TableHeaderCell,
   TableRow,
-  useDebouncedValue,
-  CountBadge,
-} from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { useAtomValue } from "jotai";
-import { type ReactNode, useState } from "react";
-import { useInstallPlugin } from "../../hooks/useInstallPlugin";
-import { usePluginInfo, usePluginInfos } from "../../hooks/usePluginInfo";
-import { usePluginsKey, useRefreshPlugins } from "../../hooks/usePlugins";
-import { usePromptUninstallPlugin } from "../../hooks/useUninstallPlugin";
-import { Button } from "../core/Button";
-import { Checkbox } from "../core/Checkbox";
-import { IconButton } from "../core/IconButton";
-import { Link } from "../core/Link";
-import { PlainInput } from "../core/PlainInput";
-import { TabContent, Tabs } from "../core/Tabs/Tabs";
-import { EmptyStateText } from "../EmptyStateText";
-import { SelectFile } from "../SelectFile";
+  useDebouncedValue
+} from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtomValue } from "jotai"
+import { type ReactNode, useState } from "react"
+
+import { useInstallPlugin } from "../../hooks/useInstallPlugin"
+import { usePluginInfo, usePluginInfos } from "../../hooks/usePluginInfo"
+import { usePluginsKey, useRefreshPlugins } from "../../hooks/usePlugins"
+import { usePromptUninstallPlugin } from "../../hooks/useUninstallPlugin"
+import { Button } from "../core/Button"
+import { Checkbox } from "../core/Checkbox"
+import { IconButton } from "../core/IconButton"
+import { Link } from "../core/Link"
+import { PlainInput } from "../core/PlainInput"
+import { TabContent, Tabs } from "../core/Tabs/Tabs"
+import { EmptyStateText } from "../EmptyStateText"
+import { SelectFile } from "../SelectFile"
 
 interface SettingsPluginsProps {
-  defaultSubtab?: string;
+  defaultSubtab?: string
 }
 
 export function SettingsPlugins({ defaultSubtab }: SettingsPluginsProps) {
-  const [directory, setDirectory] = useState<string | null>(null);
-  const plugins = useAtomValue(pluginsAtom);
-  const bundledPlugins = plugins.filter((p) => p.source === "bundled");
-  const installedPlugins = plugins.filter((p) => p.source !== "bundled");
-  const createPlugin = useInstallPlugin();
-  const refreshPlugins = useRefreshPlugins();
+  const [directory, setDirectory] = useState<string | null>(null)
+  const plugins = useAtomValue(pluginsAtom)
+  const bundledPlugins = plugins.filter((p) => p.source === "bundled")
+  const installedPlugins = plugins.filter((p) => p.source !== "bundled")
+  const createPlugin = useInstallPlugin()
+  const refreshPlugins = useRefreshPlugins()
   return (
     <div className="h-full">
       <Tabs
@@ -58,22 +59,22 @@ export function SettingsPlugins({ defaultSubtab }: SettingsPluginsProps) {
           {
             label: t("Installed"),
             value: "installed",
-            rightSlot: <CountBadge count={installedPlugins.length} />,
+            rightSlot: <CountBadge count={installedPlugins.length} />
           },
           {
             label: t("Bundled"),
             value: "bundled",
-            rightSlot: <CountBadge count={bundledPlugins.length} />,
-          },
+            rightSlot: <CountBadge count={bundledPlugins.length} />
+          }
         ]}
       >
         <TabContent value="search" className="px-6">
           <PluginSearch />
         </TabContent>
         <TabContent value="installed" className="pb-0">
-          <div className="h-full grid grid-rows-[minmax(0,1fr)_auto]">
+          <div className="grid h-full grid-rows-[minmax(0,1fr)_auto]">
             <InstalledPlugins plugins={installedPlugins} className="px-6" />
-            <footer className="grid grid-cols-[minmax(0,1fr)_auto] py-2 px-4 border-t bg-surface-highlight border-border-subtle min-w-0">
+            <footer className="bg-surface-highlight border-border-subtle grid min-w-0 grid-cols-[minmax(0,1fr)_auto] border-t px-4 py-2">
               <SelectFile
                 size="xs"
                 noun="Plugin"
@@ -88,9 +89,9 @@ export function SettingsPlugins({ defaultSubtab }: SettingsPluginsProps) {
                     color="primary"
                     className="ml-auto"
                     onClick={() => {
-                      if (directory == null) return;
-                      createPlugin.mutate(directory);
-                      setDirectory(null);
+                      if (directory == null) return
+                      createPlugin.mutate(directory)
+                      setDirectory(null)
                     }}
                   >
                     {t("Add Plugin")}
@@ -107,18 +108,18 @@ export function SettingsPlugins({ defaultSubtab }: SettingsPluginsProps) {
             </footer>
           </div>
         </TabContent>
-        <TabContent value="bundled" className="pb-0 px-6">
+        <TabContent value="bundled" className="px-6 pb-0">
           <BundledPlugins plugins={bundledPlugins} />
         </TabContent>
       </Tabs>
     </div>
-  );
+  )
 }
 
 function PluginTableRowForInstalledPlugin({ plugin }: { plugin: Plugin }) {
-  const info = usePluginInfo(plugin.id).data;
+  const info = usePluginInfo(plugin.id).data
   if (info == null) {
-    return null;
+    return null
   }
 
   return (
@@ -131,13 +132,13 @@ function PluginTableRowForInstalledPlugin({ plugin }: { plugin: Plugin }) {
       showCheckbox={true}
       showUninstall={true}
     />
-  );
+  )
 }
 
 function PluginTableRowForBundledPlugin({ plugin }: { plugin: Plugin }) {
-  const info = usePluginInfo(plugin.id).data;
+  const info = usePluginInfo(plugin.id).data
   if (info == null) {
-    return null;
+    return null
   }
 
   return (
@@ -150,12 +151,12 @@ function PluginTableRowForBundledPlugin({ plugin }: { plugin: Plugin }) {
       showCheckbox={true}
       showUninstall={false}
     />
-  );
+  )
 }
 
 function PluginTableRowForRemotePluginVersion({ pluginVersion }: { pluginVersion: PluginVersion }) {
-  const plugin = useAtomValue(pluginsAtom).find((p) => p.id === pluginVersion.id);
-  const pluginInfo = usePluginInfo(plugin?.id ?? null).data;
+  const plugin = useAtomValue(pluginsAtom).find((p) => p.id === pluginVersion.id)
+  const pluginInfo = usePluginInfo(plugin?.id ?? null).data
 
   return (
     <PluginTableRow
@@ -166,7 +167,7 @@ function PluginTableRowForRemotePluginVersion({ pluginVersion }: { pluginVersion
       url={pluginVersion.url}
       showCheckbox={false}
     />
-  );
+  )
 }
 
 function PluginTableRow({
@@ -176,24 +177,24 @@ function PluginTableRow({
   displayName,
   url,
   showCheckbox = true,
-  showUninstall = true,
+  showUninstall = true
 }: {
-  plugin: Plugin | null;
-  name: string;
-  version: string;
-  displayName: string;
-  url: string | null;
-  showCheckbox?: boolean;
-  showUninstall?: boolean;
+  plugin: Plugin | null
+  name: string
+  version: string
+  displayName: string
+  url: string | null
+  showCheckbox?: boolean
+  showUninstall?: boolean
 }) {
-  const updates = usePluginUpdates();
-  const latestVersion = updates.data?.plugins.find((u) => u.name === name)?.version;
+  const updates = usePluginUpdates()
+  const latestVersion = updates.data?.plugins.find((u) => u.name === name)?.version
   const installPluginMutation = useMutation({
     mutationKey: ["install_plugin", name],
-    mutationFn: (name: string) => installPlugin(name, null),
-  });
-  const uninstall = usePromptUninstallPlugin(plugin?.id ?? null, displayName);
-  const refreshPlugins = useRefreshPlugins();
+    mutationFn: (name: string) => installPlugin(name, null)
+  })
+  const uninstall = usePromptUninstallPlugin(plugin?.id ?? null, displayName)
+  const refreshPlugins = useRefreshPlugins()
 
   return (
     <TableRow>
@@ -206,8 +207,8 @@ function PluginTableRow({
             disabled={plugin == null}
             onChange={async (enabled) => {
               if (plugin) {
-                await patchModel(plugin, { enabled });
-                refreshPlugins.mutate();
+                await patchModel(plugin, { enabled })
+                refreshPlugins.mutate()
               }
             }}
           />
@@ -275,22 +276,22 @@ function PluginTableRow({
         </HStack>
       </TableCell>
     </TableRow>
-  );
+  )
 }
 
 function PluginSearch() {
-  const [query, setQuery] = useState<string>("");
-  const debouncedQuery = useDebouncedValue(query);
+  const [query, setQuery] = useState<string>("")
+  const debouncedQuery = useDebouncedValue(query)
   const results = useQuery({
     queryKey: ["plugins", debouncedQuery],
     queryFn: async () => {
-      const { plugins } = await searchPlugins(query);
-      return { plugins: plugins.filter((p) => p.deprecated == null) };
-    },
-  });
+      const { plugins } = await searchPlugins(query)
+      return { plugins: plugins.filter((p) => p.deprecated == null) }
+    }
+  })
 
   return (
-    <div className="h-full grid grid-rows-[auto_minmax(0,1fr)] gap-3">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-3">
       <HStack space={1.5}>
         <PlainInput
           hideLabel
@@ -300,7 +301,7 @@ function PluginSearch() {
           defaultValue={query}
         />
       </HStack>
-      <div className="w-full h-full">
+      <div className="h-full w-full">
         {results.data == null ? (
           <EmptyStateText>
             <LoadingIcon size="xl" className="text-text-subtlest" />
@@ -326,7 +327,7 @@ function PluginSearch() {
         )}
       </div>
     </div>
-  );
+  )
 }
 
 function InstalledPlugins({ plugins, className }: { plugins: Plugin[]; className?: string }) {
@@ -339,7 +340,7 @@ function InstalledPlugins({ plugins, className }: { plugins: Plugin[]; className
       </EmptyStateText>
     </div>
   ) : (
-    <div className={classNames(className, "h-full grid grid-rows-[auto_minmax(0,1fr)]")}>
+    <div className={classNames(className, "grid h-full grid-rows-[auto_minmax(0,1fr)]")}>
       <DeprecatedPluginBanners />
       <Table scrollable>
         <TableHead>
@@ -351,20 +352,20 @@ function InstalledPlugins({ plugins, className }: { plugins: Plugin[]; className
             <TableHeaderCell />
           </TableRow>
         </TableHead>
-        <tbody className="divide-y divide-surface-highlight">
+        <tbody className="divide-surface-highlight divide-y">
           {plugins.map((p) => (
             <PluginTableRowForInstalledPlugin key={p.id} plugin={p} />
           ))}
         </tbody>
       </Table>
     </div>
-  );
+  )
 }
 
 function DeprecatedPluginBanners() {
   const deprecated = usePluginInfos().filter(
-    ({ plugin, info }) => plugin.source !== "bundled" && info.deprecated != null,
-  );
+    ({ plugin, info }) => plugin.source !== "bundled" && info.deprecated != null
+  )
   return (
     <div className={classNames("flex flex-col gap-2", deprecated.length > 0 && "pb-3")}>
       {deprecated.map(({ plugin, info }) => (
@@ -373,26 +374,24 @@ function DeprecatedPluginBanners() {
         </DeprecatedPluginBanner>
       ))}
     </div>
-  );
+  )
 }
 
 /** Backtick spans in a package.json string, set as code. */
 function withInlineCode(text: string): ReactNode {
-  return text
-    .split("`")
-    .map((part, i) => (i % 2 === 1 ? <InlineCode key={i}>{part}</InlineCode> : part));
+  return text.split("`").map((part, i) => (i % 2 === 1 ? <InlineCode key={i}>{part}</InlineCode> : part))
 }
 
 export function DeprecatedPluginBanner({
   children,
   name,
-  plugin,
+  plugin
 }: {
-  children: ReactNode;
-  name: string;
-  plugin: Plugin;
+  children: ReactNode
+  name: string
+  plugin: Plugin
 }) {
-  const uninstall = usePromptUninstallPlugin(plugin.id, name);
+  const uninstall = usePromptUninstallPlugin(plugin.id, name)
   return (
     <Banner color="info" className="flex items-center gap-4">
       <div className="min-w-0 flex-1">
@@ -400,7 +399,7 @@ export function DeprecatedPluginBanner({
           {t("The") + " "}
           {name} {" " + t("plugin is deprecated.")}
         </div>
-        <p className="mt-1 text-sm text-text-subtle">{children}</p>
+        <p className="text-text-subtle mt-1 text-sm">{children}</p>
       </div>
       <Button
         size="xs"
@@ -413,7 +412,7 @@ export function DeprecatedPluginBanner({
         {t("Uninstall")}
       </Button>
     </Banner>
-  );
+  )
 }
 
 function BundledPlugins({ plugins }: { plugins: Plugin[] }) {
@@ -432,18 +431,18 @@ function BundledPlugins({ plugins }: { plugins: Plugin[] }) {
           <TableHeaderCell />
         </TableRow>
       </TableHead>
-      <tbody className="divide-y divide-surface-highlight">
+      <tbody className="divide-surface-highlight divide-y">
         {plugins.map((p) => (
           <PluginTableRowForBundledPlugin key={p.id} plugin={p} />
         ))}
       </tbody>
     </Table>
-  );
+  )
 }
 
 function usePluginUpdates() {
   return useQuery({
     queryKey: ["plugin_updates", usePluginsKey()],
-    queryFn: () => checkPluginUpdates(),
-  });
+    queryFn: () => checkPluginUpdates()
+  })
 }

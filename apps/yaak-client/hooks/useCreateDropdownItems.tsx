@@ -1,34 +1,35 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpRequest, WebsocketRequest } from "@yaakapp-internal/models";
-import type { GrpcRequest } from "@yaakapp-internal/sync";
-import { useAtomValue } from "jotai";
-import { useMemo } from "react";
-import { createFolder } from "../commands/commands";
-import type { DropdownItem } from "../components/core/Dropdown";
-import { Icon } from "@yaakapp-internal/ui";
-import { createRequestAndNavigate } from "../lib/createRequestAndNavigate";
-import { BODY_TYPE_GRAPHQL } from "../lib/model_util";
-import { activeRequestAtom } from "./useActiveRequest";
-import { activeWorkspaceIdAtom } from "./useActiveWorkspace";
-import { generateId } from "@yaakapp-internal/lib/generateId";
+import { generateId } from "@yaakapp-internal/lib/generateId"
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpRequest, WebsocketRequest } from "@yaakapp-internal/models"
+import type { GrpcRequest } from "@yaakapp-internal/sync"
+import { Icon } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+import { useMemo } from "react"
+
+import { createFolder } from "../commands/commands"
+import type { DropdownItem } from "../components/core/Dropdown"
+import { createRequestAndNavigate } from "../lib/createRequestAndNavigate"
+import { BODY_TYPE_GRAPHQL } from "../lib/model_util"
+import { activeRequestAtom } from "./useActiveRequest"
+import { activeWorkspaceIdAtom } from "./useActiveWorkspace"
 
 export function useCreateDropdownItems({
   hideFolder,
   hideIcons,
-  folderId,
+  folderId
 }: {
-  hideFolder?: boolean;
-  hideIcons?: boolean;
-  folderId?: string | null;
+  hideFolder?: boolean
+  hideIcons?: boolean
+  folderId?: string | null
 } = {}): DropdownItem[] {
-  const workspaceId = useAtomValue(activeWorkspaceIdAtom);
-  const activeRequest = useAtomValue(activeRequestAtom);
+  const workspaceId = useAtomValue(activeWorkspaceIdAtom)
+  const activeRequest = useAtomValue(activeRequestAtom)
 
   const items = useMemo((): DropdownItem[] => {
-    return getCreateDropdownItems({ hideFolder, hideIcons, folderId, activeRequest, workspaceId });
-  }, [activeRequest, folderId, hideFolder, hideIcons, workspaceId]);
+    return getCreateDropdownItems({ hideFolder, hideIcons, folderId, activeRequest, workspaceId })
+  }, [activeRequest, folderId, hideFolder, hideIcons, workspaceId])
 
-  return items;
+  return items
 }
 
 export function getCreateDropdownItems({
@@ -37,23 +38,19 @@ export function getCreateDropdownItems({
   folderId: folderIdOption,
   workspaceId,
   activeRequest,
-  onCreate,
+  onCreate
 }: {
-  hideFolder?: boolean;
-  hideIcons?: boolean;
-  folderId?: string | null;
-  workspaceId: string | null;
-  activeRequest: HttpRequest | GrpcRequest | WebsocketRequest | null;
-  onCreate?: (
-    model: "http_request" | "grpc_request" | "websocket_request" | "folder",
-    id: string,
-  ) => void;
+  hideFolder?: boolean
+  hideIcons?: boolean
+  folderId?: string | null
+  workspaceId: string | null
+  activeRequest: HttpRequest | GrpcRequest | WebsocketRequest | null
+  onCreate?: (model: "http_request" | "grpc_request" | "websocket_request" | "folder", id: string) => void
 }): DropdownItem[] {
-  const folderId =
-    (folderIdOption === "active-folder" ? activeRequest?.folderId : folderIdOption) ?? null;
+  const folderId = (folderIdOption === "active-folder" ? activeRequest?.folderId : folderIdOption) ?? null
 
   if (workspaceId == null) {
-    return [];
+    return []
   }
 
   return [
@@ -61,9 +58,9 @@ export function getCreateDropdownItems({
       label: "HTTP",
       leftSlot: hideIcons ? undefined : <Icon icon="plus" />,
       onSelect: async () => {
-        const id = await createRequestAndNavigate({ model: "http_request", workspaceId, folderId });
-        onCreate?.("http_request", id);
-      },
+        const id = await createRequestAndNavigate({ model: "http_request", workspaceId, folderId })
+        onCreate?.("http_request", id)
+      }
     },
     {
       label: "GraphQL",
@@ -75,18 +72,18 @@ export function getCreateDropdownItems({
           folderId,
           bodyType: BODY_TYPE_GRAPHQL,
           method: "POST",
-          headers: [{ name: "Content-Type", value: "application/json", id: generateId() }],
-        });
-        onCreate?.("http_request", id);
-      },
+          headers: [{ name: "Content-Type", value: "application/json", id: generateId() }]
+        })
+        onCreate?.("http_request", id)
+      }
     },
     {
       label: "gRPC",
       leftSlot: hideIcons ? undefined : <Icon icon="plus" />,
       onSelect: async () => {
-        const id = await createRequestAndNavigate({ model: "grpc_request", workspaceId, folderId });
-        onCreate?.("grpc_request", id);
-      },
+        const id = await createRequestAndNavigate({ model: "grpc_request", workspaceId, folderId })
+        onCreate?.("grpc_request", id)
+      }
     },
     {
       label: "WebSocket",
@@ -95,10 +92,10 @@ export function getCreateDropdownItems({
         const id = await createRequestAndNavigate({
           model: "websocket_request",
           workspaceId,
-          folderId,
-        });
-        onCreate?.("websocket_request", id);
-      },
+          folderId
+        })
+        onCreate?.("websocket_request", id)
+      }
     },
     ...((hideFolder
       ? []
@@ -108,12 +105,12 @@ export function getCreateDropdownItems({
             label: t("Folder"),
             leftSlot: hideIcons ? undefined : <Icon icon="plus" />,
             onSelect: async () => {
-              const id = await createFolder.mutateAsync({ folderId });
+              const id = await createFolder.mutateAsync({ folderId })
               if (id != null) {
-                onCreate?.("folder", id);
+                onCreate?.("folder", id)
               }
-            },
-          },
-        ]) as DropdownItem[]),
-  ];
+            }
+          }
+        ]) as DropdownItem[])
+  ]
 }

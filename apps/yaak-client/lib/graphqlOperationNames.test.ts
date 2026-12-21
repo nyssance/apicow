@@ -1,5 +1,6 @@
-import { describe, expect, test } from "vite-plus/test";
-import { getGraphQLOperationNames, parseGraphQLOperationNames } from "./graphqlOperationNames";
+import { describe, expect, test } from "vite-plus/test"
+
+import { getGraphQLOperationNames, parseGraphQLOperationNames } from "./graphqlOperationNames"
 
 describe("getGraphQLOperationNames", () => {
   test("returns named operations from a GraphQL document", () => {
@@ -9,13 +10,13 @@ describe("getGraphQLOperationNames", () => {
         mutation UpdateUser { updateUser { id } }
         subscription UserChanged { userChanged { id } }
         fragment UserFields on User { id }
-      `),
-    ).toEqual(["GetUser", "UpdateUser", "UserChanged"]);
-  });
+      `)
+    ).toEqual(["GetUser", "UpdateUser", "UserChanged"])
+  })
 
   test("ignores anonymous operations", () => {
-    expect(getGraphQLOperationNames(`{ user { id } }`)).toEqual([]);
-  });
+    expect(getGraphQLOperationNames(`{ user { id } }`)).toEqual([])
+  })
 
   test("returns unique operation names in document order", () => {
     expect(
@@ -23,15 +24,15 @@ describe("getGraphQLOperationNames", () => {
         query GetUser { user { id } }
         query GetUser { user { name } }
         query ListUsers { users { id } }
-      `),
-    ).toEqual(["GetUser", "ListUsers"]);
-  });
+      `)
+    ).toEqual(["GetUser", "ListUsers"])
+  })
 
   test("returns no operations for invalid in-progress documents", () => {
-    expect(getGraphQLOperationNames(`query GetUser { user {`)).toEqual([]);
-  });
+    expect(getGraphQLOperationNames(`query GetUser { user {`)).toEqual([])
+  })
 
   test("returns null when parsing invalid in-progress documents", () => {
-    expect(parseGraphQLOperationNames(`query GetUser { user {`)).toBeNull();
-  });
-});
+    expect(parseGraphQLOperationNames(`query GetUser { user {`)).toBeNull()
+  })
+})

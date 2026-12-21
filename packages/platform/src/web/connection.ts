@@ -10,9 +10,9 @@
  * database is open.
  */
 
-import type { Unsubscribe } from "../types";
-import { randomId } from "./ids";
-import { type FromWorker, type ToWorker, WORKER_NAME } from "./protocol";
+import type { Unsubscribe } from "../types"
+import { randomId } from "./ids"
+import { type FromWorker, type ToWorker, WORKER_NAME } from "./protocol"
 
 /**
  * How long a freshly connected worker gets to say hello.
@@ -22,21 +22,21 @@ import { type FromWorker, type ToWorker, WORKER_NAME } from "./protocol";
  * load time. It only has to be longer than a cold fetch of that small script;
  * a worker silent past this is not coming, and a message beats a blank page.
  */
-const HELLO_TIMEOUT_MS = 3000;
+const HELLO_TIMEOUT_MS = 3000
 
-const WORKER_FAILED = "Yaak's database worker could not be started. Reload the page to try again";
+const WORKER_FAILED = "Yaak's database worker could not be started. Reload the page to try again"
 
 const UNSUPPORTED =
-  "This browser can't run Yaak: it needs workers, BroadcastChannel, Web Locks and OPFS to store data across tabs.";
+  "This browser can't run Yaak: it needs workers, BroadcastChannel, Web Locks and OPFS to store data across tabs."
 
-type Pending = { resolve: (value: unknown) => void; reject: (reason: Error) => void };
+type Pending = { resolve: (value: unknown) => void; reject: (reason: Error) => void }
 
 export class WorkerConnection {
-  private port: MessagePort | null;
-  private readonly pending = new Map<number, Pending>();
-  private readonly listeners = new Map<string, Set<(payload: unknown) => void>>();
-  private nextId = 1;
-  private bootError: string | null = null;
+  private port: MessagePort | null
+  private readonly pending = new Map<number, Pending>()
+  private readonly listeners = new Map<string, Set<(payload: unknown) => void>>()
+  private nextId = 1
+  private bootError: string | null = null
 
   /**
    * This tab's identity, standing in for the desktop's window label. Stamped
@@ -46,7 +46,7 @@ export class WorkerConnection {
    * and two tabs claiming one identity would each drop the other's writes as
    * echoes.
    */
-  readonly label = `tab_${randomId(4)}`;
+  readonly label = `tab_${randomId(4)}`
 
   constructor() {
     if (
@@ -55,17 +55,17 @@ export class WorkerConnection {
       typeof navigator.locks === "undefined" ||
       !navigator.storage?.getDirectory
     ) {
-      this.port = null;
-      this.bootError = UNSUPPORTED;
-      showBootError(UNSUPPORTED);
-      return;
+      this.port = null
+      this.bootError = UNSUPPORTED
+      showBootError(UNSUPPORTED)
+      return
     }
 
-    this.port = this.connect();
+    this.port = this.connect()
 
     // Let the worker forget this port. Not load-bearing — a port that never
     // says goodbye is a leaked entry in a Set — but tidy.
-    window.addEventListener("pagehide", () => this.post({ type: "goodbye" }));
+    window.addEventListener("pagehide", () => this.post({ type: "goodbye" }))
   }
 
   /**
@@ -82,18 +82,18 @@ export class WorkerConnection {
   private connect(): MessagePort {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), {
       type: "module",
-      name: WORKER_NAME,
-    });
+      name: WORKER_NAME
+    })
     // A worker whose script fails to load fires `error` on the Worker
     // object and nothing else — the port just goes quiet.
     worker.onerror = () => {
-      this.failEverything(`${WORKER_FAILED} (its script failed to load).`);
-    };
-    const { port1, port2 } = new MessageChannel();
-    worker.postMessage({ port: port2 }, [port2]);
-    window.addEventListener("pagehide", () => worker.terminate());
-    port1.onmessage = (e: MessageEvent<FromWorker>) => this.receive(e.data);
-    port1.start();
+      this.failEverything(`${WORKER_FAILED} (its script failed to load).`)
+    }
+    const { port1, port2 } = new MessageChannel()
+    worker.postMessage({ port: port2 }, [port2])
+    window.addEventListener("pagehide", () => worker.terminate())
+    port1.onmessage = (e: MessageEvent<FromWorker>) => this.receive(e.data)
+    port1.start()
 
     // The worker says hello synchronously on connect. Silence past the timeout
     // means this port is attached to nothing that will ever answer, and the
@@ -102,105 +102,102 @@ export class WorkerConnection {
     // top-level-await import) is fixed at the source by importing the wasm
     // lazily, and a reload is the right remedy for anything else.
     setTimeout(() => {
-      this.failEverything(`${WORKER_FAILED} (it never answered).`);
-    }, HELLO_TIMEOUT_MS);
+      this.failEverything(`${WORKER_FAILED} (it never answered).`)
+    }, HELLO_TIMEOUT_MS)
 
-    return port1;
+    return port1
   }
 
   private failEverything(message: string): void {
-    this.bootError = message;
-    showBootError(message);
+    this.bootError = message
+    showBootError(message)
     for (const [id, p] of this.pending) {
-      this.pending.delete(id);
-      p.reject(new Error(message));
+      this.pending.delete(id)
+      p.reject(new Error(message))
     }
   }
 
   private post(message: ToWorker, transfer: Transferable[] = []): void {
-    this.port?.postMessage(message, transfer);
+    this.port?.postMessage(message, transfer)
   }
 
   private receive(message: FromWorker): void {
     switch (message.type) {
       case "hello":
       case "ready":
-        return;
+        return
       case "boot_error":
         // Nothing will ever answer, and the app cannot render without an
         // answer, so say what happened where the user can see it. This is the
         // page's whole content at this point.
-        this.failEverything(message.message);
-        return;
+        this.failEverything(message.message)
+        return
       case "result": {
-        const p = this.pending.get(message.id);
-        this.pending.delete(message.id);
-        p?.resolve(message.result);
-        return;
+        const p = this.pending.get(message.id)
+        this.pending.delete(message.id)
+        p?.resolve(message.result)
+        return
       }
       case "error": {
-        const p = this.pending.get(message.id);
-        this.pending.delete(message.id);
-        p?.reject(new Error(message.message));
-        return;
+        const p = this.pending.get(message.id)
+        this.pending.delete(message.id)
+        p?.reject(new Error(message.message))
+        return
       }
       case "event":
-        this.deliver(message.event, message.payload);
-        return;
+        this.deliver(message.event, message.payload)
+        return
     }
   }
 
   private request<T>(build: (id: number) => ToWorker, transfer: Transferable[] = []): Promise<T> {
-    if (this.bootError != null) return Promise.reject(new Error(this.bootError));
-    const id = this.nextId++;
+    if (this.bootError != null) return Promise.reject(new Error(this.bootError))
+    const id = this.nextId++
     return new Promise<T>((resolve, reject) => {
-      this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject });
-      this.post(build(id), transfer);
-    });
+      this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject })
+      this.post(build(id), transfer)
+    })
   }
 
   rpc<T>(cmd: string, payload: unknown): Promise<T> {
-    return this.request<T>((id) => ({ type: "rpc", id, cmd, payload, label: this.label }));
+    return this.request<T>((id) => ({ type: "rpc", id, cmd, payload, label: this.label }))
   }
 
   /** See `prepare_http_send` in crates/yaak-wasm: the database half of a send. */
   prepareHttpSend<T>(payload: unknown): Promise<T> {
-    return this.request<T>((id) => ({ type: "prepare_http_send", id, payload }));
+    return this.request<T>((id) => ({ type: "prepare_http_send", id, payload }))
   }
 
   async blobGet(blobId: string): Promise<Uint8Array<ArrayBuffer> | null> {
-    const buf = await this.request<ArrayBuffer | null>((id) => ({ type: "blob_get", id, blobId }));
-    return buf == null ? null : new Uint8Array(buf);
+    const buf = await this.request<ArrayBuffer | null>((id) => ({ type: "blob_get", id, blobId }))
+    return buf == null ? null : new Uint8Array(buf)
   }
 
   blobPut(blobId: string, bytes: Uint8Array): Promise<void> {
     // Copied so the caller's buffer isn't detached out from under it, then
     // transferred so the copy isn't copied again crossing to the worker.
-    const copy = new Uint8Array(bytes.byteLength);
-    copy.set(bytes);
-    return this.request<void>(
-      (id) => ({ type: "blob_put", id, blobId, bytes: copy.buffer }),
-      [copy.buffer],
-    );
+    const copy = new Uint8Array(bytes.byteLength)
+    copy.set(bytes)
+    return this.request<void>((id) => ({ type: "blob_put", id, blobId, bytes: copy.buffer }), [copy.buffer])
   }
 
   blobDelete(blobId: string): Promise<void> {
-    return this.request<void>((id) => ({ type: "blob_delete", id, blobId }));
+    return this.request<void>((id) => ({ type: "blob_delete", id, blobId }))
   }
 
   /* ------------------------------- events -------------------------------- */
 
   listen(event: string, callback: (payload: unknown) => void): Unsubscribe {
-    let set = this.listeners.get(event);
+    let set = this.listeners.get(event)
     if (set == null) {
-      set = new Set();
-      this.listeners.set(event, set);
+      set = new Set()
+      this.listeners.set(event, set)
     }
-    set.add(callback);
+    set.add(callback)
     return () => {
-      set.delete(callback);
-      if (set.size === 0) this.listeners.delete(event);
-    };
+      set.delete(callback)
+      if (set.size === 0) this.listeners.delete(event)
+    }
   }
 
   /**
@@ -211,25 +208,25 @@ export class WorkerConnection {
    * emitter in the app is replying to something *this* tab is doing.
    */
   deliver(event: string, payload: unknown): void {
-    const set = this.listeners.get(event);
-    if (set == null) return;
+    const set = this.listeners.get(event)
+    if (set == null) return
     // Copied because a listener may unsubscribe itself while being called
     for (const callback of Array.from(set)) {
       try {
-        callback(payload);
+        callback(payload)
       } catch (err) {
-        console.error(`Listener for \`${event}\` threw`, err);
+        console.error(`Listener for \`${event}\` threw`, err)
       }
     }
   }
 }
 
 function showBootError(message: string): void {
-  const root = document.getElementById("root");
-  if (root == null || root.childElementCount > 0) return;
-  const el = document.createElement("div");
+  const root = document.getElementById("root")
+  if (root == null || root.childElementCount > 0) return
+  const el = document.createElement("div")
   el.style.cssText =
-    "font: 15px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 20vh auto; padding: 0 1rem; color: inherit";
-  el.textContent = message;
-  root.appendChild(el);
+    "font: 15px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 20vh auto; padding: 0 1rem; color: inherit"
+  el.textContent = message
+  root.appendChild(el)
 }

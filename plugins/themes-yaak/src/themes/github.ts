@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const githubDark: Theme = {
   id: "github-dark",
@@ -17,7 +17,7 @@ export const githubDark: Theme = {
     success: "hsl(129,48%,52%)",
     notice: "hsl(39,71%,58%)",
     warning: "hsl(22,83%,60%)",
-    danger: "hsl(3,83%,65%)",
+    danger: "hsl(3,83%,65%)"
   },
   components: {
     button: {
@@ -27,10 +27,10 @@ export const githubDark: Theme = {
       success: "hsl(129,48%,47%)",
       notice: "hsl(39,71%,53%)",
       warning: "hsl(22,83%,56%)",
-      danger: "hsl(3,83%,61%)",
-    },
-  },
-};
+      danger: "hsl(3,83%,61%)"
+    }
+  }
+}
 
 export const githubLight: Theme = {
   id: "github-light",
@@ -50,6 +50,6 @@ export const githubLight: Theme = {
     success: "hsl(137,66%,32%)",
     notice: "hsl(40,100%,40%)",
     warning: "hsl(24,100%,44%)",
-    danger: "hsl(356,71%,48%)",
-  },
-};
+    danger: "hsl(356,71%,48%)"
+  }
+}

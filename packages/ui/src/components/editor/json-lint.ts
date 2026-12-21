@@ -1,6 +1,6 @@
-import type { Diagnostic } from "@codemirror/lint";
-import type { EditorView } from "@codemirror/view";
-import { type ParseError, parse, printParseErrorCode } from "jsonc-parser";
+import type { Diagnostic } from "@codemirror/lint"
+import type { EditorView } from "@codemirror/view"
+import { parse, type ParseError, printParseErrorCode } from "jsonc-parser"
 
 // jsonc-parser reports error codes, so these are the words the editor shows for them
 const MESSAGES: Record<string, string> = {
@@ -19,40 +19,40 @@ const MESSAGES: Record<string, string> = {
   UnexpectedEndOfNumber: "Unexpected end of number",
   InvalidUnicode: "Invalid unicode sequence",
   InvalidEscapeCharacter: "Invalid escape character",
-  InvalidCharacter: "Invalid character",
-};
+  InvalidCharacter: "Invalid character"
+}
 
 export interface JsonLintOptions {
-  allowComments?: boolean;
-  allowTrailingCommas?: boolean;
+  allowComments?: boolean
+  allowTrailingCommas?: boolean
   /** Rewrites the document before parsing, keeping every offset where it was */
-  escape?: (doc: string) => string;
+  escape?: (doc: string) => string
 }
 
 export function jsonParseLinter(options?: JsonLintOptions) {
   return (view: EditorView): Diagnostic[] => {
-    const doc = view.state.doc.toString();
-    if (doc.trim() === "") return [];
+    const doc = view.state.doc.toString()
+    if (doc.trim() === "") return []
 
-    const escapedDoc = options?.escape?.(doc) ?? doc;
+    const escapedDoc = options?.escape?.(doc) ?? doc
 
-    const errors: ParseError[] = [];
+    const errors: ParseError[] = []
     parse(escapedDoc, errors, {
       allowTrailingComma: options?.allowTrailingCommas ?? false,
-      disallowComments: !(options?.allowComments ?? true),
-    });
+      disallowComments: !(options?.allowComments ?? true)
+    })
 
     // Later errors are mostly consequences of the first one, so only that one is shown
-    const error = errors[0];
-    if (error == null) return [];
+    const error = errors[0]
+    if (error == null) return []
 
     return [
       {
         from: error.offset,
         to: error.offset + error.length,
         severity: "error",
-        message: MESSAGES[printParseErrorCode(error.error)] ?? "Invalid JSON",
-      },
-    ];
-  };
+        message: MESSAGES[printParseErrorCode(error.error)] ?? "Invalid JSON"
+      }
+    ]
+  }
 }

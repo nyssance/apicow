@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const winterIsComing: Theme = {
   id: "winter-is-coming",
@@ -16,23 +16,23 @@ export const winterIsComing: Theme = {
     success: "hsl(100, 65%, 55%)",
     notice: "hsl(45, 100%, 65%)",
     warning: "hsl(30, 90%, 55%)",
-    danger: "hsl(350, 100%, 65%)",
+    danger: "hsl(350, 100%, 65%)"
   },
   components: {
     dialog: {
-      surface: "hsl(216, 50%, 7%)",
+      surface: "hsl(216, 50%, 7%)"
     },
     sidebar: {
       surface: "hsl(216, 45%, 12%)",
-      border: "hsl(216, 40%, 17%)",
+      border: "hsl(216, 40%, 17%)"
     },
     appHeader: {
       surface: "hsl(216, 50%, 8%)",
-      border: "hsl(216, 40%, 14%)",
+      border: "hsl(216, 40%, 14%)"
     },
     responsePane: {
       surface: "hsl(216, 45%, 12%)",
-      border: "hsl(216, 40%, 17%)",
+      border: "hsl(216, 40%, 17%)"
     },
     button: {
       primary: "hsl(176, 85%, 53%)",
@@ -41,7 +41,7 @@ export const winterIsComing: Theme = {
       success: "hsl(100, 65%, 48%)",
       notice: "hsl(45, 100%, 58%)",
       warning: "hsl(30, 90%, 48%)",
-      danger: "hsl(350, 100%, 58%)",
-    },
-  },
-};
+      danger: "hsl(350, 100%, 58%)"
+    }
+  }
+}

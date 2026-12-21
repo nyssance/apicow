@@ -1,21 +1,22 @@
-import type { ActionInvocation } from "@yaakapp-internal/proxy-lib";
-import { IconButton, type IconButtonProps } from "@yaakapp-internal/ui";
-import { useCallback } from "react";
-import { useRpcMutation } from "../hooks/useRpcMutation";
-import { useActionMetadata } from "../hooks/useActionMetadata";
+import type { ActionInvocation } from "@yaakapp-internal/proxy-lib"
+import { IconButton, type IconButtonProps } from "@yaakapp-internal/ui"
+import { useCallback } from "react"
+
+import { useActionMetadata } from "../hooks/useActionMetadata"
+import { useRpcMutation } from "../hooks/useRpcMutation"
 
 type ActionIconButtonProps = Omit<IconButtonProps, "onClick" | "title"> & {
-  action: ActionInvocation;
-  title?: string;
-};
+  action: ActionInvocation
+  title?: string
+}
 
 export function ActionIconButton({ action, ...props }: ActionIconButtonProps) {
-  const meta = useActionMetadata(action);
-  const { mutate, isPending } = useRpcMutation("execute_action");
+  const meta = useActionMetadata(action)
+  const { mutate, isPending } = useRpcMutation("execute_action")
 
   const onClick = useCallback(() => {
-    mutate(action);
-  }, [action, mutate]);
+    mutate(action)
+  }, [action, mutate])
 
   return (
     <IconButton
@@ -25,5 +26,5 @@ export function ActionIconButton({ action, ...props }: ActionIconButtonProps) {
       isLoading={isPending}
       onClick={onClick}
     />
-  );
+  )
 }

@@ -1,4 +1,4 @@
-export type { Appearance } from "./appearance";
+export type { Appearance } from "./appearance"
 export {
   subscribeToCSSAppearanceChange,
   getCSSAppearance,
@@ -8,11 +8,11 @@ export {
   subscribeToPreferredAppearance,
   subscribeToPreferredAppearanceChange,
   subscribeToSystemAppearanceChange,
-  subscribeToWindowAppearanceChange,
-} from "./appearance";
-export { defaultDarkTheme, defaultLightTheme } from "./defaultThemes";
-export { YaakColor } from "./yaakColor";
-export type { DocumentPlatform, YaakColorKey, YaakColors, YaakTheme } from "./window";
+  subscribeToWindowAppearanceChange
+} from "./appearance"
+export { defaultDarkTheme, defaultLightTheme } from "./defaultThemes"
+export { YaakColor } from "./yaakColor"
+export type { DocumentPlatform, YaakColorKey, YaakColors, YaakTheme } from "./window"
 export {
   addThemeStylesToDocument,
   applyThemeToDocument,
@@ -24,5 +24,5 @@ export {
   indent,
   platformFromUserAgent,
   setThemeOnDocument,
-  setPlatformOnDocument,
-} from "./window";
+  setPlatformOnDocument
+} from "./window"

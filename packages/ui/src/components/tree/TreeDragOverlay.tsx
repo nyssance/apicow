@@ -1,21 +1,22 @@
-import { DragOverlay } from "@dnd-kit/core";
-import { useAtomValue } from "jotai";
-import { draggingIdsFamily } from "./atoms";
-import type { SelectableTreeNode } from "./common";
-import type { TreeProps } from "./Tree";
-import { TreeItemList } from "./TreeItemList";
+import { DragOverlay } from "@dnd-kit/core"
+import { useAtomValue } from "jotai"
+
+import { draggingIdsFamily } from "./atoms"
+import type { SelectableTreeNode } from "./common"
+import type { TreeProps } from "./Tree"
+import { TreeItemList } from "./TreeItemList"
 
 export function TreeDragOverlay<T extends { id: string }>({
   treeId,
   selectableItems,
   getItemKey,
   ItemInner,
-  ItemLeftSlotInner,
+  ItemLeftSlotInner
 }: {
-  treeId: string;
-  selectableItems: SelectableTreeNode<T>[];
+  treeId: string
+  selectableItems: SelectableTreeNode<T>[]
 } & Pick<TreeProps<T>, "getItemKey" | "ItemInner" | "ItemLeftSlotInner">) {
-  const draggingItems = useAtomValue(draggingIdsFamily(treeId));
+  const draggingItems = useAtomValue(draggingIdsFamily(treeId))
   return (
     <DragOverlay dropAnimation={null}>
       <TreeItemList
@@ -27,5 +28,5 @@ export function TreeDragOverlay<T extends { id: string }>({
         forceDepth={0}
       />
     </DragOverlay>
-  );
+  )
 }

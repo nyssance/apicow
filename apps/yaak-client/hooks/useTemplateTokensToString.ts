@@ -1,15 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
-import type { Tokens } from "@yaakapp-internal/templates";
-import { rpc } from "../lib/rpc";
+import { useQuery } from "@tanstack/react-query"
+import type { Tokens } from "@yaakapp-internal/templates"
+
+import { rpc } from "../lib/rpc"
 
 export function useTemplateTokensToString(tokens: Tokens) {
   return useQuery<string>({
     refetchOnWindowFocus: false,
     queryKey: ["template_tokens_to_string", tokens],
-    queryFn: () => templateTokensToString(tokens),
-  });
+    queryFn: () => templateTokensToString(tokens)
+  })
 }
 
 export async function templateTokensToString(tokens: Tokens): Promise<string> {
-  return rpc("cmd_template_tokens_to_string", { tokens });
+  return rpc("cmd_template_tokens_to_string", { tokens })
 }

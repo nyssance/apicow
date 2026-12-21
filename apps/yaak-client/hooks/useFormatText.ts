@@ -1,30 +1,31 @@
-import { useQuery } from "@tanstack/react-query";
-import type { EditorProps } from "../components/core/Editor/Editor";
-import { tryFormatJson, tryFormatXml } from "../lib/formatters";
+import { useQuery } from "@tanstack/react-query"
+
+import type { EditorProps } from "../components/core/Editor/Editor"
+import { tryFormatJson, tryFormatXml } from "../lib/formatters"
 
 export function useFormatText({
   text,
   language,
-  pretty,
+  pretty
 }: {
-  text: string;
-  language: EditorProps["language"];
-  pretty: boolean;
+  text: string
+  language: EditorProps["language"]
+  pretty: boolean
 }) {
   return useQuery({
     placeholderData: (prev) => prev, // Keep previous data on refetch
     queryKey: [text, language, pretty],
     queryFn: async () => {
       if (text === "" || !pretty) {
-        return text;
+        return text
       }
       if (language === "json") {
-        return tryFormatJson(text);
+        return tryFormatJson(text)
       }
       if (language === "xml" || language === "html") {
-        return tryFormatXml(text);
+        return tryFormatXml(text)
       }
-      return text;
-    },
-  }).data;
+      return text
+    }
+  }).data
 }

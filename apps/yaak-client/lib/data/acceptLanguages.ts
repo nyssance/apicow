@@ -11,5 +11,5 @@ export const acceptLanguages = [
   "ru-RU,ru;q=0.9,en;q=0.8",
   "uk-UA,uk;q=0.9,en;q=0.8",
   "zh-CN,zh;q=0.9,en;q=0.8",
-  "ja-JP,ja;q=0.9,en;q=0.8",
-];
+  "ja-JP,ja;q=0.9,en;q=0.8"
+]

@@ -1,26 +1,27 @@
-import { useQueryClient } from "@tanstack/react-query";
-import type { CaStatus } from "@yaakapp-internal/proxy-lib";
-import { Button, Dropdown, type DropdownItem, type DropdownRef, Icon } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import type { HTMLAttributes, ReactNode, Ref } from "react";
-import { useRef } from "react";
-import { useRpcMutation } from "../hooks/useRpcMutation";
-import { useRpcQuery } from "../hooks/useRpcQuery";
-import { useRpcQueryWithEvent } from "../hooks/useRpcQueryWithEvent";
+import { useQueryClient } from "@tanstack/react-query"
+import type { CaStatus } from "@yaakapp-internal/proxy-lib"
+import { Button, Dropdown, type DropdownItem, type DropdownRef, Icon } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import type { HTMLAttributes, ReactNode, Ref } from "react"
+import { useRef } from "react"
+
+import { useRpcMutation } from "../hooks/useRpcMutation"
+import { useRpcQuery } from "../hooks/useRpcQuery"
+import { useRpcQueryWithEvent } from "../hooks/useRpcQueryWithEvent"
 
 /** The header's state pill and its menu, with the certificate stepping out when untrusted */
 export function ProxyStatus() {
-  const queryClient = useQueryClient();
-  const dropdownRef = useRef<DropdownRef>(null);
-  const { data: proxyState } = useRpcQueryWithEvent("get_proxy_state", {}, "proxy_state_changed");
-  const caStatus = useRpcQuery("ca_status", {});
+  const queryClient = useQueryClient()
+  const dropdownRef = useRef<DropdownRef>(null)
+  const { data: proxyState } = useRpcQueryWithEvent("get_proxy_state", {}, "proxy_state_changed")
+  const caStatus = useRpcQuery("ca_status", {})
   const trust = useRpcMutation("ca_trust", {
-    onSuccess: (status) => queryClient.setQueryData<CaStatus>(["ca_status", {}], status),
-  });
-  const execute = useRpcMutation("execute_action");
-  const running = proxyState?.state === "running";
-  const port = proxyState?.port;
-  const untrusted = caStatus.data != null && !caStatus.data.trusted;
+    onSuccess: (status) => queryClient.setQueryData<CaStatus>(["ca_status", {}], status)
+  })
+  const execute = useRpcMutation("execute_action")
+  const running = proxyState?.state === "running"
+  const port = proxyState?.port
+  const untrusted = caStatus.data != null && !caStatus.data.trusted
 
   const items: DropdownItem[] = [
     {
@@ -30,12 +31,10 @@ export function ProxyStatus() {
           icon={<StateDot running={running} />}
           title={running && port != null ? `Running on port ${port}` : "Stopped"}
           description={
-            running
-              ? "Listening on 127.0.0.1."
-              : "Start the proxy to capture traffic from apps pointed at it."
+            running ? "Listening on 127.0.0.1." : "Start the proxy to capture traffic from apps pointed at it."
           }
         />
-      ),
+      )
     },
     { type: "separator" },
     {
@@ -66,15 +65,15 @@ export function ProxyStatus() {
               color="primary"
               isLoading={trust.isPending}
               onClick={(e) => {
-                e.stopPropagation();
-                trust.mutate({});
+                e.stopPropagation()
+                trust.mutate({})
               }}
             >
               {trust.error != null ? "Try again" : "Trust certificate"}
             </Button>
           }
         />
-      ),
+      )
     },
     { type: "separator" },
     {
@@ -83,10 +82,10 @@ export function ProxyStatus() {
       hotKeyAction: running ? "proxy_stop" : "proxy_start",
       hotKeyLabelOnly: true,
       onSelect: () => {
-        execute.mutate({ scope: "global", action: running ? "proxy_stop" : "proxy_start" });
-      },
-    },
-  ];
+        execute.mutate({ scope: "global", action: running ? "proxy_stop" : "proxy_start" })
+      }
+    }
+  ]
 
   return (
     <>
@@ -102,7 +101,7 @@ export function ProxyStatus() {
             <>
               <StateDot running />
               <span className="text-text">Running</span>
-              {port != null && <span className="font-mono text-text-subtle">:{port}</span>}
+              {port != null && <span className="text-text-subtle font-mono">:{port}</span>}
             </>
           ) : (
             <>
@@ -114,12 +113,12 @@ export function ProxyStatus() {
         </Pill>
       </Dropdown>
     </>
-  );
+  )
 }
 
 interface PillProps extends HTMLAttributes<HTMLButtonElement> {
-  color?: "warning";
-  ref?: Ref<HTMLButtonElement>;
+  color?: "warning"
+  ref?: Ref<HTMLButtonElement>
 }
 
 function Pill({ children, color, ref, ...props }: PillProps) {
@@ -129,16 +128,16 @@ function Pill({ children, color, ref, ...props }: PillProps) {
       ref={ref}
       type="button"
       className={classNames(
-        "pointer-events-auto flex items-center gap-1.5 h-[1.45rem] px-2.5 rounded-full border text-xs",
-        "whitespace-nowrap outline-hidden focus-visible:ring-1 ring-border-focus",
+        "pointer-events-auto flex h-[1.45rem] items-center gap-1.5 rounded-full border px-2.5 text-xs",
+        "ring-border-focus whitespace-nowrap outline-hidden focus-visible:ring-1",
         color === "warning"
           ? "border-warning/50 text-warning hover:bg-warning/10"
-          : "border-border-subtle text-text-subtle hover:bg-surface-highlight",
+          : "border-border-subtle text-text-subtle hover:bg-surface-highlight"
       )}
     >
       {children}
     </button>
-  );
+  )
 }
 
 function StateDot({ running }: { running: boolean }) {
@@ -146,32 +145,32 @@ function StateDot({ running }: { running: boolean }) {
     <span
       aria-hidden
       className={classNames(
-        "inline-block w-[7px] h-[7px] rounded-full shrink-0",
-        running ? "bg-success ring-3 ring-success/20" : "border-[1.5px] border-text-subtlest",
+        "inline-block h-[7px] w-[7px] shrink-0 rounded-full",
+        running ? "bg-success ring-success/20 ring-3" : "border-text-subtlest border-[1.5px]"
       )}
     />
-  );
+  )
 }
 
 function MenuRow({
   icon,
   title,
   description,
-  action,
+  action
 }: {
-  icon: ReactNode;
-  title: string;
-  description: ReactNode;
-  action?: ReactNode;
+  icon: ReactNode
+  title: string
+  description: ReactNode
+  action?: ReactNode
 }) {
   return (
-    <div className="grid grid-cols-[1rem_minmax(0,1fr)_auto] gap-x-3 items-start px-1.5 py-1">
-      <span className="h-5 flex items-center justify-center">{icon}</span>
+    <div className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-x-3 px-1.5 py-1">
+      <span className="flex h-5 items-center justify-center">{icon}</span>
       <div>
-        <div className="text-sm text-text">{title}</div>
-        <div className="text-xs text-text-subtle mt-0.5">{description}</div>
+        <div className="text-text text-sm">{title}</div>
+        <div className="text-text-subtle mt-0.5 text-xs">{description}</div>
       </div>
       <span className="self-center">{action}</span>
     </div>
-  );
+  )
 }

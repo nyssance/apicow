@@ -1,19 +1,20 @@
-import type { ReactNode } from "react";
-import { appInfo } from "../lib/appInfo";
+import type { ReactNode } from "react"
+
+import { appInfo } from "../lib/appInfo"
 
 interface Props {
-  children: ReactNode;
-  feature: "updater" | "license";
+  children: ReactNode
+  feature: "updater" | "license"
 }
 
 const featureMap: Record<Props["feature"], boolean> = {
   updater: appInfo.featureUpdater,
-  license: appInfo.featureLicense,
-};
+  license: appInfo.featureLicense
+}
 
 export function CargoFeature({ children, feature }: Props) {
   if (featureMap[feature]) {
-    return <>{children}</>;
+    return <>{children}</>
   }
-  return null;
+  return null
 }

@@ -1,30 +1,31 @@
-import type { Color } from "@yaakapp-internal/plugins";
-import classNames from "classnames";
-import type { HTMLAttributes, ReactNode } from "react";
-import { forwardRef } from "react";
-import { Icon } from "./Icon";
-import { LoadingIcon } from "./LoadingIcon";
+import type { Color } from "@yaakapp-internal/plugins"
+import classNames from "classnames"
+import type { HTMLAttributes, ReactNode } from "react"
+import { forwardRef } from "react"
 
-type ButtonVariant = "border" | "solid" | "input";
-type ButtonSize = "2xs" | "xs" | "sm" | "md" | "auto";
+import { Icon } from "./Icon"
+import { LoadingIcon } from "./LoadingIcon"
+
+type ButtonVariant = "border" | "solid" | "input"
+type ButtonSize = "2xs" | "xs" | "sm" | "md" | "auto"
 
 export type ButtonProps = Omit<HTMLAttributes<HTMLButtonElement>, "color" | "onChange"> & {
-  innerClassName?: string;
-  color?: Color | "custom" | "default";
-  tone?: Color | "default";
-  variant?: ButtonVariant;
-  isLoading?: boolean;
-  size?: ButtonSize;
-  justify?: "start" | "center";
-  type?: "button" | "submit";
+  innerClassName?: string
+  color?: Color | "custom" | "default"
+  tone?: Color | "default"
+  variant?: ButtonVariant
+  isLoading?: boolean
+  size?: ButtonSize
+  justify?: "start" | "center"
+  type?: "button" | "submit"
   /** Submit a form the button is not inside, by that form's id */
-  form?: string;
-  forDropdown?: boolean;
-  disabled?: boolean;
-  title?: string;
-  leftSlot?: ReactNode;
-  rightSlot?: ReactNode;
-};
+  form?: string
+  forDropdown?: boolean
+  disabled?: boolean
+  title?: string
+  leftSlot?: ReactNode
+  rightSlot?: ReactNode
+}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
@@ -46,10 +47,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     onClick,
     ...props
   }: ButtonProps,
-  ref,
+  ref
 ) {
-  const resolvedColor = color ?? tone ?? "default";
-  const isDisabled = disabled || isLoading;
+  const resolvedColor = color ?? tone ?? "default"
+  const isDisabled = disabled || isLoading
 
   return (
     <button
@@ -64,27 +65,22 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         "max-w-full min-w-0",
         "hocus:opacity-100",
         "whitespace-nowrap outline-hidden",
-        "shrink-0 flex items-center",
+        "flex shrink-0 items-center",
         "outline-0",
-        isDisabled ? "pointer-events-none opacity-disabled" : "pointer-events-auto",
+        isDisabled ? "opacity-disabled pointer-events-none" : "pointer-events-auto",
         justify === "start" && "justify-start",
         justify === "center" && "justify-center",
-        size === "md" && "h-md px-3 rounded-md",
-        size === "sm" && "h-sm px-2.5 rounded-md",
-        size === "xs" && "h-xs px-2 text-sm rounded-md",
-        size === "2xs" && "h-2xs px-2 text-xs rounded-sm",
-        size === "auto" && "px-3 py-2 rounded-md",
+        size === "md" && "h-md rounded-md px-3",
+        size === "sm" && "h-sm rounded-md px-2.5",
+        size === "xs" && "h-xs rounded-md px-2 text-sm",
+        size === "2xs" && "h-2xs rounded-sm px-2 text-xs",
+        size === "auto" && "rounded-md px-3 py-2",
         variant === "solid" && "border-transparent",
-        variant === "solid" &&
-          resolvedColor === "custom" &&
-          "focus-visible:outline-2 outline-border-focus",
+        variant === "solid" && resolvedColor === "custom" && "outline-border-focus focus-visible:outline-2",
         variant === "solid" &&
           resolvedColor !== "custom" &&
           "text-text enabled:hocus:text-text enabled:hocus:bg-surface-highlight outline-border-subtle",
-        variant === "solid" &&
-          resolvedColor !== "custom" &&
-          resolvedColor !== "default" &&
-          "bg-surface",
+        variant === "solid" && resolvedColor !== "custom" && resolvedColor !== "default" && "bg-surface",
         variant === "border" && "border",
         variant === "border" &&
           resolvedColor !== "custom" &&
@@ -92,12 +88,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
             "enabled:hocus:bg-surface-highlight enabled:hocus:text-text outline-border-subtler",
         // Chrome of a form input rather than a button: no hover state, and colors resolve from the
         // surrounding x-theme-input rather than a button theme.
-        variant === "input" && "border-border text-text",
+        variant === "input" && "border-border text-text"
       )}
       disabled={isDisabled}
       onClick={onClick}
       onDoubleClick={(e) => {
-        e.stopPropagation();
+        e.stopPropagation()
       }}
       title={title}
       {...props}
@@ -107,23 +103,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ) : leftSlot ? (
         <div className="mr-2">{leftSlot}</div>
       ) : null}
-      <div
-        className={classNames(
-          "truncate w-full",
-          justify === "start" ? "text-left" : "text-center",
-          innerClassName,
-        )}
-      >
+      <div className={classNames("w-full truncate", justify === "start" ? "text-left" : "text-center", innerClassName)}>
         {children}
       </div>
       {rightSlot && <div className="ml-1">{rightSlot}</div>}
       {forDropdown && (
-        <Icon
-          icon="chevron_down"
-          size={size === "auto" ? "md" : size}
-          className="ml-1 -mr-1 relative top-[0.1em]"
-        />
+        <Icon icon="chevron_down" size={size === "auto" ? "md" : size} className="relative top-[0.1em] -mr-1 ml-1" />
       )}
     </button>
-  );
-});
+  )
+})

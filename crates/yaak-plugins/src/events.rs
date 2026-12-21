@@ -772,6 +772,7 @@ pub enum Icon {
     Info,
     Pin,
     Search,
+    SendHorizontal,
     Trash,
 
     #[serde(untagged)]

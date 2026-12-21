@@ -1,36 +1,36 @@
 export function eagerDebounceAsync(fn: () => Promise<void>, delay: number) {
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let inFlight: Promise<void> | null = null;
-  let runAfterInFlight = false;
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let inFlight: Promise<void> | null = null
+  let runAfterInFlight = false
 
   const run = async () => {
     if (inFlight != null) {
-      runAfterInFlight = true;
-      return;
+      runAfterInFlight = true
+      return
     }
 
-    runAfterInFlight = false;
+    runAfterInFlight = false
     inFlight = fn()
       .catch(console.error)
       .finally(() => {
-        inFlight = null;
+        inFlight = null
         if (runAfterInFlight && timer == null) {
-          void run();
+          void run()
         }
-      });
-    await inFlight;
-  };
+      })
+    await inFlight
+  }
 
   return () => {
     if (timer == null) {
-      void run();
+      void run()
     } else {
-      clearTimeout(timer);
+      clearTimeout(timer)
     }
 
     timer = setTimeout(() => {
-      timer = null;
-      void run();
-    }, delay);
-  };
+      timer = null
+      void run()
+    }, delay)
+  }
 }

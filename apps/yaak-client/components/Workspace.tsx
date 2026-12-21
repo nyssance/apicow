@@ -1,116 +1,111 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { platform } from "@yaakapp-internal/platform";
-import { settingsAtom, workspacesAtom } from "@yaakapp-internal/models";
-import { Banner, HeaderSize, HStack, SidebarLayout } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { useAtomValue } from "jotai";
-import * as m from "motion/react-m";
-import { useMemo, useState } from "react";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { settingsAtom, workspacesAtom } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
+import { Banner, HeaderSize, HStack, SidebarLayout } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { useAtomValue } from "jotai"
+import * as m from "motion/react-m"
+import { useMemo, useState } from "react"
+
 import {
   getActiveCookieJar,
   useEnsureActiveCookieJar,
-  useSubscribeActiveCookieJarId,
-} from "../hooks/useActiveCookieJar";
-import {
-  activeEnvironmentAtom,
-  useSubscribeActiveEnvironmentId,
-} from "../hooks/useActiveEnvironment";
-import { activeFolderAtom } from "../hooks/useActiveFolder";
-import { useSubscribeActiveFolderId } from "../hooks/useActiveFolderId";
-import { activeRequestAtom } from "../hooks/useActiveRequest";
-import { useSubscribeActiveRequestId } from "../hooks/useActiveRequestId";
-import { activeWorkspaceAtom } from "../hooks/useActiveWorkspace";
-import { useFloatingSidebarHidden } from "../hooks/useFloatingSidebarHidden";
-import { useHotKey } from "../hooks/useHotKey";
-import { useSubscribeRecentCookieJars } from "../hooks/useRecentCookieJars";
-import { useSubscribeRecentEnvironments } from "../hooks/useRecentEnvironments";
-import { useSubscribeRecentRequests } from "../hooks/useRecentRequests";
-import { useSubscribeRecentWorkspaces } from "../hooks/useRecentWorkspaces";
-import { useSidebarHidden } from "../hooks/useSidebarHidden";
-import { useSidebarWidth } from "../hooks/useSidebarWidth";
-import { useSyncWorkspaceRequestTitle } from "../hooks/useSyncWorkspaceRequestTitle";
-import { duplicateRequestOrFolderAndNavigate } from "../lib/duplicateRequestOrFolderAndNavigate";
-import { importData } from "../lib/importData";
-import { jotaiStore } from "../lib/jotai";
-import { CreateDropdown } from "./CreateDropdown";
-import { Button } from "./core/Button";
-import { HotkeyList } from "./core/HotkeyList";
-import { CookieDialog } from "./CookieDialog";
-import { FeedbackLink } from "./core/Link";
-import { ErrorBoundary } from "./ErrorBoundary";
-import { FolderLayout } from "./FolderLayout";
-import { GrpcConnectionLayout } from "./GrpcConnectionLayout";
-import { HttpRequestLayout } from "./HttpRequestLayout";
-import { RedirectToLatestWorkspace } from "./RedirectToLatestWorkspace";
-import Sidebar from "./Sidebar";
-import { SidebarActions } from "./SidebarActions";
-import { WebsocketRequestLayout } from "./WebsocketRequestLayout";
-import { WorkspaceHeader } from "./WorkspaceHeader";
+  useSubscribeActiveCookieJarId
+} from "../hooks/useActiveCookieJar"
+import { activeEnvironmentAtom, useSubscribeActiveEnvironmentId } from "../hooks/useActiveEnvironment"
+import { activeFolderAtom } from "../hooks/useActiveFolder"
+import { useSubscribeActiveFolderId } from "../hooks/useActiveFolderId"
+import { activeRequestAtom } from "../hooks/useActiveRequest"
+import { useSubscribeActiveRequestId } from "../hooks/useActiveRequestId"
+import { activeWorkspaceAtom } from "../hooks/useActiveWorkspace"
+import { useFloatingSidebarHidden } from "../hooks/useFloatingSidebarHidden"
+import { useHotKey } from "../hooks/useHotKey"
+import { useSubscribeRecentCookieJars } from "../hooks/useRecentCookieJars"
+import { useSubscribeRecentEnvironments } from "../hooks/useRecentEnvironments"
+import { useSubscribeRecentRequests } from "../hooks/useRecentRequests"
+import { useSubscribeRecentWorkspaces } from "../hooks/useRecentWorkspaces"
+import { useSidebarHidden } from "../hooks/useSidebarHidden"
+import { useSidebarWidth } from "../hooks/useSidebarWidth"
+import { useSyncWorkspaceRequestTitle } from "../hooks/useSyncWorkspaceRequestTitle"
+import { duplicateRequestOrFolderAndNavigate } from "../lib/duplicateRequestOrFolderAndNavigate"
+import { importData } from "../lib/importData"
+import { jotaiStore } from "../lib/jotai"
+import { CookieDialog } from "./CookieDialog"
+import { Button } from "./core/Button"
+import { HotkeyList } from "./core/HotkeyList"
+import { FeedbackLink } from "./core/Link"
+import { CreateDropdown } from "./CreateDropdown"
+import { ErrorBoundary } from "./ErrorBoundary"
+import { FolderLayout } from "./FolderLayout"
+import { GrpcConnectionLayout } from "./GrpcConnectionLayout"
+import { HttpRequestLayout } from "./HttpRequestLayout"
+import { RedirectToLatestWorkspace } from "./RedirectToLatestWorkspace"
+import Sidebar from "./Sidebar"
+import { SidebarActions } from "./SidebarActions"
+import { WebsocketRequestLayout } from "./WebsocketRequestLayout"
+import { WorkspaceHeader } from "./WorkspaceHeader"
 
-const body = { gridArea: "body" };
+const body = { gridArea: "body" }
 
 export function Workspace() {
   // First, subscribe to some things applicable to workspaces
-  useGlobalWorkspaceHooks();
+  useGlobalWorkspaceHooks()
 
-  const workspaces = useAtomValue(workspacesAtom);
-  const settings = useAtomValue(settingsAtom);
-  const osType = platform.osType();
-  const [width, setWidth] = useSidebarWidth();
-  const [sidebarHidden, setSidebarHidden] = useSidebarHidden();
-  const [floatingSidebarHidden, setFloatingSidebarHidden] = useFloatingSidebarHidden();
-  const activeEnvironment = useAtomValue(activeEnvironmentAtom);
-  const [floating, setFloating] = useState(false);
+  const workspaces = useAtomValue(workspacesAtom)
+  const settings = useAtomValue(settingsAtom)
+  const osType = platform.osType()
+  const [width, setWidth] = useSidebarWidth()
+  const [sidebarHidden, setSidebarHidden] = useSidebarHidden()
+  const [floatingSidebarHidden, setFloatingSidebarHidden] = useFloatingSidebarHidden()
+  const activeEnvironment = useAtomValue(activeEnvironmentAtom)
+  const [floating, setFloating] = useState(false)
 
   const environmentBgStyle = useMemo(() => {
-    if (activeEnvironment?.color == null) return undefined;
-    const background = `linear-gradient(to right, ${activeEnvironment.color} 15%, transparent 40%)`;
-    return { background };
-  }, [activeEnvironment?.color]);
+    if (activeEnvironment?.color == null) return undefined
+    const background = `linear-gradient(to right, ${activeEnvironment.color} 15%, transparent 40%)`
+    return { background }
+  }, [activeEnvironment?.color])
 
   if (workspaces.length === 0) {
-    return <RedirectToLatestWorkspace />;
+    return <RedirectToLatestWorkspace />
   }
 
   const header = (
     <HeaderSize
       data-tauri-drag-region
       size="lg"
-      className="relative x-theme-appHeader bg-surface"
+      className="x-theme-appHeader bg-surface relative"
       osType={osType}
       hideWindowControls={settings.hideWindowControls}
       useNativeTitlebar={settings.useNativeTitlebar}
       interfaceScale={settings.interfaceScale}
     >
-      <div className="absolute inset-0 pointer-events-none">
+      <div className="pointer-events-none absolute inset-0">
         <div style={environmentBgStyle} className="absolute inset-0 opacity-[0.07]" />
-        <div
-          style={environmentBgStyle}
-          className="absolute left-0 right-0 -bottom-px h-px opacity-20"
-        />
+        <div style={environmentBgStyle} className="absolute right-0 -bottom-px left-0 h-px opacity-20" />
       </div>
       <WorkspaceHeader className="pointer-events-none" floatingSidebar={floating} />
     </HeaderSize>
-  );
+  )
 
   const workspaceBody = (
     <ErrorBoundary name="Workspace Body">
       <WorkspaceBody />
     </ErrorBoundary>
-  );
+  )
 
   const sidebarContent = floating ? (
     <div
       className={classNames(
         "x-theme-sidebar",
-        "h-full bg-surface border-r border-border-subtle",
-        "grid grid-rows-[auto_1fr]",
+        "bg-surface border-border-subtle h-full border-r",
+        "grid grid-rows-[auto_1fr]"
       )}
     >
       <HeaderSize
         hideControls
         size="lg"
-        className="border-transparent flex items-center"
+        className="flex items-center border-transparent"
         osType={osType}
         hideWindowControls={settings.hideWindowControls}
         useNativeTitlebar={settings.useNativeTitlebar}
@@ -123,15 +118,15 @@ export function Workspace() {
       </ErrorBoundary>
     </div>
   ) : (
-    <div className="x-theme-sidebar overflow-hidden bg-surface h-full">
+    <div className="x-theme-sidebar bg-surface h-full overflow-hidden">
       <ErrorBoundary name="Sidebar">
-        <Sidebar className="border-r border-border-subtle" />
+        <Sidebar className="border-border-subtle border-r" />
       </ErrorBoundary>
     </div>
-  );
+  )
 
   return (
-    <div className="grid w-full h-full grid-rows-[auto_minmax(0,1fr)]">
+    <div className="grid h-full w-full grid-rows-[auto_minmax(0,1fr)]">
       {header}
       <SidebarLayout
         width={width ?? 250}
@@ -146,13 +141,13 @@ export function Workspace() {
         {workspaceBody}
       </SidebarLayout>
     </div>
-  );
+  )
 }
 
 function WorkspaceBody() {
-  const activeRequest = useAtomValue(activeRequestAtom);
-  const activeFolder = useAtomValue(activeFolderAtom);
-  const activeWorkspace = useAtomValue(activeWorkspaceAtom);
+  const activeRequest = useAtomValue(activeRequestAtom)
+  const activeFolder = useAtomValue(activeFolderAtom)
+  const activeWorkspace = useAtomValue(activeWorkspaceAtom)
 
   if (activeWorkspace == null) {
     return (
@@ -164,26 +159,24 @@ function WorkspaceBody() {
         transition={{ delay: 0.5 }}
       >
         <Banner color="warning" className="max-w-120">
-          {t(
-            "The active workspace was not found. Select a workspace from the header menu or report this bug to",
-          )}
+          {t("The active workspace was not found. Select a workspace from the header menu or report this bug to")}
           <FeedbackLink />
         </Banner>
       </m.div>
-    );
+    )
   }
 
   if (activeRequest?.model === "grpc_request") {
-    return <GrpcConnectionLayout style={body} />;
+    return <GrpcConnectionLayout style={body} />
   }
   if (activeRequest?.model === "websocket_request") {
-    return <WebsocketRequestLayout style={body} activeRequest={activeRequest} />;
+    return <WebsocketRequestLayout style={body} activeRequest={activeRequest} />
   }
   if (activeRequest?.model === "http_request") {
-    return <HttpRequestLayout activeRequest={activeRequest} style={body} />;
+    return <HttpRequestLayout activeRequest={activeRequest} style={body} />
   }
   if (activeFolder != null) {
-    return <FolderLayout folder={activeFolder} style={body} />;
+    return <FolderLayout folder={activeFolder} style={body} />
   }
 
   return (
@@ -202,29 +195,27 @@ function WorkspaceBody() {
         </HStack>
       }
     />
-  );
+  )
 }
 
 function useGlobalWorkspaceHooks() {
-  useEnsureActiveCookieJar();
+  useEnsureActiveCookieJar()
 
-  useSubscribeActiveRequestId();
-  useSubscribeActiveFolderId();
-  useSubscribeActiveEnvironmentId();
-  useSubscribeActiveCookieJarId();
+  useSubscribeActiveRequestId()
+  useSubscribeActiveFolderId()
+  useSubscribeActiveEnvironmentId()
+  useSubscribeActiveCookieJarId()
 
-  useSubscribeRecentRequests();
-  useSubscribeRecentWorkspaces();
-  useSubscribeRecentEnvironments();
-  useSubscribeRecentCookieJars();
+  useSubscribeRecentRequests()
+  useSubscribeRecentWorkspaces()
+  useSubscribeRecentEnvironments()
+  useSubscribeRecentCookieJars()
 
-  useSyncWorkspaceRequestTitle();
+  useSyncWorkspaceRequestTitle()
 
-  useHotKey("model.duplicate", () =>
-    duplicateRequestOrFolderAndNavigate(jotaiStore.get(activeRequestAtom)),
-  );
+  useHotKey("model.duplicate", () => duplicateRequestOrFolderAndNavigate(jotaiStore.get(activeRequestAtom)))
 
   useHotKey("cookies_editor.show", () => CookieDialog.show(getActiveCookieJar()?.id ?? null), {
-    enable: () => getActiveCookieJar() != null,
-  });
+    enable: () => getActiveCookieJar() != null
+  })
 }

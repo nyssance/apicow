@@ -1,31 +1,32 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpRequest } from "@yaakapp-internal/models";
-import type { IconProps } from "@yaakapp-internal/ui";
-import { HStack } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import type { FormEvent, ReactNode } from "react";
-import { memo, useCallback, useRef, useState } from "react";
-import { useHotKey } from "../hooks/useHotKey";
-import { IconButton } from "./core/IconButton";
-import type { InputHandle, InputProps } from "./core/Input";
-import { Input } from "./core/Input";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpRequest } from "@yaakapp-internal/models"
+import type { IconProps } from "@yaakapp-internal/ui"
+import { HStack } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import type { FormEvent, ReactNode } from "react"
+import { memo, useCallback, useRef, useState } from "react"
+
+import { useHotKey } from "../hooks/useHotKey"
+import { IconButton } from "./core/IconButton"
+import type { InputHandle, InputProps } from "./core/Input"
+import { Input } from "./core/Input"
 
 type Props = Pick<HttpRequest, "url"> & {
-  className?: string;
-  placeholder: string;
-  onSend: () => void;
-  onUrlChange: (url: string) => void;
-  onPaste?: (v: string) => void;
-  onPasteOverwrite?: InputProps["onPasteOverwrite"];
-  onCancel: () => void;
-  submitIcon?: IconProps["icon"] | null;
-  isLoading: boolean;
-  forceUpdateKey: string;
-  rightSlot?: ReactNode;
-  leftSlot?: ReactNode;
-  autocomplete?: InputProps["autocomplete"];
-  stateKey: InputProps["stateKey"];
-};
+  className?: string
+  placeholder: string
+  onSend: () => void
+  onUrlChange: (url: string) => void
+  onPaste?: (v: string) => void
+  onPasteOverwrite?: InputProps["onPasteOverwrite"]
+  onCancel: () => void
+  submitIcon?: IconProps["icon"] | null
+  isLoading: boolean
+  forceUpdateKey: string
+  rightSlot?: ReactNode
+  leftSlot?: ReactNode
+  autocomplete?: InputProps["autocomplete"]
+  stateKey: InputProps["stateKey"]
+}
 
 export const UrlBar = memo(function UrlBar({
   forceUpdateKey,
@@ -42,24 +43,24 @@ export const UrlBar = memo(function UrlBar({
   leftSlot,
   rightSlot,
   isLoading,
-  stateKey,
+  stateKey
 }: Props) {
-  const inputRef = useRef<InputHandle>(null);
-  const [isFocused, setIsFocused] = useState<boolean>(false);
+  const inputRef = useRef<InputHandle>(null)
+  const [isFocused, setIsFocused] = useState<boolean>(false)
 
   const handleInitInputRef = useCallback((h: InputHandle | null) => {
-    inputRef.current = h;
-  }, []);
+    inputRef.current = h
+  }, [])
 
   useHotKey("url_bar.focus", () => {
-    inputRef.current?.selectAll();
-  });
+    inputRef.current?.selectAll()
+  })
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (isLoading) onCancel();
-    else onSend();
-  };
+    e.preventDefault()
+    if (isLoading) onCancel()
+    else onSend()
+  }
 
   return (
     <form onSubmit={handleSubmit} className={classNames("x-theme-urlBar", className)}>
@@ -87,21 +88,21 @@ export const UrlBar = memo(function UrlBar({
         leftSlot={leftSlot}
         rightSlot={
           <HStack space={0.5}>
-            {rightSlot && <div className="py-0.5 h-full">{rightSlot}</div>}
+            {rightSlot && <div className="h-full py-0.5">{rightSlot}</div>}
             {submitIcon !== null && (
-              <div className="py-0.5 h-full">
+              <div className="h-full py-0.5">
                 <IconButton
                   size="xs"
                   iconSize="md"
                   title={t("Send Request")}
                   type="submit"
-                  className="w-8 mr-0.5 h-full!"
+                  className="mr-0.5 h-full! w-8"
                   iconColor="secondary"
                   icon={isLoading ? "x" : submitIcon}
                   hotkeyAction="request.send"
                   onMouseDown={(e) => {
                     // Prevent the button from taking focus
-                    e.preventDefault();
+                    e.preventDefault()
                   }}
                 />
               </div>
@@ -110,5 +111,5 @@ export const UrlBar = memo(function UrlBar({
         }
       />
     </form>
-  );
-});
+  )
+})

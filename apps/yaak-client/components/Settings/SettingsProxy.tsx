@@ -1,29 +1,24 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { patchModel, settingsAtom } from "@yaakapp-internal/models";
-import type { ProxySetting } from "@yaakapp-internal/models";
-import { Heading, InlineCode, VStack } from "@yaakapp-internal/ui";
-import { useAtomValue } from "jotai";
-import {
-  SettingRowBoolean,
-  SettingRowSelect,
-  SettingRowText,
-  SettingsList,
-  SettingsSection,
-} from "../core/SettingRow";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { patchModel, settingsAtom } from "@yaakapp-internal/models"
+import type { ProxySetting } from "@yaakapp-internal/models"
+import { Heading, InlineCode, VStack } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+
+import { SettingRowBoolean, SettingRowSelect, SettingRowText, SettingsList, SettingsSection } from "../core/SettingRow"
 
 export function SettingsProxy() {
-  const settings = useAtomValue(settingsAtom);
-  const proxy = enabledProxyOrDefault(settings.proxy);
+  const settings = useAtomValue(settingsAtom)
+  const proxy = enabledProxyOrDefault(settings.proxy)
 
   const patchProxy = async (patch: Partial<EnabledProxySetting>) => {
     await patchModel(settings, {
       proxy: {
         ...proxy,
         ...patch,
-        auth: Object.hasOwn(patch, "auth") ? (patch.auth ?? null) : proxy.auth,
-      },
-    });
-  };
+        auth: Object.hasOwn(patch, "auth") ? (patch.auth ?? null) : proxy.auth
+      }
+    })
+  }
 
   return (
     <VStack space={1.5} className="mb-4">
@@ -31,7 +26,7 @@ export function SettingsProxy() {
         <Heading>{t("Proxy")}</Heading>
         <p className="text-text-subtle">
           {t(
-            "Configure a proxy server for HTTP requests. Useful for corporate firewalls, debugging traffic, or routing through specific infrastructure.",
+            "Configure a proxy server for HTTP requests. Useful for corporate firewalls, debugging traffic, or routing through specific infrastructure."
           )}
         </p>
       </div>
@@ -44,17 +39,17 @@ export function SettingsProxy() {
             value={settings.proxy?.type ?? "automatic"}
             onChange={async (v) => {
               if (v === "automatic") {
-                await patchModel(settings, { proxy: undefined });
+                await patchModel(settings, { proxy: undefined })
               } else if (v === "enabled") {
-                await patchModel(settings, { proxy });
+                await patchModel(settings, { proxy })
               } else {
-                await patchModel(settings, { proxy: { type: "disabled" } });
+                await patchModel(settings, { proxy: { type: "disabled" } })
               }
             }}
             options={[
               { label: t("Automatic proxy detection"), value: "automatic" },
               { label: t("Custom proxy configuration"), value: "enabled" },
-              { label: t("No proxy"), value: "disabled" },
+              { label: t("No proxy"), value: "disabled" }
             ]}
             selectClassName="w-64!"
           />
@@ -111,9 +106,7 @@ export function SettingsProxy() {
                 checked={settings.proxy.auth != null}
                 title={t("Enable authentication")}
                 description={t("Send proxy credentials with proxied requests.")}
-                onChange={(enabled) =>
-                  patchProxy({ auth: enabled ? { user: "", password: "" } : null })
-                }
+                onChange={(enabled) => patchProxy({ auth: enabled ? { user: "", password: "" } : null })}
               />
 
               {settings.proxy.auth != null && (
@@ -129,11 +122,8 @@ export function SettingsProxy() {
                       patchProxy({
                         auth: {
                           user,
-                          password:
-                            settings.proxy?.type === "enabled"
-                              ? (settings.proxy.auth?.password ?? "")
-                              : "",
-                        },
+                          password: settings.proxy?.type === "enabled" ? (settings.proxy.auth?.password ?? "") : ""
+                        }
                       })
                     }
                   />
@@ -147,12 +137,9 @@ export function SettingsProxy() {
                     onChange={(password) =>
                       patchProxy({
                         auth: {
-                          user:
-                            settings.proxy?.type === "enabled"
-                              ? (settings.proxy.auth?.user ?? "")
-                              : "",
-                          password,
-                        },
+                          user: settings.proxy?.type === "enabled" ? (settings.proxy.auth?.user ?? "") : "",
+                          password
+                        }
                       })
                     }
                   />
@@ -163,13 +150,13 @@ export function SettingsProxy() {
         )}
       </SettingsList>
     </VStack>
-  );
+  )
 }
 
-type EnabledProxySetting = Extract<ProxySetting, { type: "enabled" }>;
+type EnabledProxySetting = Extract<ProxySetting, { type: "enabled" }>
 
 function enabledProxyOrDefault(proxy: ProxySetting | null): EnabledProxySetting {
-  if (proxy?.type === "enabled") return proxy;
+  if (proxy?.type === "enabled") return proxy
 
   return {
     disabled: false,
@@ -177,6 +164,6 @@ function enabledProxyOrDefault(proxy: ProxySetting | null): EnabledProxySetting 
     http: "",
     https: "",
     auth: { user: "", password: "" },
-    bypass: "",
-  };
+    bypass: ""
+  }
 }

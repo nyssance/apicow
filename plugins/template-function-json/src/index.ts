@@ -1,10 +1,10 @@
-import type { XPathResult } from "@yaak/template-function-xml";
-import type { CallTemplateFunctionArgs, Context, PluginDefinition } from "@yaakapp/api";
-import { JSONPath } from "jsonpath-plus";
+import type { XPathResult } from "@yaak/template-function-xml"
+import type { CallTemplateFunctionArgs, Context, PluginDefinition } from "@yaakapp/api"
+import { JSONPath } from "jsonpath-plus"
 
-const RETURN_FIRST = "first";
-const RETURN_ALL = "all";
-const RETURN_JOIN = "join";
+const RETURN_FIRST = "first"
+const RETURN_ALL = "all"
+const RETURN_JOIN = "join"
 
 export const plugin: PluginDefinition = {
   templateFunctions: [
@@ -18,7 +18,7 @@ export const plugin: PluginDefinition = {
           name: "input",
           label: "Input",
           language: "json",
-          placeholder: '{ "foo": "bar" }',
+          placeholder: '{ "foo": "bar" }'
         },
         {
           type: "h_stack",
@@ -31,8 +31,8 @@ export const plugin: PluginDefinition = {
               options: [
                 { label: "First result", value: RETURN_FIRST },
                 { label: "All results", value: RETURN_ALL },
-                { label: "Join with separator", value: RETURN_JOIN },
-              ],
+                { label: "Join with separator", value: RETURN_JOIN }
+              ]
             },
             {
               name: "join",
@@ -41,10 +41,10 @@ export const plugin: PluginDefinition = {
               optional: true,
               defaultValue: ", ",
               dynamic(_ctx, args) {
-                return { hidden: args.values.result !== RETURN_JOIN };
-              },
-            },
-          ],
+                return { hidden: args.values.result !== RETURN_JOIN }
+              }
+            }
+          ]
         },
         {
           type: "checkbox",
@@ -52,10 +52,10 @@ export const plugin: PluginDefinition = {
           label: "Pretty Print",
           description: "Format the output as JSON",
           dynamic(_ctx, args) {
-            return { hidden: args.values.result === RETURN_JOIN };
-          },
+            return { hidden: args.values.result === RETURN_JOIN }
+          }
         },
-        { type: "text", name: "query", label: "Query", placeholder: "$..foo" },
+        { type: "text", name: "query", label: "Query", placeholder: "$..foo" }
       ],
       async onRender(_ctx: Context, args: CallTemplateFunctionArgs): Promise<string | null> {
         try {
@@ -64,12 +64,12 @@ export const plugin: PluginDefinition = {
             String(args.values.query),
             (args.values.result || RETURN_FIRST) as XPathResult,
             args.values.join == null ? null : String(args.values.join),
-            Boolean(args.values.formatted),
-          );
+            Boolean(args.values.formatted)
+          )
         } catch {
-          return null;
+          return null
         }
-      },
+      }
     },
     {
       name: "json.escape",
@@ -80,17 +80,17 @@ export const plugin: PluginDefinition = {
           name: "input",
           label: "Input",
           multiLine: true,
-          placeholder: 'Hello "World"',
-        },
+          placeholder: 'Hello "World"'
+        }
       ],
       async onRender(_ctx: Context, args: CallTemplateFunctionArgs): Promise<string | null> {
-        const input = String(args.values.input ?? "");
+        const input = String(args.values.input ?? "")
         // JSON.stringify produces a spec-correct string literal: it escapes
         // the backslash and quote this used to handle, and also the control
         // characters it did not. Slicing off the surrounding quotes leaves
         // the escaped inner text this function is meant to emit.
-        return JSON.stringify(input).slice(1, -1);
-      },
+        return JSON.stringify(input).slice(1, -1)
+      }
     },
     {
       name: "json.minify",
@@ -101,46 +101,46 @@ export const plugin: PluginDefinition = {
           language: "json",
           name: "input",
           label: "Input",
-          placeholder: '{ "foo": "bar" }',
-        },
+          placeholder: '{ "foo": "bar" }'
+        }
       ],
       async onRender(_ctx: Context, args: CallTemplateFunctionArgs): Promise<string | null> {
-        const input = String(args.values.input ?? "");
+        const input = String(args.values.input ?? "")
         try {
-          return JSON.stringify(JSON.parse(input));
+          return JSON.stringify(JSON.parse(input))
         } catch {
-          return input;
+          return input
         }
-      },
-    },
-  ],
-};
+      }
+    }
+  ]
+}
 
-export type JSONPathResult = "first" | "join" | "all";
+export type JSONPathResult = "first" | "join" | "all"
 
 export function filterJSONPath(
   body: string,
   path: string,
   result: JSONPathResult,
   join: string | null,
-  formatted = false,
+  formatted = false
 ): string {
-  const parsed = JSON.parse(body);
-  let items = JSONPath({ path, json: parsed });
+  const parsed = JSON.parse(body)
+  let items = JSONPath({ path, json: parsed })
 
   if (items == null) {
-    return "";
+    return ""
   }
 
   if (!Array.isArray(items)) {
     // Already good
   } else if (result === "first") {
-    items = items[0] ?? "";
+    items = items[0] ?? ""
   } else if (result === "join") {
-    items = items.map((i) => objToStr(i, false)).join(join ?? "");
+    items = items.map((i) => objToStr(i, false)).join(join ?? "")
   }
 
-  return objToStr(items, formatted);
+  return objToStr(items, formatted)
 }
 
 function objToStr(o: unknown, formatted = false): string {
@@ -148,7 +148,7 @@ function objToStr(o: unknown, formatted = false): string {
     Object.prototype.toString.call(o) === "[object Array]" ||
     Object.prototype.toString.call(o) === "[object Object]"
   ) {
-    return formatted ? JSON.stringify(o, null, 2) : JSON.stringify(o);
+    return formatted ? JSON.stringify(o, null, 2) : JSON.stringify(o)
   }
-  return String(o);
+  return String(o)
 }

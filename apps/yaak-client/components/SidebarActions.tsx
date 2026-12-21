@@ -1,30 +1,31 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { HStack } from "@yaakapp-internal/ui";
-import { useMemo } from "react";
-import { useFloatingSidebarHidden } from "../hooks/useFloatingSidebarHidden";
-import { useSidebarHidden } from "../hooks/useSidebarHidden";
-import { CreateDropdown } from "./CreateDropdown";
-import { IconButton } from "./core/IconButton";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { HStack } from "@yaakapp-internal/ui"
+import { useMemo } from "react"
+
+import { useFloatingSidebarHidden } from "../hooks/useFloatingSidebarHidden"
+import { useSidebarHidden } from "../hooks/useSidebarHidden"
+import { IconButton } from "./core/IconButton"
+import { CreateDropdown } from "./CreateDropdown"
 
 interface Props {
-  floating?: boolean;
+  floating?: boolean
 }
 
 export function SidebarActions({ floating = false }: Props) {
-  const [sidebarHidden, setSidebarHidden] = useSidebarHidden();
-  const [floatingHidden, setFloatingHidden] = useFloatingSidebarHidden();
+  const [sidebarHidden, setSidebarHidden] = useSidebarHidden()
+  const [floatingHidden, setFloatingHidden] = useFloatingSidebarHidden()
 
-  const hidden = floating ? floatingHidden : sidebarHidden;
+  const hidden = floating ? floatingHidden : sidebarHidden
   const setHidden = useMemo(
     () => (floating ? setFloatingHidden : setSidebarHidden),
-    [floating, setFloatingHidden, setSidebarHidden],
-  );
+    [floating, setFloatingHidden, setSidebarHidden]
+  )
 
   return (
     <HStack className="h-full">
       <IconButton
         onClick={async () => {
-          await setHidden(!hidden);
+          await setHidden(!hidden)
         }}
         className="pointer-events-auto"
         size="sm"
@@ -36,5 +37,5 @@ export function SidebarActions({ floating = false }: Props) {
         <IconButton size="sm" icon="plus_circle" iconColor="secondary" title={t("Add Resource")} />
       </CreateDropdown>
     </HStack>
-  );
+  )
 }

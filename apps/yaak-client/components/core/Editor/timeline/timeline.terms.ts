@@ -8,4 +8,4 @@ export const Timeline = 1,
   InfoLine = 7,
   InfoText = 8,
   PlainLine = 9,
-  PlainText = 10;
+  PlainText = 10

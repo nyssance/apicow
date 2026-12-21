@@ -1,37 +1,34 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpRequest } from "@yaakapp-internal/models";
-import { patchModelById } from "@yaakapp-internal/models";
-import { activeWorkspaceIdAtom } from "../hooks/useActiveWorkspace";
-import { createFastMutation } from "../hooks/useFastMutation";
-import { wasUpdatedExternally } from "../hooks/useRequestUpdateKey";
-import { createRequestAndNavigate } from "../lib/createRequestAndNavigate";
-import { jotaiStore } from "../lib/jotai";
-import { rpc } from "../lib/rpc";
-import { showToast } from "../lib/toast";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpRequest } from "@yaakapp-internal/models"
+import { patchModelById } from "@yaakapp-internal/models"
+
+import { activeWorkspaceIdAtom } from "../hooks/useActiveWorkspace"
+import { createFastMutation } from "../hooks/useFastMutation"
+import { wasUpdatedExternally } from "../hooks/useRequestUpdateKey"
+import { createRequestAndNavigate } from "../lib/createRequestAndNavigate"
+import { jotaiStore } from "../lib/jotai"
+import { rpc } from "../lib/rpc"
+import { showToast } from "../lib/toast"
 
 export function looksLikeCurl(text: string) {
-  return text.trim().startsWith("curl ");
+  return text.trim().startsWith("curl ")
 }
 
-export const importCurl = createFastMutation<
-  void,
-  string,
-  { overwriteRequestId?: string; command: string }
->({
+export const importCurl = createFastMutation<void, string, { overwriteRequestId?: string; command: string }>({
   mutationKey: ["import_curl"],
   mutationFn: async ({ overwriteRequestId, command }) => {
-    const workspaceId = jotaiStore.get(activeWorkspaceIdAtom);
+    const workspaceId = jotaiStore.get(activeWorkspaceIdAtom)
     const importedRequest: HttpRequest = await rpc("cmd_curl_to_request", {
       command,
-      workspaceId,
-    });
+      workspaceId
+    })
 
-    let verb: string;
+    let verb: string
     if (overwriteRequestId == null) {
-      verb = "Created";
-      await createRequestAndNavigate(importedRequest);
+      verb = "Created"
+      await createRequestAndNavigate(importedRequest)
     } else {
-      verb = "Updated";
+      verb = "Updated"
       await patchModelById(importedRequest.model, overwriteRequestId, (r: HttpRequest) => ({
         ...importedRequest,
         id: r.id,
@@ -39,15 +36,15 @@ export const importCurl = createFastMutation<
         workspaceId: r.workspaceId,
         folderId: r.folderId,
         name: r.name,
-        sortPriority: r.sortPriority,
-      }));
+        sortPriority: r.sortPriority
+      }))
 
-      setTimeout(() => wasUpdatedExternally(overwriteRequestId), 100);
+      setTimeout(() => wasUpdatedExternally(overwriteRequestId), 100)
     }
 
     showToast({
       color: "success",
-      message: t("{{p0}} request from Curl", { p0: String(verb) }),
-    });
-  },
-});
+      message: t("{{p0}} request from Curl", { p0: String(verb) })
+    })
+  }
+})

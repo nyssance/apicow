@@ -5,7 +5,7 @@
  * into `@yaakapp-internal/web`, so the two sides cannot drift silently.
  */
 
-import type { Frame } from "@yaakapp-internal/web";
+import type { Frame } from "@yaakapp-internal/web"
 
 /* ------------------------------- location -------------------------------- */
 
@@ -23,20 +23,20 @@ import type { Frame } from "@yaakapp-internal/web";
  * learn. A tab opened from another machine therefore works unchanged.
  */
 export function serverBaseUrl(): string {
-  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
-  const configured = env?.VITE_YAAK_WEB_URL?.trim();
-  return configured ? configured.replace(/\/+$/, "") : "";
+  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+  const configured = env?.VITE_YAAK_WEB_URL?.trim()
+  return configured ? configured.replace(/\/+$/, "") : ""
 }
 
 export function serverSendUrl(): string {
-  return `${serverBaseUrl()}/v1/http/send`;
+  return `${serverBaseUrl()}/v1/http/send`
 }
 
-let identity: Promise<string> | null = null;
+let identity: Promise<string> | null = null
 
 /** The server's location as a person reads it, since "" means "this origin". */
 function serverLocation(): string {
-  return serverBaseUrl() || globalThis.location?.origin || "this origin";
+  return serverBaseUrl() || globalThis.location?.origin || "this origin"
 }
 
 /**
@@ -49,10 +49,10 @@ export function serverIdentity(): Promise<string> {
     .then((res) => res.json() as Promise<{ version?: string }>)
     .then((health) => `yaak-web ${health.version ?? ""} at ${serverLocation()}`.replace("  ", " "))
     .catch(() => {
-      identity = null; // try again next send
-      return `Yaak server at ${serverLocation()}`;
-    });
-  return identity;
+      identity = null // try again next send
+      return `Yaak server at ${serverLocation()}`
+    })
+  return identity
 }
 
 /**
@@ -61,23 +61,23 @@ export function serverIdentity(): Promise<string> {
  * because a frame without its newline is a frame the server didn't finish writing.
  */
 export async function* readFrames(stream: ReadableStream<Uint8Array>): AsyncGenerator<Frame> {
-  const reader = stream.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
+  const reader = stream.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ""
   try {
     while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let newline = buffer.indexOf("\n");
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      let newline = buffer.indexOf("\n")
       while (newline !== -1) {
-        const line = buffer.slice(0, newline);
-        buffer = buffer.slice(newline + 1);
-        if (line.trim() !== "") yield JSON.parse(line) as Frame;
-        newline = buffer.indexOf("\n");
+        const line = buffer.slice(0, newline)
+        buffer = buffer.slice(newline + 1)
+        if (line.trim() !== "") yield JSON.parse(line) as Frame
+        newline = buffer.indexOf("\n")
       }
     }
   } finally {
-    reader.releaseLock();
+    reader.releaseLock()
   }
 }

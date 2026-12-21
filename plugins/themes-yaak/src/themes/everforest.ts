@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const everforestDark: Theme = {
   id: "everforest-dark",
@@ -16,23 +16,23 @@ export const everforestDark: Theme = {
     success: "hsl(142, 35%, 60%)",
     notice: "hsl(46, 55%, 68%)",
     warning: "hsl(24, 55%, 65%)",
-    danger: "hsl(358, 50%, 68%)",
+    danger: "hsl(358, 50%, 68%)"
   },
   components: {
     dialog: {
-      surface: "hsl(150, 8%, 15%)",
+      surface: "hsl(150, 8%, 15%)"
     },
     sidebar: {
       surface: "hsl(150, 7%, 16%)",
-      border: "hsl(150, 6%, 20%)",
+      border: "hsl(150, 6%, 20%)"
     },
     appHeader: {
       surface: "hsl(150, 8%, 14%)",
-      border: "hsl(150, 6%, 18%)",
+      border: "hsl(150, 6%, 18%)"
     },
     responsePane: {
       surface: "hsl(150, 7%, 16%)",
-      border: "hsl(150, 6%, 20%)",
+      border: "hsl(150, 6%, 20%)"
     },
     button: {
       primary: "hsl(142, 35%, 53%)",
@@ -41,10 +41,10 @@ export const everforestDark: Theme = {
       success: "hsl(142, 35%, 53%)",
       notice: "hsl(46, 55%, 61%)",
       warning: "hsl(24, 55%, 58%)",
-      danger: "hsl(358, 50%, 61%)",
-    },
-  },
-};
+      danger: "hsl(358, 50%, 61%)"
+    }
+  }
+}
 
 export const everforestLight: Theme = {
   id: "everforest-light",
@@ -62,16 +62,16 @@ export const everforestLight: Theme = {
     success: "hsl(128, 30%, 45%)",
     notice: "hsl(45, 70%, 40%)",
     warning: "hsl(22, 60%, 48%)",
-    danger: "hsl(355, 55%, 50%)",
+    danger: "hsl(355, 55%, 50%)"
   },
   components: {
     sidebar: {
       surface: "hsl(40, 30%, 91%)",
-      border: "hsl(40, 25%, 86%)",
+      border: "hsl(40, 25%, 86%)"
     },
     appHeader: {
       surface: "hsl(40, 30%, 89%)",
-      border: "hsl(40, 25%, 84%)",
-    },
-  },
-};
+      border: "hsl(40, 25%, 84%)"
+    }
+  }
+}

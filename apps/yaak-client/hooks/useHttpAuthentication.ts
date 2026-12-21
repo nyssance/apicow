@@ -1,25 +1,26 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useQuery } from "@tanstack/react-query";
-import type { GetHttpAuthenticationSummaryResponse } from "@yaakapp-internal/plugins";
-import { atom, useAtomValue } from "jotai";
-import { useState } from "react";
-import { jotaiStore } from "../lib/jotai";
-import { rpc } from "../lib/rpc";
-import { showErrorToast } from "../lib/toast";
-import { usePluginsKey } from "./usePlugins";
+import { useQuery } from "@tanstack/react-query"
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { GetHttpAuthenticationSummaryResponse } from "@yaakapp-internal/plugins"
+import { atom, useAtomValue } from "jotai"
+import { useState } from "react"
 
-const httpAuthenticationSummariesAtom = atom<GetHttpAuthenticationSummaryResponse[]>([]);
+import { jotaiStore } from "../lib/jotai"
+import { rpc } from "../lib/rpc"
+import { showErrorToast } from "../lib/toast"
+import { usePluginsKey } from "./usePlugins"
+
+const httpAuthenticationSummariesAtom = atom<GetHttpAuthenticationSummaryResponse[]>([])
 const orderedHttpAuthenticationAtom = atom((get) =>
-  get(httpAuthenticationSummariesAtom)?.sort((a, b) => a.name.localeCompare(b.name)),
-);
+  get(httpAuthenticationSummariesAtom)?.sort((a, b) => a.name.localeCompare(b.name))
+)
 
 export function useHttpAuthenticationSummaries() {
-  return useAtomValue(orderedHttpAuthenticationAtom);
+  return useAtomValue(orderedHttpAuthenticationAtom)
 }
 
 export function useSubscribeHttpAuthentication() {
-  const [numResults, setNumResults] = useState<number>(0);
-  const pluginsKey = usePluginsKey();
+  const [numResults, setNumResults] = useState<number>(0)
+  const pluginsKey = usePluginsKey()
 
   useQuery({
     queryKey: ["http_authentication_summaries", pluginsKey],
@@ -32,19 +33,17 @@ export function useSubscribeHttpAuthentication() {
     placeholderData: (prev) => prev, // Keep previous data on refetch
     queryFn: async () => {
       try {
-        const result = await rpc<GetHttpAuthenticationSummaryResponse[]>(
-          "cmd_get_http_authentication_summaries",
-        );
-        setNumResults(result.length);
-        jotaiStore.set(httpAuthenticationSummariesAtom, result);
-        return result;
+        const result = await rpc<GetHttpAuthenticationSummaryResponse[]>("cmd_get_http_authentication_summaries")
+        setNumResults(result.length)
+        jotaiStore.set(httpAuthenticationSummariesAtom, result)
+        return result
       } catch (err) {
         showErrorToast({
           id: "http-authentication-error",
           title: t("HTTP Authentication Error"),
-          message: err,
-        });
+          message: err
+        })
       }
-    },
-  });
+    }
+  })
 }

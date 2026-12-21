@@ -1,18 +1,19 @@
-import { isUpstreamProductUrl } from "../lib/productLinks";
-import type { CSSProperties } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
-import remarkGfm from "remark-gfm";
-import { ErrorBoundary } from "./ErrorBoundary";
-import { Prose } from "./Prose";
+import type { CSSProperties } from "react"
+import ReactMarkdown, { type Components } from "react-markdown"
+import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter"
+import remarkGfm from "remark-gfm"
+
+import { isUpstreamProductUrl } from "../lib/productLinks"
+import { ErrorBoundary } from "./ErrorBoundary"
+import { Prose } from "./Prose"
 
 interface Props {
-  children: string | null;
-  className?: string;
+  children: string | null
+  className?: string
 }
 
 export function Markdown({ children, className }: Props) {
-  if (children == null) return null;
+  if (children == null) return null
 
   return (
     <Prose className={className}>
@@ -22,7 +23,7 @@ export function Markdown({ children, className }: Props) {
         </ReactMarkdown>
       </ErrorBoundary>
     </Prose>
-  );
+  )
 }
 
 const prismTheme = {
@@ -67,33 +68,33 @@ const prismTheme = {
   important: { color: "var(--danger)", fontWeight: "bold" },
   italic: { fontStyle: "italic" },
   bold: { fontWeight: "bold" },
-  entity: { cursor: "help" },
-};
+  entity: { cursor: "help" }
+}
 
 const lineStyle: CSSProperties = {
   paddingRight: "1.5em",
   paddingLeft: "0",
-  opacity: 0.5,
-};
+  opacity: 0.5
+}
 
 const markdownComponents: Partial<Components> = {
   // Ensure links open in external browser by adding target="_blank"
   a: ({ href, children, ...rest }) => {
     if (href && !href.match(/https?:\/\//)) {
-      href = `http://${href}`;
+      href = `http://${href}`
     }
-    if (href && isUpstreamProductUrl(href)) return <span>{children}</span>;
+    if (href && isUpstreamProductUrl(href)) return <span>{children}</span>
     return (
       <a target="_blank" rel="noreferrer noopener" href={href} {...rest}>
         {children}
       </a>
-    );
+    )
   },
   code(props) {
-    const { children, className, ref, ...extraProps } = props;
-    extraProps.node = undefined;
+    const { children, className, ref, ...extraProps } = props
+    extraProps.node = undefined
 
-    const match = /language-(\w+)/.exec(className || "");
+    const match = /language-(\w+)/.exec(className || "")
     return match ? (
       <SyntaxHighlighter
         {...extraProps}
@@ -110,6 +111,6 @@ const markdownComponents: Partial<Components> = {
       <code {...extraProps} ref={ref} className={className}>
         {children}
       </code>
-    );
-  },
-};
+    )
+  }
+}

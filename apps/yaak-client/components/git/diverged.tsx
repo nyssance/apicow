@@ -1,38 +1,39 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { DivergedStrategy } from "@yaakapp-internal/git";
-import { InlineCode } from "@yaakapp-internal/ui";
-import { useState } from "react";
-import { showDialog } from "../../lib/dialog";
-import { DialogFooter } from "../core/Dialog";
-import { RadioCards } from "../core/RadioCards";
+import type { DivergedStrategy } from "@yaakapp-internal/git"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { InlineCode } from "@yaakapp-internal/ui"
+import { useState } from "react"
 
-type Resolution = "force_reset" | "merge";
+import { showDialog } from "../../lib/dialog"
+import { DialogFooter } from "../core/Dialog"
+import { RadioCards } from "../core/RadioCards"
+
+type Resolution = "force_reset" | "merge"
 
 const resolutionLabel: Record<Resolution, string> = {
   force_reset: "Force Pull",
-  merge: "Merge",
-};
+  merge: "Merge"
+}
 
 interface DivergedDialogProps {
-  remote: string;
-  branch: string;
-  onResult: (strategy: DivergedStrategy) => void;
-  onHide: () => void;
+  remote: string
+  branch: string
+  onResult: (strategy: DivergedStrategy) => void
+  onHide: () => void
 }
 
 function DivergedDialog({ remote, branch, onResult, onHide }: DivergedDialogProps) {
-  const [selected, setSelected] = useState<Resolution | null>(null);
+  const [selected, setSelected] = useState<Resolution | null>(null)
 
   const handleSubmit = () => {
-    if (selected == null) return;
-    onResult(selected);
-    onHide();
-  };
+    if (selected == null) return
+    onResult(selected)
+    onHide()
+  }
 
   const handleCancel = () => {
-    onResult("cancel");
-    onHide();
-  };
+    onResult("cancel")
+    onHide()
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -51,13 +52,13 @@ function DivergedDialog({ remote, branch, onResult, onHide }: DivergedDialogProp
           {
             value: "merge",
             label: t("Merge Commit"),
-            description: t("Combining local and remote changes into a single merge commit"),
+            description: t("Combining local and remote changes into a single merge commit")
           },
           {
             value: "force_reset",
             label: t("Force Pull"),
-            description: t("Discard local commits and reset to match the remote branch"),
-          },
+            description: t("Discard local commits and reset to match the remote branch")
+          }
         ]}
       />
       <DialogFooter
@@ -68,20 +69,20 @@ function DivergedDialog({ remote, branch, onResult, onHide }: DivergedDialogProp
             label: selected != null ? resolutionLabel[selected] : t("Select an option"),
             color: selected === "force_reset" ? "danger" : "primary",
             disabled: selected == null,
-            onClick: handleSubmit,
-          },
+            onClick: handleSubmit
+          }
         ]}
       />
     </div>
-  );
+  )
 }
 
 export async function promptDivergedStrategy({
   remote,
-  branch,
+  branch
 }: {
-  remote: string;
-  branch: string;
+  remote: string
+  branch: string
 }): Promise<DivergedStrategy> {
   return new Promise((resolve) => {
     showDialog({
@@ -94,8 +95,8 @@ export async function promptDivergedStrategy({
           remote,
           branch,
           onHide: hide,
-          onResult: resolve,
-        }),
-    });
-  });
+          onResult: resolve
+        })
+    })
+  })
 }

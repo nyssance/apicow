@@ -1,63 +1,59 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { Virtualizer } from "@tanstack/react-virtual";
-import { Banner, HStack, SplitLayout } from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import { format } from "date-fns";
-import type { ReactNode } from "react";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { useEventViewerKeyboard } from "../../hooks/useEventViewerKeyboard";
-import { CopyIconButton } from "../CopyIconButton";
-import { AutoScroller } from "./AutoScroller";
-import { Button } from "./Button";
-import { IconButton } from "./IconButton";
-import type { SelectProps } from "./Select";
-import { Select } from "./Select";
-import { Separator } from "./Separator";
+import type { Virtualizer } from "@tanstack/react-virtual"
+import { t } from "@yaakapp-internal/lib/i18n"
+import { Banner, HStack, SplitLayout } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { format } from "date-fns"
+import type { ReactNode } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
+
+import { useEventViewerKeyboard } from "../../hooks/useEventViewerKeyboard"
+import { CopyIconButton } from "../CopyIconButton"
+import { AutoScroller } from "./AutoScroller"
+import { Button } from "./Button"
+import { IconButton } from "./IconButton"
+import type { SelectProps } from "./Select"
+import { Select } from "./Select"
+import { Separator } from "./Separator"
 
 interface EventViewerProps<T> {
   /** Array of events to display */
-  events: T[];
+  events: T[]
 
   /** Get unique key for each event */
-  getEventKey: (event: T, index: number) => string;
+  getEventKey: (event: T, index: number) => string
 
   /** Render the event row - receives event, index, isActive, and onClick */
-  renderRow: (props: {
-    event: T;
-    index: number;
-    isActive: boolean;
-    onClick: () => void;
-  }) => ReactNode;
+  renderRow: (props: { event: T; index: number; isActive: boolean; onClick: () => void }) => ReactNode
 
   /** Render the detail pane for the selected event */
-  renderDetail?: (props: { event: T; index: number; onClose: () => void }) => ReactNode;
+  renderDetail?: (props: { event: T; index: number; onClose: () => void }) => ReactNode
 
   /** Optional header above the event list (e.g., connection status) */
-  header?: ReactNode;
+  header?: ReactNode
 
   /** Error message to display as a banner */
-  error?: string | null;
+  error?: string | null
 
   /** Key for SplitLayout state persistence */
-  splitLayoutStorageKey: string;
+  splitLayoutStorageKey: string
 
   /** Default ratio for the split (0.0 - 1.0) */
-  defaultRatio?: number;
+  defaultRatio?: number
 
   /** Enable keyboard navigation (arrow keys) */
-  enableKeyboardNav?: boolean;
+  enableKeyboardNav?: boolean
 
   /** Loading state */
-  isLoading?: boolean;
+  isLoading?: boolean
 
   /** Message to show while loading */
-  loadingMessage?: string;
+  loadingMessage?: string
 
   /** Message to show when no events */
-  emptyMessage?: string;
+  emptyMessage?: string
 
   /** Callback when active index changes (for controlled state in parent) */
-  onActiveIndexChange?: (index: number | null) => void;
+  onActiveIndexChange?: (index: number | null) => void
 }
 
 export function EventViewer<T>({
@@ -73,35 +69,31 @@ export function EventViewer<T>({
   isLoading = false,
   loadingMessage = "Loading events...",
   emptyMessage = "No events recorded",
-  onActiveIndexChange,
+  onActiveIndexChange
 }: EventViewerProps<T>) {
-  const [activeIndex, setActiveIndexInternal] = useState<number | null>(null);
-  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [activeIndex, setActiveIndexInternal] = useState<number | null>(null)
+  const [isPanelOpen, setIsPanelOpen] = useState(false)
 
   // Wrap setActiveIndex to notify parent
   const setActiveIndex = useCallback(
     (indexOrUpdater: number | null | ((prev: number | null) => number | null)) => {
       setActiveIndexInternal((prev) => {
-        const newIndex =
-          typeof indexOrUpdater === "function" ? indexOrUpdater(prev) : indexOrUpdater;
-        onActiveIndexChange?.(newIndex);
-        return newIndex;
-      });
+        const newIndex = typeof indexOrUpdater === "function" ? indexOrUpdater(prev) : indexOrUpdater
+        onActiveIndexChange?.(newIndex)
+        return newIndex
+      })
     },
-    [onActiveIndexChange],
-  );
-  const containerRef = useRef<HTMLDivElement>(null);
-  const virtualizerRef = useRef<Virtualizer<HTMLDivElement, Element> | null>(null);
+    [onActiveIndexChange]
+  )
+  const containerRef = useRef<HTMLDivElement>(null)
+  const virtualizerRef = useRef<Virtualizer<HTMLDivElement, Element> | null>(null)
 
-  const activeEvent = useMemo(
-    () => (activeIndex != null ? events[activeIndex] : null),
-    [activeIndex, events],
-  );
+  const activeEvent = useMemo(() => (activeIndex != null ? events[activeIndex] : null), [activeIndex, events])
 
   // Check if the event list container is focused
   const isContainerFocused = useCallback(() => {
-    return containerRef.current?.contains(document.activeElement) ?? false;
-  }, []);
+    return containerRef.current?.contains(document.activeElement) ?? false
+  }, [])
 
   // Keyboard navigation
   useEventViewerKeyboard({
@@ -112,40 +104,37 @@ export function EventViewer<T>({
     isContainerFocused,
     enabled: enableKeyboardNav,
     closePanel: () => setIsPanelOpen(false),
-    openPanel: () => setIsPanelOpen(true),
-  });
+    openPanel: () => setIsPanelOpen(true)
+  })
 
   // Handle virtualizer ready callback
-  const handleVirtualizerReady = useCallback(
-    (virtualizer: Virtualizer<HTMLDivElement, Element>) => {
-      virtualizerRef.current = virtualizer;
-    },
-    [],
-  );
+  const handleVirtualizerReady = useCallback((virtualizer: Virtualizer<HTMLDivElement, Element>) => {
+    virtualizerRef.current = virtualizer
+  }, [])
 
   // Handle row click - select and open panel, scroll into view
   const handleRowClick = useCallback(
     (index: number) => {
-      setActiveIndex(index);
-      setIsPanelOpen(true);
+      setActiveIndex(index)
+      setIsPanelOpen(true)
       // Scroll to ensure selected item is visible after panel opens
       requestAnimationFrame(() => {
-        virtualizerRef.current?.scrollToIndex(index, { align: "auto" });
-      });
+        virtualizerRef.current?.scrollToIndex(index, { align: "auto" })
+      })
     },
-    [setActiveIndex],
-  );
+    [setActiveIndex]
+  )
 
   const handleClose = useCallback(() => {
-    setIsPanelOpen(false);
-  }, []);
+    setIsPanelOpen(false)
+  }, [])
 
   if (isLoading) {
-    return <div className="p-3 text-text-subtlest italic">{loadingMessage}</div>;
+    return <div className="text-text-subtlest p-3 italic">{loadingMessage}</div>
   }
 
   if (events.length === 0 && !error) {
-    return <div className="p-3 text-text-subtlest italic">{emptyMessage}</div>;
+    return <div className="text-text-subtlest p-3 italic">{emptyMessage}</div>
   }
 
   return (
@@ -156,7 +145,7 @@ export function EventViewer<T>({
         defaultRatio={defaultRatio}
         minHeightPx={72}
         firstSlot={({ style }) => (
-          <div style={style} className="w-full h-full grid grid-rows-[auto_minmax(0,1fr)]">
+          <div style={style} className="grid h-full w-full grid-rows-[auto_minmax(0,1fr)]">
             {header ?? <span aria-hidden />}
             <AutoScroller
               data={events}
@@ -175,7 +164,7 @@ export function EventViewer<T>({
                     event,
                     index,
                     isActive: index === activeIndex,
-                    onClick: () => handleRowClick(index),
+                    onClick: () => handleRowClick(index)
                   })}
                 </div>
               )}
@@ -185,15 +174,15 @@ export function EventViewer<T>({
         secondSlot={
           activeEvent != null && renderDetail && isPanelOpen
             ? ({ style }) => (
-                <div style={style} className="grid grid-rows-[auto_minmax(0,1fr)] bg-surface">
-                  <div className="pb-3 px-2">
+                <div style={style} className="bg-surface grid grid-rows-[auto_minmax(0,1fr)]">
+                  <div className="px-2 pb-3">
                     <Separator />
                   </div>
                   <div className="mx-2 overflow-y-auto">
                     {renderDetail({
                       event: activeEvent,
                       index: activeIndex ?? 0,
-                      onClose: handleClose,
+                      onClose: handleClose
                     })}
                   </div>
                 </div>
@@ -202,59 +191,52 @@ export function EventViewer<T>({
         }
       />
     </div>
-  );
+  )
 }
 
 export type EventDetailAction =
   | {
-      type?: "button";
+      type?: "button"
       /** Unique key for React */
-      key: string;
+      key: string
       /** Button label */
-      label: string;
+      label: string
       /** Optional icon */
-      icon?: ReactNode;
+      icon?: ReactNode
       /** Click handler */
-      onClick: () => void;
+      onClick: () => void
     }
   | {
-      type: "select";
+      type: "select"
       /** Unique key for React */
-      key: string;
+      key: string
       /** Select label */
-      label: string;
+      label: string
       /** Selected value */
-      value: string;
+      value: string
       /** Select options */
-      options: SelectProps<string>["options"];
+      options: SelectProps<string>["options"]
       /** Change handler */
-      onChange: (value: string) => void;
-    };
+      onChange: (value: string) => void
+    }
 
 interface EventDetailHeaderProps {
-  title: string;
-  prefix?: ReactNode;
-  timestamp?: string;
-  actions?: EventDetailAction[];
-  copyText?: string | (() => Promise<string | null>);
-  onClose?: () => void;
+  title: string
+  prefix?: ReactNode
+  timestamp?: string
+  actions?: EventDetailAction[]
+  copyText?: string | (() => Promise<string | null>)
+  onClose?: () => void
 }
 
-export function EventDetailHeader({
-  title,
-  prefix,
-  timestamp,
-  actions,
-  copyText,
-  onClose,
-}: EventDetailHeaderProps) {
-  const formattedTime = timestamp ? format(new Date(`${timestamp}Z`), "HH:mm:ss.SSS") : null;
+export function EventDetailHeader({ title, prefix, timestamp, actions, copyText, onClose }: EventDetailHeaderProps) {
+  const formattedTime = timestamp ? format(new Date(`${timestamp}Z`), "HH:mm:ss.SSS") : null
 
   return (
-    <div className="flex items-center justify-between gap-2 mb-2 h-xs">
-      <HStack space={2} className="items-center min-w-0">
+    <div className="h-xs mb-2 flex items-center justify-between gap-2">
+      <HStack space={2} className="min-w-0 items-center">
         {prefix}
-        <h3 className="font-semibold select-auto cursor-auto truncate">{title}</h3>
+        <h3 className="cursor-auto truncate font-semibold select-auto">{title}</h3>
       </HStack>
       <HStack space={2} className="items-center">
         {actions?.map((action) =>
@@ -271,36 +253,22 @@ export function EventDetailHeader({
               />
             </div>
           ) : (
-            <Button
-              key={action.key}
-              type="button"
-              variant="border"
-              size="xs"
-              onClick={action.onClick}
-            >
+            <Button key={action.key} type="button" variant="border" size="xs" onClick={action.onClick}>
               {action.icon}
               {action.label}
             </Button>
-          ),
+          )
         )}
         {copyText != null && (
-          <CopyIconButton
-            text={copyText}
-            size="xs"
-            title={t("Copy")}
-            variant="border"
-            iconSize="sm"
-          />
+          <CopyIconButton text={copyText} size="xs" title={t("Copy")} variant="border" iconSize="sm" />
         )}
-        {formattedTime && (
-          <span className="text-text-subtlest font-mono text-editor ml-2">{formattedTime}</span>
-        )}
+        {formattedTime && <span className="text-text-subtlest text-editor ml-2 font-mono">{formattedTime}</span>}
         {onClose != null && (
           <div
             className={classNames(
               copyText != null ||
                 formattedTime ||
-                ((actions ?? []).length > 0 && "border-l border-l-surface-highlight ml-2 pl-3"),
+                ((actions ?? []).length > 0 && "border-l-surface-highlight ml-2 border-l pl-3")
             )}
           >
             <IconButton
@@ -315,5 +283,5 @@ export function EventDetailHeader({
         )}
       </HStack>
     </div>
-  );
+  )
 }

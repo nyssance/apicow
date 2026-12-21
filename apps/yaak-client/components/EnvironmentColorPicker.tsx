@@ -1,24 +1,25 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { useState } from "react";
-import { ColorIndicator } from "./ColorIndicator";
-import { Banner } from "@yaakapp-internal/ui";
-import { Button } from "./core/Button";
-import { ColorPickerWithThemeColors } from "./core/ColorPicker";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { Banner } from "@yaakapp-internal/ui"
+import { useState } from "react"
+
+import { ColorIndicator } from "./ColorIndicator"
+import { Button } from "./core/Button"
+import { ColorPickerWithThemeColors } from "./core/ColorPicker"
 
 export function EnvironmentColorPicker({
   color: defaultColor,
-  onChange,
+  onChange
 }: {
-  color: string | null;
-  onChange: (color: string | null) => void;
+  color: string | null
+  onChange: (color: string | null) => void
 }) {
-  const [color, setColor] = useState<string | null>(defaultColor);
+  const [color, setColor] = useState<string | null>(defaultColor)
   return (
     <form
-      className="flex flex-col items-stretch gap-5 pb-2 w-full"
+      className="flex w-full flex-col items-stretch gap-5 pb-2"
       onSubmit={(e) => {
-        e.preventDefault();
-        onChange(color);
+        e.preventDefault()
+        onChange(color)
       }}
     >
       <Banner color="secondary">
@@ -30,5 +31,5 @@ export function EnvironmentColorPicker({
         {t("Save")}
       </Button>
     </form>
-  );
+  )
 }

@@ -84,7 +84,7 @@ lezer-generator components/core/Editor/<LANG>/<LANG>.grammar > components/core/E
 
 ## Linting and Formatting
 
-This repo uses [Vite+](https://vite.dev/guide/vite-plus) for linting (oxlint) and formatting (oxfmt).
+This repo uses [Vite+](https://vite.dev/guide/vite-plus) for linting (oxlint) and `bun fmt` for formatting.
 
 - Lint the entire repo:
 
@@ -95,7 +95,7 @@ npm run lint
 - Format code:
 
 ```sh
-npm run format
+bun fmt
 ```
 
 Notes:

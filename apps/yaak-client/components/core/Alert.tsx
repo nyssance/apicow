@@ -1,11 +1,12 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { HStack, VStack } from "@yaakapp-internal/ui";
-import type { ReactNode } from "react";
-import { Button } from "./Button";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { HStack, VStack } from "@yaakapp-internal/ui"
+import type { ReactNode } from "react"
+
+import { Button } from "./Button"
 
 export interface AlertProps {
-  onHide: () => void;
-  body: ReactNode;
+  onHide: () => void
+  body: ReactNode
 }
 
 export function Alert({ onHide, body }: AlertProps) {
@@ -18,5 +19,5 @@ export function Alert({ onHide, body }: AlertProps) {
         </Button>
       </HStack>
     </VStack>
-  );
+  )
 }

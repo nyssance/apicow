@@ -475,7 +475,7 @@ export type HttpHeader = { name: string, value: string, };
 
 export type HttpRequestAction = { label: string, icon?: Icon, };
 
-export type Icon = "alert_triangle" | "check" | "check_circle" | "chevron_down" | "copy" | "info" | "pin" | "search" | "trash" | "_unknown";
+export type Icon = "alert_triangle" | "check" | "check_circle" | "chevron_down" | "copy" | "info" | "pin" | "search" | "send_horizontal" | "trash" | "_unknown";
 
 /**
  * Transport descriptor; plugins see a scoped ImportFiles API, not this representation.

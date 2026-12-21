@@ -1,18 +1,19 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { ReactNode } from "react";
-import { useMemo } from "react";
-import type { UseStoredValue } from "../hooks/useStoredValue";
-import { CountBadge } from "./CountBadge";
-import { DetailsBanner } from "./DetailsBanner";
-import { KeyValueRow, type KeyValueRowProps, KeyValueRows } from "./KeyValueRow";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { ReactNode } from "react"
+import { useMemo } from "react"
+
+import type { UseStoredValue } from "../hooks/useStoredValue"
+import { CountBadge } from "./CountBadge"
+import { DetailsBanner } from "./DetailsBanner"
+import { KeyValueRow, type KeyValueRowProps, KeyValueRows } from "./KeyValueRow"
 
 export interface HeadersTableProps {
-  title: ReactNode;
-  headers: { name: string; value: string }[];
-  labelColor?: KeyValueRowProps["labelColor"];
-  defaultOpen?: boolean;
-  storageKey?: string;
-  useStoredValue?: UseStoredValue;
+  title: ReactNode
+  headers: { name: string; value: string }[]
+  labelColor?: KeyValueRowProps["labelColor"]
+  defaultOpen?: boolean
+  storageKey?: string
+  useStoredValue?: UseStoredValue
 }
 
 export function HeadersTable({
@@ -21,15 +22,12 @@ export function HeadersTable({
   labelColor,
   defaultOpen,
   storageKey,
-  useStoredValue,
+  useStoredValue
 }: HeadersTableProps) {
   const sortedHeaders = useMemo(
-    () =>
-      [...headers].sort((a, b) =>
-        a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()),
-      ),
-    [headers],
-  );
+    () => [...headers].sort((a, b) => a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase())),
+    [headers]
+  )
 
   return (
     <DetailsBanner
@@ -55,5 +53,5 @@ export function HeadersTable({
         </KeyValueRows>
       )}
     </DetailsBanner>
-  );
+  )
 }

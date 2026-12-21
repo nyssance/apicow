@@ -19,13 +19,7 @@ hyper-util = { version = "0.1", default-features = false, features = ["client-le
 log = { workspace = true }
 mime_guess = "2"
 native-tls = { version = "0.2", features = ["alpn"] }
-reqwest = { workspace = true, features = [
-  "rustls-no-provider",
-  "native-tls",
-  "socks",
-  "http2",
-  "stream",
-] }
+reqwest = { workspace = true, features = ["rustls-no-provider", "native-tls", "socks", "http2", "stream"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

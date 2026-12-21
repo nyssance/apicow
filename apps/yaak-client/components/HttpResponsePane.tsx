@@ -1,95 +1,90 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import type { HttpResponse, HttpResponseEvent } from "@yaakapp-internal/models";
+import { t } from "@yaakapp-internal/lib/i18n"
+import type { HttpResponse, HttpResponseEvent } from "@yaakapp-internal/models"
 import {
+  AudioViewer,
   Banner,
-  HStack,
-  Icon,
-  LoadingIcon,
-  VStack,
   CountBadge,
+  CsvViewer,
+  HStack,
   HttpResponseDurationTag,
   HttpStatusTag,
-  SizeTag,
-  Tooltip,
-  AudioViewer,
-  CsvViewer,
+  Icon,
   ImageViewer,
+  LoadingIcon,
+  SizeTag,
   SvgViewer,
+  Tooltip,
   VideoViewer,
-} from "@yaakapp-internal/ui";
-import classNames from "classnames";
-import type { ComponentType, CSSProperties } from "react";
-import { lazy, Suspense, useMemo } from "react";
-import { useCancelHttpResponse } from "../hooks/useCancelHttpResponse";
-import { useCopyHttpResponse } from "../hooks/useCopyHttpResponse";
-import { useHttpResponseEvents } from "../hooks/useHttpResponseEvents";
-import { usePinnedHttpResponse } from "../hooks/usePinnedHttpResponse";
-import { useResponseBodyBytes, useResponseBodyText } from "../hooks/useResponseBodyText";
-import { useResponseBodyUrl } from "../hooks/useResponseBodyUrl";
-import { useResponseViewMode } from "../hooks/useResponseViewMode";
-import { useSaveResponse } from "../hooks/useSaveResponse";
-import { useTimelineViewMode } from "../hooks/useTimelineViewMode";
-import { getMimeTypeFromContentType } from "../lib/contentType";
-import { getContentTypeFromHeaders, getCookieCounts } from "../lib/model_util";
-import { ConfirmLargeResponse } from "./ConfirmLargeResponse";
-import { ConfirmLargeResponseRequest } from "./ConfirmLargeResponseRequest";
-import { Button } from "./core/Button";
-import { HotkeyList } from "./core/HotkeyList";
-import { PillButton } from "./core/PillButton";
-import type { TabItem } from "./core/Tabs/Tabs";
-import { TabContent, Tabs } from "./core/Tabs/Tabs";
-import { EmptyStateText } from "./EmptyStateText";
-import { ErrorBoundary } from "./ErrorBoundary";
-import { HttpResponseTimeline } from "./HttpResponseTimeline";
-import { RecentHttpResponsesDropdown } from "./RecentHttpResponsesDropdown";
-import { RequestBodyViewer } from "./RequestBodyViewer";
-import { ResponseCookies } from "./ResponseCookies";
-import { ResponseHeaders } from "./ResponseHeaders";
-import { EventStreamViewer } from "./responseViewers/EventStreamViewer";
-import { HTMLOrTextViewer } from "./responseViewers/HTMLOrTextViewer";
-import { MultipartViewer } from "./responseViewers/MultipartViewer";
+  VStack
+} from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import type { ComponentType, CSSProperties } from "react"
+import { lazy, Suspense, useMemo } from "react"
 
-const PdfViewer = lazy(() =>
-  import("./responseViewers/PdfViewer").then((m) => ({ default: m.PdfViewer })),
-);
+import { useCancelHttpResponse } from "../hooks/useCancelHttpResponse"
+import { useCopyHttpResponse } from "../hooks/useCopyHttpResponse"
+import { useHttpResponseEvents } from "../hooks/useHttpResponseEvents"
+import { usePinnedHttpResponse } from "../hooks/usePinnedHttpResponse"
+import { useResponseBodyBytes, useResponseBodyText } from "../hooks/useResponseBodyText"
+import { useResponseBodyUrl } from "../hooks/useResponseBodyUrl"
+import { useResponseViewMode } from "../hooks/useResponseViewMode"
+import { useSaveResponse } from "../hooks/useSaveResponse"
+import { useTimelineViewMode } from "../hooks/useTimelineViewMode"
+import { getMimeTypeFromContentType } from "../lib/contentType"
+import { getContentTypeFromHeaders, getCookieCounts } from "../lib/model_util"
+import { ConfirmLargeResponse } from "./ConfirmLargeResponse"
+import { ConfirmLargeResponseRequest } from "./ConfirmLargeResponseRequest"
+import { Button } from "./core/Button"
+import { HotkeyList } from "./core/HotkeyList"
+import { PillButton } from "./core/PillButton"
+import type { TabItem } from "./core/Tabs/Tabs"
+import { TabContent, Tabs } from "./core/Tabs/Tabs"
+import { EmptyStateText } from "./EmptyStateText"
+import { ErrorBoundary } from "./ErrorBoundary"
+import { HttpResponseTimeline } from "./HttpResponseTimeline"
+import { RecentHttpResponsesDropdown } from "./RecentHttpResponsesDropdown"
+import { RequestBodyViewer } from "./RequestBodyViewer"
+import { ResponseCookies } from "./ResponseCookies"
+import { ResponseHeaders } from "./ResponseHeaders"
+import { EventStreamViewer } from "./responseViewers/EventStreamViewer"
+import { HTMLOrTextViewer } from "./responseViewers/HTMLOrTextViewer"
+import { MultipartViewer } from "./responseViewers/MultipartViewer"
+
+const PdfViewer = lazy(() => import("./responseViewers/PdfViewer").then((m) => ({ default: m.PdfViewer })))
 
 interface Props {
-  style?: CSSProperties;
-  className?: string;
-  activeRequestId: string;
+  style?: CSSProperties
+  className?: string
+  activeRequestId: string
 }
 
-const TAB_BODY = "body";
-const TAB_REQUEST = "request";
-const TAB_HEADERS = "headers";
-const TAB_COOKIES = "cookies";
-const TAB_TIMELINE = "timeline";
+const TAB_BODY = "body"
+const TAB_REQUEST = "request"
+const TAB_HEADERS = "headers"
+const TAB_COOKIES = "cookies"
+const TAB_TIMELINE = "timeline"
 
-export type TimelineViewMode = "timeline" | "text";
+export type TimelineViewMode = "timeline" | "text"
 
 interface RedirectDropWarning {
-  droppedBodyCount: number;
-  droppedHeaders: string[];
+  droppedBodyCount: number
+  droppedHeaders: string[]
 }
 
 export function HttpResponsePane({ style, className, activeRequestId }: Props) {
-  const { activeResponse, setPinnedResponseId, responses } = usePinnedHttpResponse(activeRequestId);
-  const [viewMode, setViewMode] = useResponseViewMode(activeResponse?.requestId);
-  const [timelineViewMode, setTimelineViewMode] = useTimelineViewMode();
-  const contentType = getContentTypeFromHeaders(activeResponse?.headers ?? null);
-  const mimeType = contentType == null ? null : getMimeTypeFromContentType(contentType).essence;
+  const { activeResponse, setPinnedResponseId, responses } = usePinnedHttpResponse(activeRequestId)
+  const [viewMode, setViewMode] = useResponseViewMode(activeResponse?.requestId)
+  const [timelineViewMode, setTimelineViewMode] = useTimelineViewMode()
+  const contentType = getContentTypeFromHeaders(activeResponse?.headers ?? null)
+  const mimeType = contentType == null ? null : getMimeTypeFromContentType(contentType).essence
 
-  const responseEvents = useHttpResponseEvents(activeResponse);
-  const redirectDropWarning = useMemo(
-    () => getRedirectDropWarning(responseEvents.data),
-    [responseEvents.data],
-  );
-  const shouldShowRedirectDropWarning =
-    activeResponse?.state === "closed" && redirectDropWarning != null;
+  const responseEvents = useHttpResponseEvents(activeResponse)
+  const redirectDropWarning = useMemo(() => getRedirectDropWarning(responseEvents.data), [responseEvents.data])
+  const shouldShowRedirectDropWarning = activeResponse?.state === "closed" && redirectDropWarning != null
 
-  const cookieCounts = useMemo(() => getCookieCounts(responseEvents.data), [responseEvents.data]);
-  const saveResponse = useSaveResponse(activeResponse ?? null);
-  const copyResponse = useCopyHttpResponse(activeResponse ?? null);
+  const cookieCounts = useMemo(() => getCookieCounts(responseEvents.data), [responseEvents.data])
+  const saveResponse = useSaveResponse(activeResponse ?? null)
+  const copyResponse = useCopyHttpResponse(activeResponse ?? null)
 
   const tabs = useMemo<TabItem[]>(
     () => [
@@ -103,7 +98,7 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
             { label: t("Response"), value: "pretty" },
             ...(mimeType?.startsWith("image")
               ? []
-              : [{ label: t("Response (Raw)"), shortLabel: t("Raw"), value: "raw" }]),
+              : [{ label: t("Response (Raw)"), shortLabel: t("Raw"), value: "raw" }])
           ],
           itemsAfter: [
             {
@@ -111,23 +106,22 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
               onSelect: saveResponse.mutate,
               leftSlot: <Icon icon="save" />,
               hidden: activeResponse == null || !!activeResponse.error,
-              disabled: activeResponse?.state !== "closed" && (activeResponse?.status ?? 0) >= 100,
+              disabled: activeResponse?.state !== "closed" && (activeResponse?.status ?? 0) >= 100
             },
             {
               label: t("Copy Body"),
               onSelect: copyResponse.mutate,
               leftSlot: <Icon icon="copy" />,
               hidden: activeResponse == null || !!activeResponse.error,
-              disabled: activeResponse?.state !== "closed" && (activeResponse?.status ?? 0) >= 100,
-            },
-          ],
-        },
+              disabled: activeResponse?.state !== "closed" && (activeResponse?.status ?? 0) >= 100
+            }
+          ]
+        }
       },
       {
         value: TAB_REQUEST,
         label: t("Request"),
-        rightSlot:
-          (activeResponse?.requestContentLength ?? 0) > 0 ? <CountBadge count={true} /> : null,
+        rightSlot: (activeResponse?.requestContentLength ?? 0) > 0 ? <CountBadge count={true} /> : null
       },
       {
         value: TAB_HEADERS,
@@ -138,7 +132,7 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
             count2={activeResponse?.headers.length ?? 0}
             showZero
           />
-        ),
+        )
       },
       {
         value: TAB_COOKIES,
@@ -146,7 +140,7 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
         rightSlot:
           cookieCounts.sent > 0 || cookieCounts.received > 0 ? (
             <CountBadge count={cookieCounts.sent} count2={cookieCounts.received} showZero />
-          ) : null,
+          ) : null
       },
       {
         value: TAB_TIMELINE,
@@ -156,10 +150,10 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
           onChange: (v) => setTimelineViewMode((v as TimelineViewMode) ?? "timeline"),
           items: [
             { label: t("Timeline"), value: "timeline" },
-            { label: t("Timeline (Text)"), shortLabel: t("Timeline"), value: "text" },
-          ],
-        },
-      },
+            { label: t("Timeline (Text)"), shortLabel: t("Timeline"), value: "text" }
+          ]
+        }
+      }
     ],
     [
       activeResponse?.headers,
@@ -178,11 +172,11 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
       setViewMode,
       viewMode,
       timelineViewMode,
-      setTimelineViewMode,
-    ],
-  );
+      setTimelineViewMode
+    ]
+  )
 
-  const cancel = useCancelHttpResponse(activeResponse?.id ?? null);
+  const cancel = useCancelHttpResponse(activeResponse?.id ?? null)
 
   return (
     <div
@@ -190,20 +184,20 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
       className={classNames(
         className,
         "x-theme-responsePane",
-        "max-h-full h-full",
-        "bg-surface rounded-md border border-border-subtle overflow-hidden",
-        "relative",
+        "h-full max-h-full",
+        "bg-surface border-border-subtle overflow-hidden rounded-md border",
+        "relative"
       )}
     >
       {activeResponse == null ? (
         <HotkeyList hotkeys={["request.send", "model.create", "sidebar.focus", "url_bar.focus"]} />
       ) : (
-        <div className="h-full w-full grid grid-rows-[auto_minmax(0,1fr)] grid-cols-1">
+        <div className="grid h-full w-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
           <HStack
             className={classNames(
               "text-text-subtle w-full shrink-0",
               // Remove a bit of space because the tabs have lots too
-              "-mb-1.5",
+              "-mb-1.5"
             )}
           >
             {activeResponse && (
@@ -211,7 +205,7 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
                 className={classNames(
                   "grid grid-cols-[auto_minmax(4rem,1fr)_auto]",
                   "cursor-default select-none",
-                  "whitespace-nowrap w-full pl-3 overflow-x-auto font-mono text-sm hide-scrollbars",
+                  "hide-scrollbars w-full overflow-x-auto pl-3 font-mono text-sm whitespace-nowrap"
                 )}
               >
                 <HStack space={2} className="w-full shrink-0">
@@ -228,27 +222,21 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
                 {shouldShowRedirectDropWarning ? (
                   <Tooltip
                     tabIndex={0}
-                    className="my-auto pl-3 shrink-0 max-w-full justify-self-end overflow-hidden"
+                    className="my-auto max-w-full shrink-0 justify-self-end overflow-hidden pl-3"
                     content={
                       <VStack alignItems="start" space={1} className="text-xs">
-                        <span className="font-medium text-warning">
-                          {t("Redirect changed this request")}
-                        </span>
+                        <span className="text-warning font-medium">{t("Redirect changed this request")}</span>
                         {redirectDropWarning.droppedBodyCount > 0 && (
                           <span>
                             {t("Body dropped on")}
                             {redirectDropWarning.droppedBodyCount}{" "}
-                            {redirectDropWarning.droppedBodyCount === 1
-                              ? t("redirect hop")
-                              : t("redirect hops")}
+                            {redirectDropWarning.droppedBodyCount === 1 ? t("redirect hop") : t("redirect hops")}
                           </span>
                         )}
                         {redirectDropWarning.droppedHeaders.length > 0 && (
                           <span>
                             {t("Headers dropped:")}{" "}
-                            <span className="font-mono">
-                              {redirectDropWarning.droppedHeaders.join(", ")}
-                            </span>
+                            <span className="font-mono">{redirectDropWarning.droppedHeaders.join(", ")}</span>
                           </span>
                         )}
                         <span className="text-text-subtle">{t("See Timeline for details.")}</span>
@@ -258,20 +246,18 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
                     <span className="inline-flex min-w-0">
                       <PillButton
                         color="warning"
-                        className="font-sans text-sm shrink! max-w-full"
+                        className="max-w-full shrink! font-sans text-sm"
                         innerClassName="flex items-center"
                         leftSlot={<Icon icon="alert_triangle" size="xs" color="warning" />}
                       >
-                        <span className="truncate">
-                          {getRedirectWarningLabel(redirectDropWarning)}
-                        </span>
+                        <span className="truncate">{getRedirectWarningLabel(redirectDropWarning)}</span>
                       </PillButton>
                     </span>
                   </Tooltip>
                 ) : (
                   <span />
                 )}
-                <div className="justify-self-end shrink-0">
+                <div className="shrink-0 justify-self-end">
                   <RecentHttpResponsesDropdown
                     responses={responses}
                     activeResponse={activeResponse}
@@ -282,7 +268,7 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
             )}
           </HStack>
 
-          <div className="overflow-hidden flex flex-col min-h-0">
+          <div className="flex min-h-0 flex-col overflow-hidden">
             {activeResponse?.error && (
               <Banner color="danger" className="mx-3 mt-1 shrink-0">
                 {activeResponse.error}
@@ -292,7 +278,7 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
             <Tabs
               tabs={tabs}
               label={t("Response")}
-              className="ml-3 mr-3 mb-3 min-h-0 flex-1"
+              className="mr-3 mb-3 ml-3 min-h-0 flex-1"
               tabListClassName="mt-0.5 -mb-1.5"
               storageKey="http_response_tabs"
               activeTabKey={activeRequestId}
@@ -313,8 +299,7 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
                             </Button>
                           </VStack>
                         </EmptyStateText>
-                      ) : activeResponse.state === "closed" &&
-                        (activeResponse.contentLength ?? 0) === 0 ? (
+                      ) : activeResponse.state === "closed" && (activeResponse.contentLength ?? 0) === 0 ? (
                         <EmptyStateText>{t("Empty")}</EmptyStateText>
                       ) : mimeType?.match(/^text\/event-stream/i) && viewMode === "pretty" ? (
                         <EventStreamViewer response={activeResponse} />
@@ -362,108 +347,106 @@ export function HttpResponsePane({ style, className, activeRequestId }: Props) {
         </div>
       )}
     </div>
-  );
+  )
 }
 
-function getRedirectDropWarning(
-  events: HttpResponseEvent[] | undefined,
-): RedirectDropWarning | null {
-  if (events == null || events.length === 0) return null;
+function getRedirectDropWarning(events: HttpResponseEvent[] | undefined): RedirectDropWarning | null {
+  if (events == null || events.length === 0) return null
 
-  let droppedBodyCount = 0;
-  const droppedHeaders = new Set<string>();
+  let droppedBodyCount = 0
+  const droppedHeaders = new Set<string>()
   for (const e of events) {
-    const event = e.event;
+    const event = e.event
     if (event.type !== "redirect") {
-      continue;
+      continue
     }
 
     if (event.dropped_body) {
-      droppedBodyCount += 1;
+      droppedBodyCount += 1
     }
     for (const headerName of event.dropped_headers ?? []) {
-      pushHeaderName(droppedHeaders, headerName);
+      pushHeaderName(droppedHeaders, headerName)
     }
   }
 
   if (droppedBodyCount === 0 && droppedHeaders.size === 0) {
-    return null;
+    return null
   }
 
   return {
     droppedBodyCount,
-    droppedHeaders: Array.from(droppedHeaders).sort(),
-  };
+    droppedHeaders: Array.from(droppedHeaders).sort()
+  }
 }
 
 function pushHeaderName(headers: Set<string>, headerName: string): void {
-  const existing = Array.from(headers).find((h) => h.toLowerCase() === headerName.toLowerCase());
+  const existing = Array.from(headers).find((h) => h.toLowerCase() === headerName.toLowerCase())
   if (existing == null) {
-    headers.add(headerName);
+    headers.add(headerName)
   }
 }
 
 function getRedirectWarningLabel(warning: RedirectDropWarning): string {
   if (warning.droppedBodyCount > 0 && warning.droppedHeaders.length > 0) {
-    return "Dropped body and headers";
+    return "Dropped body and headers"
   }
   if (warning.droppedBodyCount > 0) {
-    return "Dropped body";
+    return "Dropped body"
   }
-  return "Dropped headers";
+  return "Dropped headers"
 }
 
 function EnsureCompleteResponse({
   response,
-  Component,
+  Component
 }: {
-  response: HttpResponse;
-  Component: ComponentType<{ bodyUrl: string }>;
+  response: HttpResponse
+  Component: ComponentType<{ bodyUrl: string }>
 }) {
   // Wait until the response has been fully-downloaded before asking for it
-  const complete = response.state === "closed";
-  const bodyUrl = useResponseBodyUrl(complete ? response : null);
+  const complete = response.state === "closed"
+  const bodyUrl = useResponseBodyUrl(complete ? response : null)
 
   if (!complete || bodyUrl.isPending) {
     return (
       <EmptyStateText>
         <LoadingIcon />
       </EmptyStateText>
-    );
+    )
   }
 
   if (bodyUrl.error) {
-    return <Banner color="danger">{String(bodyUrl.error)}</Banner>;
+    return <Banner color="danger">{String(bodyUrl.error)}</Banner>
   }
 
   if (bodyUrl.data == null) {
-    return <div>{t("Empty response body")}</div>;
+    return <div>{t("Empty response body")}</div>
   }
 
-  return <Component bodyUrl={bodyUrl.data} />;
+  return <Component bodyUrl={bodyUrl.data} />
 }
 
 function HttpSvgViewer({ response }: { response: HttpResponse }) {
-  const body = useResponseBodyText({ response, filter: null });
+  const body = useResponseBodyText({ response, filter: null })
 
-  if (!body.data) return null;
+  if (!body.data) return null
 
-  return <SvgViewer text={body.data} />;
+  return <SvgViewer text={body.data} />
 }
 
 function HttpCsvViewer({ response, className }: { response: HttpResponse; className?: string }) {
-  const body = useResponseBodyText({ response, filter: null });
+  const body = useResponseBodyText({ response, filter: null })
 
-  return <CsvViewer text={body.data ?? null} className={className} />;
+  return <CsvViewer text={body.data ?? null} className={className} />
 }
 
 function HttpMultipartViewer({ response }: { response: HttpResponse }) {
-  const body = useResponseBodyBytes({ response });
+  const body = useResponseBodyBytes({ response })
 
-  if (body.data == null) return null;
+  if (body.data == null) return null
 
-  const contentTypeHeader = getContentTypeFromHeaders(response.headers);
-  const boundary = contentTypeHeader?.split("boundary=")[1] ?? "unknown";
+  const contentTypeHeader = getContentTypeFromHeaders(response.headers)
+  const boundary = contentTypeHeader?.split("boundary=")[1] ?? "unknown"
 
-  return <MultipartViewer data={body.data} boundary={boundary} idPrefix={response.id} />;
+  return <MultipartViewer data={body.data} boundary={boundary} idPrefix={response.id} />
 }

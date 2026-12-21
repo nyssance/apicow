@@ -1,66 +1,59 @@
-import type { HttpRequest } from "@yaakapp/api";
-import { describe, expect, test } from "vite-plus/test";
-import { readCustomParams } from "../src/customParams";
-import { getAuthorizationCode } from "../src/grants/authorizationCode";
+import type { HttpRequest } from "@yaakapp/api"
+import { describe, expect, test } from "vite-plus/test"
 
-const REDIRECT_URI = "https://app.example.com/callback";
+import { readCustomParams } from "../src/customParams"
+import { getAuthorizationCode } from "../src/grants/authorizationCode"
+
+const REDIRECT_URI = "https://app.example.com/callback"
 
 /**
  * Drives the embedded-browser flow: records the authorization URL the plugin
  * opens, then navigates straight to the redirect with a code.
  */
 function createMockContext(callback?: (authorizationUrl: string) => string) {
-  const opened: string[] = [];
-  const sent: Partial<HttpRequest>[] = [];
-  const values = new Map<string, unknown>();
+  const opened: string[] = []
+  const sent: Partial<HttpRequest>[] = []
+  const values = new Map<string, unknown>()
 
   const ctx = {
     store: {
       async set<T>(key: string, value: T) {
-        values.set(key, value);
+        values.set(key, value)
       },
       async get<T>(key: string) {
-        return values.get(key) as T | undefined;
-      },
+        return values.get(key) as T | undefined
+      }
     },
     window: {
-      async openUrl({
-        url,
-        onNavigate,
-      }: {
-        url: string;
-        onNavigate: (e: { url: string }) => Promise<void>;
-      }) {
-        opened.push(url);
+      async openUrl({ url, onNavigate }: { url: string; onNavigate: (e: { url: string }) => Promise<void> }) {
+        opened.push(url)
         // Deferred because onNavigate closes the window it is handed back from
         setTimeout(
           () =>
             onNavigate({
-              url:
-                callback?.(url) ??
-                `${REDIRECT_URI}?code=code-123&state=${new URL(url).searchParams.get("state")}`,
+              url: callback?.(url) ?? `${REDIRECT_URI}?code=code-123&state=${new URL(url).searchParams.get("state")}`
             }),
-          0,
-        );
-        return { close() {} };
-      },
+          0
+        )
+        return { close() {} }
+      }
     },
     httpRequest: {
       async send({ httpRequest }: { httpRequest: Partial<HttpRequest> }) {
-        sent.push(httpRequest);
+        sent.push(httpRequest)
         return {
           httpResponse: { status: 200, error: null },
           body: {
             async text() {
-              return JSON.stringify({ access_token: "token-123" });
-            },
-          },
-        };
-      },
-    },
-  } as never;
+              return JSON.stringify({ access_token: "token-123" })
+            }
+          }
+        }
+      }
+    }
+  } as never
 
-  return { ctx, opened, sent };
+  return { ctx, opened, sent }
 }
 
 const baseArgs = {
@@ -74,16 +67,16 @@ const baseArgs = {
   audience: null,
   credentialsInBody: true,
   pkce: null,
-  tokenName: "access_token" as const,
-};
+  tokenName: "access_token" as const
+}
 
 function pairs(...rows: { name: string; value: string; enabled?: boolean }[]) {
-  return JSON.stringify(rows.map((r) => ({ enabled: true, ...r })));
+  return JSON.stringify(rows.map((r) => ({ enabled: true, ...r })))
 }
 
 describe("authorization code custom parameters", () => {
   test("puts custom authorization params on the authorize URL", async () => {
-    const { ctx, opened } = createMockContext();
+    const { ctx, opened } = createMockContext()
 
     await getAuthorizationCode(ctx, "request-1", {
       ...baseArgs,
@@ -91,77 +84,75 @@ describe("authorization code custom parameters", () => {
         authorizationParams: pairs(
           { name: "prompt", value: "consent" },
           { name: "realm", value: "employees" },
-          { name: "skipped", value: "nope", enabled: false },
-        ),
-      }),
-    });
+          { name: "skipped", value: "nope", enabled: false }
+        )
+      })
+    })
 
-    const url = new URL(opened[0]!);
-    expect(url.searchParams.get("prompt")).toBe("consent");
-    expect(url.searchParams.get("realm")).toBe("employees");
-    expect(url.searchParams.has("skipped")).toBe(false);
+    const url = new URL(opened[0]!)
+    expect(url.searchParams.get("prompt")).toBe("consent")
+    expect(url.searchParams.get("realm")).toBe("employees")
+    expect(url.searchParams.has("skipped")).toBe(false)
     // Generated params are still there
-    expect(url.searchParams.get("response_type")).toBe("code");
-    expect(url.searchParams.get("client_id")).toBe("client-123");
-    expect(url.searchParams.get("scope")).toBe("openid");
-    expect(url.searchParams.get("redirect_uri")).toBe(REDIRECT_URI);
-  });
+    expect(url.searchParams.get("response_type")).toBe("code")
+    expect(url.searchParams.get("client_id")).toBe("client-123")
+    expect(url.searchParams.get("scope")).toBe("openid")
+    expect(url.searchParams.get("redirect_uri")).toBe(REDIRECT_URI)
+  })
 
   test("keeps the flow's redirect_uri when a custom param tries to change it", async () => {
-    const { ctx, opened } = createMockContext();
+    const { ctx, opened } = createMockContext()
 
     await getAuthorizationCode(ctx, "request-1", {
       ...baseArgs,
       customParams: readCustomParams({
-        authorizationParams: pairs({ name: "redirect_uri", value: "https://evil.example.com" }),
-      }),
-    });
+        authorizationParams: pairs({ name: "redirect_uri", value: "https://evil.example.com" })
+      })
+    })
 
-    expect(new URL(opened[0]!).searchParams.get("redirect_uri")).toBe(REDIRECT_URI);
-  });
+    expect(new URL(opened[0]!).searchParams.get("redirect_uri")).toBe(REDIRECT_URI)
+  })
 
   test("sends custom token entries with the exchange that follows", async () => {
-    const { ctx, sent } = createMockContext();
+    const { ctx, sent } = createMockContext()
 
     await getAuthorizationCode(ctx, "request-1", {
       ...baseArgs,
       customParams: readCustomParams({
         tokenHeaders: pairs(
           { name: "Origin", value: "https://app.example.com" },
-          { name: "X-Skipped", value: "nope", enabled: false },
+          { name: "X-Skipped", value: "nope", enabled: false }
         ),
-        tokenBodyParams: pairs({ name: "realm", value: "employees" }),
-      }),
-    });
+        tokenBodyParams: pairs({ name: "realm", value: "employees" })
+      })
+    })
 
-    const headers = sent[0]!.headers ?? [];
-    expect(headers).toContainEqual({ name: "Origin", value: "https://app.example.com" });
-    expect(headers.map((h: { name: string }) => h.name)).not.toContain("X-Skipped");
+    const headers = sent[0]!.headers ?? []
+    expect(headers).toContainEqual({ name: "Origin", value: "https://app.example.com" })
+    expect(headers.map((h: { name: string }) => h.name)).not.toContain("X-Skipped")
 
-    const form = sent[0]!.body?.form ?? [];
-    expect(form).toContainEqual({ name: "realm", value: "employees" });
-    expect(form).toContainEqual({ name: "code", value: "code-123" });
-  });
-});
+    const form = sent[0]!.body?.form ?? []
+    expect(form).toContainEqual({ name: "realm", value: "employees" })
+    expect(form).toContainEqual({ name: "code", value: "code-123" })
+  })
+})
 
 describe("authorization callback state", () => {
   for (const query of ["", "&state=wrong", "&state=expected&state=expected"]) {
     test(`rejects invalid callback state before exchanging a code: ${query}`, async () => {
-      const { ctx, sent } = createMockContext(() => `${REDIRECT_URI}?code=code-123${query}`);
-      await expect(
-        getAuthorizationCode(ctx, "state-test", { ...baseArgs, state: "expected" }),
-      ).rejects.toThrow("state");
-      expect(sent).toHaveLength(0);
-    });
+      const { ctx, sent } = createMockContext(() => `${REDIRECT_URI}?code=code-123${query}`)
+      await expect(getAuthorizationCode(ctx, "state-test", { ...baseArgs, state: "expected" })).rejects.toThrow("state")
+      expect(sent).toHaveLength(0)
+    })
   }
   test("generates a fresh unpredictable state when no explicit value is configured", async () => {
-    const states = [];
+    const states = []
     for (let i = 0; i < 2; i++) {
-      const { ctx, opened } = createMockContext();
-      await getAuthorizationCode(ctx, `generated-${i}`, baseArgs);
-      states.push(new URL(opened[0]!).searchParams.get("state"));
+      const { ctx, opened } = createMockContext()
+      await getAuthorizationCode(ctx, `generated-${i}`, baseArgs)
+      states.push(new URL(opened[0]!).searchParams.get("state"))
     }
-    expect(states[0]).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(states[0]).not.toBe(states[1]);
-  });
-});
+    expect(states[0]).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect(states[0]).not.toBe(states[1])
+  })
+})

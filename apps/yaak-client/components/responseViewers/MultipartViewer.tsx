@@ -1,20 +1,15 @@
-import {
-  LoadingIcon,
-  MultipartViewer as BaseMultipartViewer,
-  type MultipartViewerProps,
-} from "@yaakapp-internal/ui";
-import { lazy, Suspense } from "react";
-import { renderEditor } from "../core/Editor/renderEditor";
-import { ErrorBoundary } from "../ErrorBoundary";
-import { formatText, textViewerExtensions } from "./TextViewer";
+import { LoadingIcon, MultipartViewer as BaseMultipartViewer, type MultipartViewerProps } from "@yaakapp-internal/ui"
+import { lazy, Suspense } from "react"
 
-const PdfViewer = lazy(() => import("./PdfViewer").then((m) => ({ default: m.PdfViewer })));
+import { renderEditor } from "../core/Editor/renderEditor"
+import { ErrorBoundary } from "../ErrorBoundary"
+import { formatText, textViewerExtensions } from "./TextViewer"
 
-const textViewerProps = { extensions: textViewerExtensions, formatText, renderEditor };
+const PdfViewer = lazy(() => import("./PdfViewer").then((m) => ({ default: m.PdfViewer })))
 
-export function MultipartViewer(
-  props: Omit<MultipartViewerProps, "renderPdf" | "textViewerProps" | "ErrorBoundary">,
-) {
+const textViewerProps = { extensions: textViewerExtensions, formatText, renderEditor }
+
+export function MultipartViewer(props: Omit<MultipartViewerProps, "renderPdf" | "textViewerProps" | "ErrorBoundary">) {
   return (
     <BaseMultipartViewer
       {...props}
@@ -22,7 +17,7 @@ export function MultipartViewer(
       textViewerProps={textViewerProps}
       ErrorBoundary={ErrorBoundary}
     />
-  );
+  )
 }
 
 function renderPdf(data: Uint8Array) {
@@ -30,5 +25,5 @@ function renderPdf(data: Uint8Array) {
     <Suspense fallback={<LoadingIcon />}>
       <PdfViewer data={data} />
     </Suspense>
-  );
+  )
 }

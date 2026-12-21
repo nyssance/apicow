@@ -1,27 +1,28 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import classNames from "classnames";
-import { memo, useMemo } from "react";
-import { useActiveEnvironment } from "../hooks/useActiveEnvironment";
-import { useEnvironmentsBreakdown } from "../hooks/useEnvironmentsBreakdown";
-import { editEnvironment } from "../lib/editEnvironment";
-import { setWorkspaceSearchParams } from "../lib/setWorkspaceSearchParams";
-import type { ButtonProps } from "./core/Button";
-import { Button } from "./core/Button";
-import type { DropdownItem } from "./core/Dropdown";
-import { Dropdown } from "./core/Dropdown";
-import { Icon } from "@yaakapp-internal/ui";
-import { EnvironmentColorIndicator } from "./EnvironmentColorIndicator";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { Icon } from "@yaakapp-internal/ui"
+import classNames from "classnames"
+import { memo, useMemo } from "react"
+
+import { useActiveEnvironment } from "../hooks/useActiveEnvironment"
+import { useEnvironmentsBreakdown } from "../hooks/useEnvironmentsBreakdown"
+import { editEnvironment } from "../lib/editEnvironment"
+import { setWorkspaceSearchParams } from "../lib/setWorkspaceSearchParams"
+import type { ButtonProps } from "./core/Button"
+import { Button } from "./core/Button"
+import type { DropdownItem } from "./core/Dropdown"
+import { Dropdown } from "./core/Dropdown"
+import { EnvironmentColorIndicator } from "./EnvironmentColorIndicator"
 
 type Props = {
-  className?: string;
-} & Pick<ButtonProps, "forDropdown" | "leftSlot">;
+  className?: string
+} & Pick<ButtonProps, "forDropdown" | "leftSlot">
 
 export const EnvironmentActionsDropdown = memo(function EnvironmentActionsDropdown({
   className,
   ...buttonProps
 }: Props) {
-  const { subEnvironments, baseEnvironment } = useEnvironmentsBreakdown();
-  const activeEnvironment = useActiveEnvironment();
+  const { subEnvironments, baseEnvironment } = useEnvironmentsBreakdown()
+  const activeEnvironment = useActiveEnvironment()
 
   const items: DropdownItem[] = useMemo(
     () => [
@@ -33,29 +34,26 @@ export const EnvironmentActionsDropdown = memo(function EnvironmentActionsDropdo
           leftSlot: e.id === activeEnvironment?.id ? <Icon icon="check" /> : <Icon icon="empty" />,
           onSelect: async () => {
             if (e.id !== activeEnvironment?.id) {
-              setWorkspaceSearchParams({ environment_id: e.id });
+              setWorkspaceSearchParams({ environment_id: e.id })
             } else {
-              setWorkspaceSearchParams({ environment_id: null });
+              setWorkspaceSearchParams({ environment_id: null })
             }
-          },
+          }
         }),
-        [activeEnvironment?.id],
+        [activeEnvironment?.id]
       ),
-      ...((subEnvironments.length > 0
-        ? [{ type: "separator", label: t("Environments") }]
-        : []) as DropdownItem[]),
+      ...((subEnvironments.length > 0 ? [{ type: "separator", label: t("Environments") }] : []) as DropdownItem[]),
       {
         label: t("Manage Environments"),
         hotKeyAction: "environment_editor.toggle",
         leftSlot: <Icon icon="box" />,
-        onSelect: () => editEnvironment(activeEnvironment),
-      },
+        onSelect: () => editEnvironment(activeEnvironment)
+      }
     ],
-    [subEnvironments, activeEnvironment],
-  );
+    [subEnvironments, activeEnvironment]
+  )
 
-  const hasBaseVars =
-    (baseEnvironment?.variables ?? []).filter((v) => v.enabled && (v.name || v.value)).length > 0;
+  const hasBaseVars = (baseEnvironment?.variables ?? []).filter((v) => v.enabled && (v.name || v.value)).length > 0
 
   return (
     <Dropdown items={items}>
@@ -63,16 +61,16 @@ export const EnvironmentActionsDropdown = memo(function EnvironmentActionsDropdo
         size="sm"
         className={classNames(
           className,
-          "text px-2! truncate",
-          !activeEnvironment && !hasBaseVars && "text-text-subtlest italic",
+          "text truncate px-2!",
+          !activeEnvironment && !hasBaseVars && "text-text-subtlest italic"
         )}
         // If no environments, the button simply opens the dialog.
         // NOTE: We don't create a new button because we want to reuse the hotkey from the menu items
         onClick={
           subEnvironments.length === 0
             ? (event) => {
-                event.preventDefault();
-                editEnvironment(null);
+                event.preventDefault()
+                editEnvironment(null)
               }
             : undefined
         }
@@ -82,5 +80,5 @@ export const EnvironmentActionsDropdown = memo(function EnvironmentActionsDropdo
         {activeEnvironment?.name ?? (hasBaseVars ? t("Environment") : t("No Environment"))}
       </Button>
     </Dropdown>
-  );
-});
+  )
+})

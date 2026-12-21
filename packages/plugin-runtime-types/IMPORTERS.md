@@ -8,22 +8,22 @@ Implement **`onImportSource(ctx, { source })`**. The source is one of two things
 Return `null` or `undefined` when the source isn't your format. Only one importer's result is used per source.
 
 ```ts
-import type { PluginDefinition } from "@yaakapp/api";
+import type { PluginDefinition } from "@yaakapp/api"
 
 export const plugin: PluginDefinition = {
   importer: {
     name: "Example",
     async onImportSource(ctx, { source }) {
-      if (source.type === "text") return convertDocument(source.text);
+      if (source.type === "text") return convertDocument(source.text)
       for (const entry of await source.files.readDir()) {
         if (entry.name === "example.json") {
-          return convertDocument(await source.files.readTextFile(entry.path));
+          return convertDocument(await source.files.readTextFile(entry.path))
         }
       }
-      return null;
-    },
-  },
-};
+      return null
+    }
+  }
+}
 ```
 
 The older `onImport(ctx, { text })` hook still works but is deprecated. It only receives single text documents and is ignored when `onImportSource` is defined.

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query"
 import {
   environmentsAtom,
   type Folder,
@@ -7,26 +7,27 @@ import {
   httpResponsesAtom,
   pluginsAtom,
   type WebsocketRequest,
-  type Workspace,
-} from "@yaakapp-internal/models";
-import type { GetTemplateFunctionConfigResponse, JsonPrimitive } from "@yaakapp-internal/plugins";
-import { useAtomValue } from "jotai";
-import { md5 } from "js-md5";
-import { rpc } from "../lib/rpc";
-import { activeEnvironmentIdAtom } from "./useActiveEnvironment";
-import { activeWorkspaceIdAtom } from "./useActiveWorkspace";
+  type Workspace
+} from "@yaakapp-internal/models"
+import type { GetTemplateFunctionConfigResponse, JsonPrimitive } from "@yaakapp-internal/plugins"
+import { useAtomValue } from "jotai"
+import { md5 } from "js-md5"
+
+import { rpc } from "../lib/rpc"
+import { activeEnvironmentIdAtom } from "./useActiveEnvironment"
+import { activeWorkspaceIdAtom } from "./useActiveWorkspace"
 
 export function useTemplateFunctionConfig(
   functionName: string | null,
   values: Record<string, JsonPrimitive>,
-  model: HttpRequest | GrpcRequest | WebsocketRequest | Folder | Workspace,
+  model: HttpRequest | GrpcRequest | WebsocketRequest | Folder | Workspace
 ) {
-  const pluginsKey = useAtomValue(pluginsAtom);
-  const workspaceId = useAtomValue(activeWorkspaceIdAtom);
-  const environmentId = useAtomValue(activeEnvironmentIdAtom);
-  const responses = useAtomValue(httpResponsesAtom);
-  const environments = useAtomValue(environmentsAtom);
-  const environmentsKey = environments.map((e) => e.id + e.updatedAt).join(":");
+  const pluginsKey = useAtomValue(pluginsAtom)
+  const workspaceId = useAtomValue(activeWorkspaceIdAtom)
+  const environmentId = useAtomValue(activeEnvironmentIdAtom)
+  const responses = useAtomValue(httpResponsesAtom)
+  const environments = useAtomValue(environmentsAtom)
+  const environmentsKey = environments.map((e) => e.id + e.updatedAt).join(":")
 
   // Some auth handlers like OAuth 2.0 show the current token after a successful request. To
   // handle that, we'll force the auth to re-fetch after each new response closes
@@ -34,8 +35,8 @@ export function useTemplateFunctionConfig(
     responses
       .filter((r) => r.state === "closed")
       .map((r) => r.id)
-      .join(":"),
-  );
+      .join(":")
+  )
 
   return useQuery({
     queryKey: [
@@ -47,30 +48,27 @@ export function useTemplateFunctionConfig(
       environmentId, // Refresh when the active environment changes
       environmentsKey, // Refresh when environments change
       responseKey, // Refresh when responses change
-      pluginsKey, // Refresh when plugins reload
+      pluginsKey // Refresh when plugins reload
     ],
     placeholderData: (prev) => prev, // Keep previous data on refetch
     queryFn: async () => {
-      if (functionName == null) return null;
-      return getTemplateFunctionConfig(functionName, values, model, environmentId);
-    },
-  });
+      if (functionName == null) return null
+      return getTemplateFunctionConfig(functionName, values, model, environmentId)
+    }
+  })
 }
 
 export async function getTemplateFunctionConfig(
   functionName: string,
   values: Record<string, JsonPrimitive>,
   model: HttpRequest | GrpcRequest | WebsocketRequest | Folder | Workspace,
-  environmentId: string | undefined,
+  environmentId: string | undefined
 ) {
-  const config = await rpc<GetTemplateFunctionConfigResponse>(
-    "cmd_template_function_config",
-    {
-      functionName,
-      values,
-      model,
-      environmentId,
-    },
-  );
-  return config.function;
+  const config = await rpc<GetTemplateFunctionConfigResponse>("cmd_template_function_config", {
+    functionName,
+    values,
+    model,
+    environmentId
+  })
+  return config.function
 }

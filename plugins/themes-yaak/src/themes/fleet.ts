@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const fleetLight: Theme = {
   id: "fleet-light",
@@ -18,24 +18,24 @@ export const fleetLight: Theme = {
     success: "#169068",
     notice: "#B07203",
     warning: "#B07203",
-    danger: "#E1465E",
+    danger: "#E1465E"
   },
   components: {
     sidebar: {
       surface: "#EEEFF0",
-      border: "#18191B33",
+      border: "#18191B33"
     },
     appHeader: {
       surface: "#EEEFF0",
-      border: "#18191B33",
+      border: "#18191B33"
     },
     responsePane: {
       surface: "#FFFFFF",
-      border: "#18191B33",
+      border: "#18191B33"
     },
     dialog: {
       surface: "#FFFFFF",
-      border: "#18191B33",
+      border: "#18191B33"
     },
     button: {
       surface: "#F8F8F9",
@@ -46,7 +46,7 @@ export const fleetLight: Theme = {
       success: "#169068",
       notice: "#B07203",
       warning: "#B07203",
-      danger: "#E1465E",
+      danger: "#E1465E"
     },
     editor: {
       primary: "#5511BF",
@@ -55,10 +55,10 @@ export const fleetLight: Theme = {
       success: "#086E14",
       notice: "#616605",
       warning: "#747576",
-      danger: "#1749BD",
-    },
-  },
-};
+      danger: "#1749BD"
+    }
+  }
+}
 
 export const fleetDarkPurple: Theme = {
   id: "fleet-dark-purple",
@@ -78,20 +78,20 @@ export const fleetDarkPurple: Theme = {
     success: "#169068",
     notice: "#B07203",
     warning: "#B07203",
-    danger: "#E1465E",
+    danger: "#E1465E"
   },
   components: {
     appHeader: {
       surface: "#13101B",
-      border: "#3E3852",
+      border: "#3E3852"
     },
     responsePane: {
       surface: "#1C1827",
-      border: "#3E3852",
+      border: "#3E3852"
     },
     dialog: {
       surface: "#262136",
-      border: "#3E3852",
+      border: "#3E3852"
     },
     button: {
       surface: "#262136",
@@ -102,7 +102,7 @@ export const fleetDarkPurple: Theme = {
       success: "#169068",
       notice: "#B07203",
       warning: "#B07203",
-      danger: "#E1465E",
+      danger: "#E1465E"
     },
     editor: {
       primary: "#C7A65D",
@@ -111,10 +111,10 @@ export const fleetDarkPurple: Theme = {
       success: "#62A362",
       notice: "#85A658",
       warning: "#7e7d86",
-      danger: "#4DACF0",
-    },
-  },
-};
+      danger: "#4DACF0"
+    }
+  }
+}
 
 export const fleetDark: Theme = {
   id: "fleet-dark",
@@ -134,20 +134,20 @@ export const fleetDark: Theme = {
     success: "#169068",
     notice: "#B07203",
     warning: "#B07203",
-    danger: "#E1465E",
+    danger: "#E1465E"
   },
   components: {
     appHeader: {
       surface: "#090909",
-      border: "#3E4147",
+      border: "#3E4147"
     },
     responsePane: {
       surface: "#18191B",
-      border: "#3E4147",
+      border: "#3E4147"
     },
     dialog: {
       surface: "#252629",
-      border: "#3E4147",
+      border: "#3E4147"
     },
     button: {
       surface: "#252629",
@@ -158,7 +158,7 @@ export const fleetDark: Theme = {
       success: "#169068",
       notice: "#B07203",
       warning: "#B07203",
-      danger: "#E1465E",
+      danger: "#E1465E"
     },
     editor: {
       primary: "#EBC88D",
@@ -167,7 +167,7 @@ export const fleetDark: Theme = {
       success: "#A8C5A0",
       notice: "#C7A65D",
       warning: "#909194",
-      danger: "#87C3FF",
-    },
-  },
-};
+      danger: "#87C3FF"
+    }
+  }
+}

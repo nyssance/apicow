@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const highContrast: Theme = {
   id: "high-contrast",
@@ -18,9 +18,9 @@ export const highContrast: Theme = {
     success: "hsl(155,100%,26%)",
     notice: "hsl(45,100%,31%)",
     warning: "hsl(30,99%,34%)",
-    danger: "hsl(334,100%,35%)",
-  },
-};
+    danger: "hsl(334,100%,35%)"
+  }
+}
 
 export const highContrastDark: Theme = {
   id: "high-contrast-dark",
@@ -41,6 +41,6 @@ export const highContrastDark: Theme = {
     success: "hsl(150,100%,63%)",
     notice: "hsl(49,100%,77%)",
     warning: "hsl(28,100%,73%)",
-    danger: "hsl(343,100%,79%)",
-  },
-};
+    danger: "hsl(343,100%,79%)"
+  }
+}

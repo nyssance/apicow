@@ -1,22 +1,18 @@
-import { t } from "@yaakapp-internal/lib/i18n";
-import { patchModel, settingsAtom } from "@yaakapp-internal/models";
-import { Heading, HStack, Icon, type IconProps, VStack } from "@yaakapp-internal/ui";
-import { useAtomValue } from "jotai";
-import { lazy, Suspense } from "react";
-import { activeWorkspaceAtom } from "../../hooks/useActiveWorkspace";
-import { useResolvedAppearance } from "../../hooks/useResolvedAppearance";
-import { useResolvedTheme } from "../../hooks/useResolvedTheme";
-import type { ButtonProps } from "../core/Button";
-import { IconButton } from "../core/IconButton";
-import type { SelectProps } from "../core/Select";
-import {
-  ModelSettingRowSelect,
-  SettingRowSelect,
-  SettingsList,
-  SettingsSection,
-} from "../core/SettingRow";
+import { t } from "@yaakapp-internal/lib/i18n"
+import { patchModel, settingsAtom } from "@yaakapp-internal/models"
+import { Heading, HStack, Icon, type IconProps, VStack } from "@yaakapp-internal/ui"
+import { useAtomValue } from "jotai"
+import { lazy, Suspense } from "react"
 
-const Editor = lazy(() => import("../core/Editor/Editor").then((m) => ({ default: m.Editor })));
+import { activeWorkspaceAtom } from "../../hooks/useActiveWorkspace"
+import { useResolvedAppearance } from "../../hooks/useResolvedAppearance"
+import { useResolvedTheme } from "../../hooks/useResolvedTheme"
+import type { ButtonProps } from "../core/Button"
+import { IconButton } from "../core/IconButton"
+import type { SelectProps } from "../core/Select"
+import { ModelSettingRowSelect, SettingRowSelect, SettingsList, SettingsSection } from "../core/SettingRow"
+
+const Editor = lazy(() => import("../core/Editor/Editor").then((m) => ({ default: m.Editor })))
 
 const buttonColors: ButtonProps["color"][] = [
   "primary",
@@ -26,8 +22,8 @@ const buttonColors: ButtonProps["color"][] = [
   "warning",
   "danger",
   "secondary",
-  "default",
-];
+  "default"
+]
 
 const icons: IconProps["icon"][] = [
   "info",
@@ -44,32 +40,32 @@ const icons: IconProps["icon"][] = [
   "pencil",
   "paste",
   "search",
-  "send_horizontal",
-];
+  "send_horizontal"
+]
 
 export function SettingsTheme() {
-  const workspace = useAtomValue(activeWorkspaceAtom);
-  const settings = useAtomValue(settingsAtom);
-  const appearance = useResolvedAppearance();
-  const activeTheme = useResolvedTheme();
+  const workspace = useAtomValue(activeWorkspaceAtom)
+  const settings = useAtomValue(settingsAtom)
+  const appearance = useResolvedAppearance()
+  const activeTheme = useResolvedTheme()
 
   if (settings == null || workspace == null || activeTheme.data == null) {
-    return null;
+    return null
   }
 
   const lightThemes: SelectProps<string>["options"] = activeTheme.data.themes
     .filter((theme) => !theme.dark)
     .map((theme) => ({
       label: theme.label,
-      value: theme.id,
-    }));
+      value: theme.id
+    }))
 
   const darkThemes: SelectProps<string>["options"] = activeTheme.data.themes
     .filter((theme) => theme.dark)
     .map((theme) => ({
       label: theme.label,
-      value: theme.id,
-    }));
+      value: theme.id
+    }))
 
   return (
     <VStack space={1.5} className="mb-4">
@@ -82,13 +78,11 @@ export function SettingsTheme() {
             model={settings}
             modelKey="appearance"
             title={t("Appearance")}
-            description={t(
-              "Choose whether Yaak follows your system appearance or uses a fixed mode.",
-            )}
+            description={t("Choose whether Yaak follows your system appearance or uses a fixed mode.")}
             options={[
               { label: t("Automatic"), value: "system" },
               { label: t("Light"), value: "light" },
-              { label: t("Dark"), value: "dark" },
+              { label: t("Dark"), value: "dark" }
             ]}
           />
           {(settings.appearance === "system" || settings.appearance === "light") && (
@@ -116,7 +110,7 @@ export function SettingsTheme() {
         <SettingsSection title={t("Preview")}>
           <VStack
             space={3}
-            className="mt-4 w-full bg-surface p-3 border border-dashed border-border-subtle rounded-sm overflow-x-auto"
+            className="bg-surface border-border-subtle mt-4 w-full overflow-x-auto rounded-sm border border-dashed p-3"
           >
             <HStack className="text" space={1.5}>
               <Icon icon={appearance === "dark" ? "moon" : "sun"} />
@@ -154,7 +148,7 @@ export function SettingsTheme() {
                   "let foo = { // Demo code editor",
                   '  foo: ("bar" || "baz" ?? \'qux\'),',
                   "  baz: [1, 10.2, null, false, true],",
-                  "};",
+                  "};"
                 ].join("\n")}
                 heightMode="auto"
                 language="javascript"
@@ -165,5 +159,5 @@ export function SettingsTheme() {
         </SettingsSection>
       </SettingsList>
     </VStack>
-  );
+  )
 }

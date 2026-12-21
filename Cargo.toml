@@ -1,48 +1,48 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/yaak",
-  "crates/yaak-commands",
-  # Common/foundation crates
-  "crates/common/yaak-database",
-  "crates/common/yaak-rpc",
-  "crates/common/yaak-rpc-schema",
-  # Shared crates (no Tauri dependency)
-  "crates/yaak-core",
-  "crates/yaak-common",
-  "crates/yaak-crypto",
-  "crates/yaak-filter",
-  "crates/yaak-git",
-  "crates/yaak-grpc",
-  "crates/yaak-http",
-  "crates/yaak-lifecycle",
-  "crates/yaak-mcp",
-  "crates/yaak-models",
-  "crates/yaak-plugins",
-  "crates/yaak-sse",
-  "crates/yaak-sync",
-  "crates/yaak-templates",
-  "crates/yaak-tls",
-  "crates/yaak-ws",
-  "crates/yaak-wasm",
-  "crates/yaak-api",
-  "crates/yaak-proxy",
-  # Proxy-specific crates
-  "crates-proxy/yaak-proxy-lib",
-  # Server crates (the browser tier's hosted send executor)
-  "crates-server/yaak-web",
-  "crates-server/yaak-playground",
-  # CLI crates
-  "crates-cli/yaak-cli",
-  # Tauri-specific crates
-  "crates-tauri/yaak-app-client",
-  "crates-tauri/yaak-app-proxy",
-  "crates-tauri/yaak-fonts",
-  "crates-tauri/yaak-license",
-  "crates-tauri/yaak-mac-window",
-  "crates-tauri/yaak-system-appearance",
-  "crates-tauri/yaak-tauri-utils",
-  "crates-tauri/yaak-window",
+    "crates/yaak",
+    "crates/yaak-commands",
+    # Common/foundation crates
+    "crates/common/yaak-database",
+    "crates/common/yaak-rpc",
+    "crates/common/yaak-rpc-schema",
+    # Shared crates (no Tauri dependency)
+    "crates/yaak-core",
+    "crates/yaak-common",
+    "crates/yaak-crypto",
+    "crates/yaak-filter",
+    "crates/yaak-git",
+    "crates/yaak-grpc",
+    "crates/yaak-http",
+    "crates/yaak-lifecycle",
+    "crates/yaak-mcp",
+    "crates/yaak-models",
+    "crates/yaak-plugins",
+    "crates/yaak-sse",
+    "crates/yaak-sync",
+    "crates/yaak-templates",
+    "crates/yaak-tls",
+    "crates/yaak-ws",
+    "crates/yaak-wasm",
+    "crates/yaak-api",
+    "crates/yaak-proxy",
+    # Proxy-specific crates
+    "crates-proxy/yaak-proxy-lib",
+    # Server crates (the browser tier's hosted send executor)
+    "crates-server/yaak-web",
+    "crates-server/yaak-playground",
+    # CLI crates
+    "crates-cli/yaak-cli",
+    # Tauri-specific crates
+    "crates-tauri/yaak-app-client",
+    "crates-tauri/yaak-app-proxy",
+    "crates-tauri/yaak-fonts",
+    "crates-tauri/yaak-license",
+    "crates-tauri/yaak-mac-window",
+    "crates-tauri/yaak-system-appearance",
+    "crates-tauri/yaak-tauri-utils",
+    "crates-tauri/yaak-window"
 ]
 
 [workspace.dependencies]
@@ -51,12 +51,12 @@ hex = "0.4"
 keyring = "4"
 log = "0.4"
 reqwest = { version = "0.13", default-features = false, features = [
-  # reqwest 0.13 switched `default-tls` from native-tls to rustls; keep the
-  # rest of the old default set and stay on native-tls.
-  "charset",
-  "http2",
-  "system-proxy",
-  "native-tls",
+    # reqwest 0.13 switched `default-tls` from native-tls to rustls; keep the
+    # rest of the old default set and stay on native-tls.
+    "charset",
+    "http2",
+    "system-proxy",
+    "native-tls"
 ] }
 rustls = { version = "0.23", default-features = false }
 rustls-platform-verifier = "0.7"
@@ -65,14 +65,12 @@ serde = "1"
 serde_json = "1"
 sha2 = "0.11"
 tauri = { version = "3.0.0-alpha.7", default-features = false, features = [
-  "common-controls-v6",
-  "compression",
-  "dynamic-acl",
+    "common-controls-v6",
+    "compression",
+    "dynamic-acl"
 ] }
 tauri-plugin = "3.0.0-alpha.5"
-tauri-plugin-dialog = { version = "3.0.0-alpha.4", default-features = false, features = [
-  "xdg-portal",
-] }
+tauri-plugin-dialog = { version = "3.0.0-alpha.4", default-features = false, features = ["xdg-portal"] }
 tauri-plugin-shell = "3.0.0-alpha.3"
 thiserror = "2"
 tokio = "1"

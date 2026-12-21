@@ -1,32 +1,33 @@
-import { debounce, eagerDebounceAsync } from "@yaakapp-internal/lib";
-import type { AnyModel, ModelPayload } from "@yaakapp-internal/models";
-import { watchWorkspaceFiles } from "@yaakapp-internal/sync";
-import { syncWorkspace } from "../commands/commands";
-import { activeWorkspaceIdAtom, activeWorkspaceMetaAtom } from "../hooks/useActiveWorkspace";
-import { platform } from "@yaakapp-internal/platform";
-import { jotaiStore } from "../lib/jotai";
+import { debounce, eagerDebounceAsync } from "@yaakapp-internal/lib"
+import type { AnyModel, ModelPayload } from "@yaakapp-internal/models"
+import { platform } from "@yaakapp-internal/platform"
+import { watchWorkspaceFiles } from "@yaakapp-internal/sync"
+
+import { syncWorkspace } from "../commands/commands"
+import { activeWorkspaceIdAtom, activeWorkspaceMetaAtom } from "../hooks/useActiveWorkspace"
+import { jotaiStore } from "../lib/jotai"
 
 export function initSync() {
-  initModelListeners();
-  initFileChangeListeners();
-  sync().catch(console.error);
+  initModelListeners()
+  initFileChangeListeners()
+  sync().catch(console.error)
 }
 
 export async function sync({ force }: { force?: boolean } = {}) {
-  const workspaceMeta = jotaiStore.get(activeWorkspaceMetaAtom);
+  const workspaceMeta = jotaiStore.get(activeWorkspaceMetaAtom)
   if (workspaceMeta == null || workspaceMeta.settingSyncDir == null) {
-    return;
+    return
   }
 
   await syncWorkspace.mutateAsync({
     workspaceId: workspaceMeta.workspaceId,
     syncDir: workspaceMeta.settingSyncDir,
-    force,
-  });
+    force
+  })
 }
 
-const syncAfterFileChange = debounce(sync, 1000);
-const syncAfterModelWrite = eagerDebounceAsync(sync, 1000);
+const syncAfterFileChange = debounce(sync, 1000)
+const syncAfterModelWrite = eagerDebounceAsync(sync, 1000)
 
 /**
  * Subscribe to model change events. Since we check the workspace ID on sync, we can
@@ -34,8 +35,8 @@ const syncAfterModelWrite = eagerDebounceAsync(sync, 1000);
  */
 function initModelListeners() {
   platform.listen<ModelPayload[]>("model_writes", (payloads) => {
-    if (payloads.some((payload) => isModelRelevant(payload.model))) syncAfterModelWrite();
-  });
+    if (payloads.some((payload) => isModelRelevant(payload.model))) syncAfterModelWrite()
+  })
 }
 
 /**
@@ -44,22 +45,18 @@ function initModelListeners() {
  * current workspace, and re-subscribe when necessary.
  */
 function initFileChangeListeners() {
-  let unsub: null | ReturnType<typeof watchWorkspaceFiles> = null;
+  let unsub: null | ReturnType<typeof watchWorkspaceFiles> = null
   jotaiStore.sub(activeWorkspaceMetaAtom, async () => {
-    await unsub?.(); // Unsub to previous
-    const workspaceMeta = jotaiStore.get(activeWorkspaceMetaAtom);
-    if (workspaceMeta == null || workspaceMeta.settingSyncDir == null) return;
-    syncAfterFileChange(); // Perform an initial sync when switching workspace
-    unsub = watchWorkspaceFiles(
-      workspaceMeta.workspaceId,
-      workspaceMeta.settingSyncDir,
-      syncAfterFileChange,
-    );
-  });
+    await unsub?.() // Unsub to previous
+    const workspaceMeta = jotaiStore.get(activeWorkspaceMetaAtom)
+    if (workspaceMeta == null || workspaceMeta.settingSyncDir == null) return
+    syncAfterFileChange() // Perform an initial sync when switching workspace
+    unsub = watchWorkspaceFiles(workspaceMeta.workspaceId, workspaceMeta.settingSyncDir, syncAfterFileChange)
+  })
 }
 
 function isModelRelevant(m: AnyModel) {
-  const workspaceId = jotaiStore.get(activeWorkspaceIdAtom);
+  const workspaceId = jotaiStore.get(activeWorkspaceIdAtom)
 
   if (
     m.model !== "workspace" &&
@@ -69,10 +66,10 @@ function isModelRelevant(m: AnyModel) {
     m.model !== "grpc_request" &&
     m.model !== "websocket_request"
   ) {
-    return false;
+    return false
   }
   if (m.model === "workspace") {
-    return m.id === workspaceId;
+    return m.id === workspaceId
   }
-  return m.workspaceId === workspaceId;
+  return m.workspaceId === workspaceId
 }

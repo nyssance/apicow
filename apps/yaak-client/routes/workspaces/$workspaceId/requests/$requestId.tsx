@@ -1,4 +1,4 @@
-import { createFileRoute, Navigate, useParams } from "@tanstack/react-router";
+import { createFileRoute, Navigate, useParams } from "@tanstack/react-router"
 
 // -----------------------------------------------------------------------------------
 // IMPORTANT: This is a deprecated route. Since the active request is optional, it was
@@ -6,18 +6,12 @@ import { createFileRoute, Navigate, useParams } from "@tanstack/react-router";
 //   parent, while preserving the active request.
 
 export const Route = createFileRoute("/workspaces/$workspaceId/requests/$requestId")({
-  component: RouteComponent,
-});
+  component: RouteComponent
+})
 
 function RouteComponent() {
   const { workspaceId, requestId } = useParams({
-    from: "/workspaces/$workspaceId/requests/$requestId",
-  });
-  return (
-    <Navigate
-      to="/workspaces/$workspaceId"
-      params={{ workspaceId }}
-      search={(prev) => ({ ...prev, requestId })}
-    />
-  );
+    from: "/workspaces/$workspaceId/requests/$requestId"
+  })
+  return <Navigate to="/workspaces/$workspaceId" params={{ workspaceId }} search={(prev) => ({ ...prev, requestId })} />
 }

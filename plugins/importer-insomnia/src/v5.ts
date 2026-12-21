@@ -1,37 +1,38 @@
 /* oxlint-disable no-explicit-any */
-import type { PartialImportResources } from "@yaakapp/api";
+import type { PartialImportResources } from "@yaakapp/api"
+
 import {
   convertId,
   createSourceKeys,
   importHeaders,
   importHttpBodyAndHeaders,
   isJSObject,
-  type SourceKeys,
-} from "./common";
-import { convertTemplateSyntax } from "./templates";
+  type SourceKeys
+} from "./common"
+import { convertTemplateSyntax } from "./templates"
 
 export function convertInsomniaV5(parsed: any) {
   // Assert parsed is object
   if (parsed == null || typeof parsed !== "object") {
-    return null;
+    return null
   }
 
   if (!("collection" in parsed) || !Array.isArray(parsed.collection)) {
-    return null;
+    return null
   }
 
-  const keys = createSourceKeys();
+  const keys = createSourceKeys()
   const resources: PartialImportResources = {
     environments: [],
     folders: [],
     grpcRequests: [],
     httpRequests: [],
     websocketRequests: [],
-    workspaces: [],
-  };
+    workspaces: []
+  }
 
   // Import workspaces
-  const meta = ("meta" in parsed ? parsed.meta : {}) as Record<string, any>;
+  const meta = ("meta" in parsed ? parsed.meta : {}) as Record<string, any>
   resources.workspaces.push({
     id: keys.own(meta.id ?? "collection"),
     createdAt: meta.created ? new Date(meta.created).toISOString().replace("Z", "") : undefined,
@@ -40,62 +41,60 @@ export function convertInsomniaV5(parsed: any) {
     name: parsed.name,
     description: meta.description || undefined,
     ...importHeaders(parsed),
-    ...importAuthentication(parsed),
-  });
+    ...importAuthentication(parsed)
+  })
 
   // Import environments
   resources.environments.push(
     importEnvironment(parsed.environments, meta.id, keys, true),
-    ...(parsed.environments.subEnvironments ?? []).map((r: any) =>
-      importEnvironment(r, meta.id, keys),
-    ),
-  );
+    ...(parsed.environments.subEnvironments ?? []).map((r: any) => importEnvironment(r, meta.id, keys))
+  )
 
   // Import folders
   const nextFolder = (children: any[], parentId: string) => {
     for (const child of children ?? []) {
-      if (!isJSObject(child)) continue;
+      if (!isJSObject(child)) continue
 
       if (Array.isArray(child.children)) {
-        const { folder, environment } = importFolder(child, meta.id, parentId, keys);
-        resources.folders.push(folder);
-        if (environment) resources.environments.push(environment);
-        nextFolder(child.children, child.meta.id);
+        const { folder, environment } = importFolder(child, meta.id, parentId, keys)
+        resources.folders.push(folder)
+        if (environment) resources.environments.push(environment)
+        nextFolder(child.children, child.meta.id)
       } else if (child.method) {
-        resources.httpRequests.push(importHttpRequest(child, meta.id, parentId, keys));
+        resources.httpRequests.push(importHttpRequest(child, meta.id, parentId, keys))
       } else if (child.protoFileId) {
-        resources.grpcRequests.push(importGrpcRequest(child, meta.id, parentId, keys));
+        resources.grpcRequests.push(importGrpcRequest(child, meta.id, parentId, keys))
       } else if (child.url) {
-        resources.websocketRequests.push(importWebsocketRequest(child, meta.id, parentId, keys));
+        resources.websocketRequests.push(importWebsocketRequest(child, meta.id, parentId, keys))
       }
     }
-  };
+  }
 
   // Import folders
-  nextFolder(parsed.collection ?? [], meta.id);
+  nextFolder(parsed.collection ?? [], meta.id)
 
   // Filter out any `null` values
-  resources.httpRequests = resources.httpRequests.filter(Boolean);
-  resources.grpcRequests = resources.grpcRequests.filter(Boolean);
-  resources.environments = resources.environments.filter(Boolean);
-  resources.workspaces = resources.workspaces.filter(Boolean);
+  resources.httpRequests = resources.httpRequests.filter(Boolean)
+  resources.grpcRequests = resources.grpcRequests.filter(Boolean)
+  resources.environments = resources.environments.filter(Boolean)
+  resources.workspaces = resources.workspaces.filter(Boolean)
 
   return {
     resources: convertTemplateSyntax(resources, new Set(resources.httpRequests.map((r) => r.id))),
-    sourceKeys: keys.all(),
-  };
+    sourceKeys: keys.all()
+  }
 }
 
 function importHttpRequest(
   r: any,
   workspaceId: string,
   parentId: string,
-  keys: SourceKeys,
+  keys: SourceKeys
 ): PartialImportResources["httpRequests"][0] {
-  const id = r.meta?.id ?? r._id;
-  const created = r.meta?.created ?? r.created;
-  const updated = r.meta?.modified ?? r.updated;
-  const sortKey = r.meta?.sortKey ?? r.sortKey;
+  const id = r.meta?.id ?? r._id
+  const created = r.meta?.created ?? r.created
+  const updated = r.meta?.modified ?? r.updated
+  const sortKey = r.meta?.sortKey ?? r.sortKey
 
   return {
     id: keys.own(id),
@@ -111,28 +110,28 @@ function importHttpRequest(
     urlParameters: (r.parameters ?? []).map((p: any) => ({
       enabled: !p.disabled,
       name: p.name ?? "",
-      value: p.value ?? "",
+      value: p.value ?? ""
     })),
     ...importHttpBodyAndHeaders(r),
     method: r.method,
-    ...importAuthentication(r),
-  };
+    ...importAuthentication(r)
+  }
 }
 
 function importGrpcRequest(
   r: any,
   workspaceId: string,
   parentId: string,
-  keys: SourceKeys,
+  keys: SourceKeys
 ): PartialImportResources["grpcRequests"][0] {
-  const id = r.meta?.id ?? r._id;
-  const created = r.meta?.created ?? r.created;
-  const updated = r.meta?.modified ?? r.updated;
-  const sortKey = r.meta?.sortKey ?? r.sortKey;
+  const id = r.meta?.id ?? r._id
+  const created = r.meta?.created ?? r.created
+  const updated = r.meta?.modified ?? r.updated
+  const sortKey = r.meta?.sortKey ?? r.sortKey
 
-  const parts = r.protoMethodName.split("/").filter((p: any) => p !== "");
-  const service = parts[0] ?? null;
-  const method = parts[1] ?? null;
+  const parts = r.protoMethodName.split("/").filter((p: any) => p !== "")
+  const service = parts[0] ?? null
+  const method = parts[1] ?? null
 
   return {
     model: "grpc_request",
@@ -152,22 +151,22 @@ function importGrpcRequest(
       .map((h: any) => ({
         enabled: !h.disabled,
         name: h.name ?? "",
-        value: h.value ?? "",
+        value: h.value ?? ""
       }))
-      .filter(({ name, value }: any) => name !== "" || value !== ""),
-  };
+      .filter(({ name, value }: any) => name !== "" || value !== "")
+  }
 }
 
 function importWebsocketRequest(
   r: any,
   workspaceId: string,
   parentId: string,
-  keys: SourceKeys,
+  keys: SourceKeys
 ): PartialImportResources["websocketRequests"][0] {
-  const id = r.meta?.id ?? r._id;
-  const created = r.meta?.created ?? r.created;
-  const updated = r.meta?.modified ?? r.updated;
-  const sortKey = r.meta?.sortKey ?? r.sortKey;
+  const id = r.meta?.id ?? r._id
+  const created = r.meta?.created ?? r.created
+  const updated = r.meta?.modified ?? r.updated
+  const sortKey = r.meta?.sortKey ?? r.sortKey
 
   return {
     model: "websocket_request",
@@ -182,44 +181,44 @@ function importWebsocketRequest(
     url: r.url,
     message: r.body?.text ?? "",
     ...importHeaders(r),
-    ...importAuthentication(r),
-  };
+    ...importAuthentication(r)
+  }
 }
 
 function importAuthentication(obj: any) {
-  let authenticationType: string | null = null;
-  let authentication = {};
+  let authenticationType: string | null = null
+  let authentication = {}
   if (obj.authentication?.type === "bearer") {
-    authenticationType = "bearer";
+    authenticationType = "bearer"
     authentication = {
-      token: obj.authentication.token,
-    };
+      token: obj.authentication.token
+    }
   } else if (obj.authentication?.type === "basic") {
-    authenticationType = "basic";
+    authenticationType = "basic"
     authentication = {
       username: obj.authentication.username,
-      password: obj.authentication.password,
-    };
+      password: obj.authentication.password
+    }
   }
 
-  return { authenticationType, authentication } as const;
+  return { authenticationType, authentication } as const
 }
 
 function importFolder(
   f: any,
   workspaceId: string,
   parentId: string,
-  keys: SourceKeys,
+  keys: SourceKeys
 ): {
-  folder: PartialImportResources["folders"][0];
-  environment: PartialImportResources["environments"][0] | null;
+  folder: PartialImportResources["folders"][0]
+  environment: PartialImportResources["environments"][0] | null
 } {
-  const id = f.meta?.id ?? f._id;
-  const created = f.meta?.created ?? f.created;
-  const updated = f.meta?.modified ?? f.updated;
-  const sortKey = f.meta?.sortKey ?? f.sortKey;
+  const id = f.meta?.id ?? f._id
+  const created = f.meta?.created ?? f.created
+  const updated = f.meta?.modified ?? f.updated
+  const sortKey = f.meta?.sortKey ?? f.sortKey
 
-  let environment: PartialImportResources["environments"][0] | null = null;
+  let environment: PartialImportResources["environments"][0] | null = null
   if (Object.keys(f.environment ?? {}).length > 0) {
     environment = {
       id: keys.own(`${id}folder`),
@@ -234,9 +233,9 @@ function importFolder(
       variables: Object.entries(f.environment ?? {}).map(([name, value]) => ({
         enabled: true,
         name,
-        value: String(value),
-      })),
-    };
+        value: String(value)
+      }))
+    }
   }
 
   return {
@@ -251,22 +250,22 @@ function importFolder(
       description: f.description || undefined,
       name: f.name,
       ...importAuthentication(f),
-      ...importHeaders(f),
+      ...importHeaders(f)
     },
-    environment,
-  };
+    environment
+  }
 }
 
 function importEnvironment(
   e: any,
   workspaceId: string,
   keys: SourceKeys,
-  isParent?: boolean,
+  isParent?: boolean
 ): PartialImportResources["environments"][0] {
-  const id = e.meta?.id ?? e._id;
-  const created = e.meta?.created ?? e.created;
-  const updated = e.meta?.modified ?? e.updated;
-  const sortKey = e.meta?.sortKey ?? e.sortKey;
+  const id = e.meta?.id ?? e._id
+  const created = e.meta?.created ?? e.created
+  const updated = e.meta?.modified ?? e.updated
+  const sortKey = e.meta?.sortKey ?? e.sortKey
 
   return {
     id: keys.own(id),
@@ -282,7 +281,7 @@ function importEnvironment(
     variables: Object.entries(e.data ?? {}).map(([name, value]) => ({
       enabled: true,
       name,
-      value: String(value),
-    })),
-  };
+      value: String(value)
+    }))
+  }
 }

@@ -1,46 +1,46 @@
-import { clamp } from "../lib/clamp";
-import type { ResizeHandleEvent } from "./ResizeHandle";
+import { clamp } from "../lib/clamp"
+import type { ResizeHandleEvent } from "./ResizeHandle"
 
 /**
  * Coalesces values pushed faster than the screen refreshes: `fn` gets the latest value at most once
  * per animation frame. `flush` delivers a pending value now, `cancel` drops it.
  */
 export function createFrameCoalescer<T>(fn: (value: T) => void) {
-  let frame: number | null = null;
-  let pending: { value: T } | null = null;
+  let frame: number | null = null
+  let pending: { value: T } | null = null
 
   function cancelFrame() {
-    if (frame != null) cancelAnimationFrame(frame);
-    frame = null;
+    if (frame != null) cancelAnimationFrame(frame)
+    frame = null
   }
 
   function flush() {
-    cancelFrame();
-    if (pending == null) return;
-    const { value } = pending;
-    pending = null;
-    fn(value);
+    cancelFrame()
+    if (pending == null) return
+    const { value } = pending
+    pending = null
+    fn(value)
   }
 
   return {
     push(value: T) {
-      pending = { value };
+      pending = { value }
       if (frame == null) {
         frame = requestAnimationFrame(() => {
-          frame = null;
-          flush();
-        });
+          frame = null
+          flush()
+        })
       }
     },
     flush,
     cancel() {
-      cancelFrame();
-      pending = null;
-    },
-  };
+      cancelFrame()
+      pending = null
+    }
+  }
 }
 
-const START_DISTANCE = 7;
+const START_DISTANCE = 7
 
 /**
  * One press of a ResizeHandle. Nothing happens until the pointer has moved more than a few px
@@ -53,44 +53,44 @@ export function createHandleDrag({
   yStart,
   onResizeStart,
   onResizeMove,
-  onResizeEnd,
+  onResizeEnd
 }: {
-  vertical: boolean;
-  xStart: number;
-  yStart: number;
-  onResizeStart?: () => void;
-  onResizeMove?: (e: ResizeHandleEvent) => void;
-  onResizeEnd?: () => void;
+  vertical: boolean
+  xStart: number
+  yStart: number
+  onResizeStart?: () => void
+  onResizeMove?: (e: ResizeHandleEvent) => void
+  onResizeEnd?: () => void
 }) {
-  let started = false;
+  let started = false
   const moves = createFrameCoalescer((e: { clientX: number; clientY: number }) => {
-    onResizeMove?.({ x: e.clientX, y: e.clientY, xStart, yStart });
-  });
+    onResizeMove?.({ x: e.clientX, y: e.clientY, xStart, yStart })
+  })
 
   return {
     move(e: { clientX: number; clientY: number }) {
       if (started) {
-        moves.push(e);
-        return;
+        moves.push(e)
+        return
       }
 
-      const distance = Math.abs(vertical ? yStart - e.clientY : xStart - e.clientX);
+      const distance = Math.abs(vertical ? yStart - e.clientY : xStart - e.clientX)
       if (distance > START_DISTANCE) {
-        started = true;
-        onResizeStart?.();
+        started = true
+        onResizeStart?.()
       }
     },
     /** The pointer was released */
     up() {
-      moves.flush();
-      onResizeEnd?.();
+      moves.flush()
+      onResizeEnd?.()
     },
     /** The handle went away mid-press; a drag that had started still ends */
     abort() {
-      moves.cancel();
-      if (started) onResizeEnd?.();
-    },
-  };
+      moves.cancel()
+      if (started) onResizeEnd?.()
+    }
+  }
 }
 
 export function splitGridTemplate(vertical: boolean, ratio: number): string {
@@ -104,17 +104,17 @@ export function splitGridTemplate(vertical: boolean, ratio: number): string {
     : `
             ' left drag right' minmax(0,1fr)
             / ${1 - ratio}fr    0                 ${ratio}fr
-          `;
+          `
 }
 
 export function clampSplitRatio(ratio: number, minPx: number, containerPx: number): number {
   if (containerPx <= 0 || minPx <= 0) {
-    return ratio;
+    return ratio
   }
 
-  const minRatio = Math.min(1, minPx / containerPx);
-  const maxRatio = minRatio >= 0.5 ? minRatio : 1 - minRatio;
-  return clamp(ratio, minRatio, maxRatio);
+  const minRatio = Math.min(1, minPx / containerPx)
+  const maxRatio = minRatio >= 0.5 ? minRatio : 1 - minRatio
+  return clamp(ratio, minRatio, maxRatio)
 }
 
 /**
@@ -128,51 +128,51 @@ export function createSplitDrag({
   minPx,
   measure,
   apply,
-  commit,
+  commit
 }: {
-  vertical: boolean;
-  startRatio: number;
-  minPx: number;
+  vertical: boolean
+  startRatio: number
+  minPx: number
   /** The container's content size along the drag axis, in px */
-  measure: () => number;
-  apply: (ratio: number) => void;
-  commit: (ratio: number) => void;
+  measure: () => number
+  apply: (ratio: number) => void
+  commit: (ratio: number) => void
 }) {
-  let ratio: number | null = null;
+  let ratio: number | null = null
 
   return {
     vertical,
     get ratio() {
-      return ratio;
+      return ratio
     },
     move(e: ResizeHandleEvent) {
-      const containerPx = measure();
-      if (containerPx <= 0) return;
+      const containerPx = measure()
+      if (containerPx <= 0) return
 
-      const startPx = containerPx * startRatio;
-      const deltaPx = vertical ? e.y - e.yStart : e.x - e.xStart;
-      const min = Math.min(minPx, containerPx);
-      const max = Math.max(min, containerPx - minPx);
-      ratio = clamp(startPx - deltaPx, min, max) / containerPx;
-      apply(ratio);
+      const startPx = containerPx * startRatio
+      const deltaPx = vertical ? e.y - e.yStart : e.x - e.xStart
+      const min = Math.min(minPx, containerPx)
+      const max = Math.max(min, containerPx - minPx)
+      ratio = clamp(startPx - deltaPx, min, max) / containerPx
+      apply(ratio)
     },
     end() {
-      if (ratio != null) commit(ratio);
-    },
-  };
+      if (ratio != null) commit(ratio)
+    }
+  }
 }
 
-export type SplitDrag = ReturnType<typeof createSplitDrag>;
+export type SplitDrag = ReturnType<typeof createSplitDrag>
 
 export function sidebarGridTemplate(sideWidth: number): string {
   return `
         ' side drag body' minmax(0,1fr)
-        / ${sideWidth}px   0                1fr`;
+        / ${sideWidth}px   0                1fr`
 }
 
 export interface SidebarSize {
-  width: number;
-  hidden: boolean;
+  width: number
+  hidden: boolean
 }
 
 /**
@@ -185,32 +185,29 @@ export function createSidebarDrag({
   minWidth,
   defaultWidth,
   apply,
-  commit,
+  commit
 }: {
-  startWidth: number;
-  minWidth: number;
-  defaultWidth: number;
-  apply: (size: SidebarSize) => void;
-  commit: (size: SidebarSize) => void;
+  startWidth: number
+  minWidth: number
+  defaultWidth: number
+  apply: (size: SidebarSize) => void
+  commit: (size: SidebarSize) => void
 }) {
-  let size: SidebarSize | null = null;
+  let size: SidebarSize | null = null
 
   return {
     get size() {
-      return size;
+      return size
     },
     move({ x, xStart }: ResizeHandleEvent) {
-      const newWidth = startWidth + (x - xStart);
-      size =
-        newWidth < minWidth
-          ? { width: defaultWidth, hidden: true }
-          : { width: newWidth, hidden: false };
-      apply(size);
+      const newWidth = startWidth + (x - xStart)
+      size = newWidth < minWidth ? { width: defaultWidth, hidden: true } : { width: newWidth, hidden: false }
+      apply(size)
     },
     end() {
-      if (size != null) commit(size);
-    },
-  };
+      if (size != null) commit(size)
+    }
+  }
 }
 
-export type SidebarDrag = ReturnType<typeof createSidebarDrag>;
+export type SidebarDrag = ReturnType<typeof createSidebarDrag>

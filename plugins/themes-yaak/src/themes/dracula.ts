@@ -1,4 +1,4 @@
-import type { Theme } from "@yaakapp/api";
+import type { Theme } from "@yaakapp/api"
 
 export const dracula: Theme = {
   id: "dracula",
@@ -16,14 +16,14 @@ export const dracula: Theme = {
     success: "hsl(135,94%,65%)",
     notice: "hsl(65,92%,76%)",
     warning: "hsl(31,100%,71%)",
-    danger: "hsl(0,100%,67%)",
+    danger: "hsl(0,100%,67%)"
   },
   components: {
     sidebar: {
-      backdrop: "hsl(230,15%,24%)",
+      backdrop: "hsl(230,15%,24%)"
     },
     appHeader: {
-      backdrop: "hsl(235,14%,15%)",
-    },
-  },
-};
+      backdrop: "hsl(235,14%,15%)"
+    }
+  }
+}
